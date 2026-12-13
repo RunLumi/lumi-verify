@@ -43,7 +43,10 @@ test('missing changed scope refuses execution',t=>{
 });
 test('policy rejects ambiguous report argument and in-checkout location',t=>{
   const f=fixture(t),p=JSON.parse(readFileSync(f.policyPath,'utf8'));p.argv.push('{report}');writeFileSync(f.policyPath,JSON.stringify(p));assert.throws(()=>readMutationPolicy(f.policyPath),/exactly one/);
-  const inside=join(f.cwd,'policy.json');writeFileSync(inside,JSON.stringify(p));assert.throws(()=>runMutation({...f,policyPath:inside}),/outside/);
+  p.argv.pop();
+  const inside=join(f.cwd,'policy.json');writeFileSync(inside,JSON.stringify(p));
+  assert.doesNotThrow(()=>readMutationPolicy(inside));
+  assert.throws(()=>runMutation({...f,policyPath:inside}),/outside/);
 });
 test('ordinary verification invalidates modified policy',t=>{
   const f=fixture(t),p=join(f.dir,'check.json');

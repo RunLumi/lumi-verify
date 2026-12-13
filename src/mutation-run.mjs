@@ -1,12 +1,25 @@
 import {spawnSync} from 'node:child_process';
-import {readFileSync,realpathSync,lstatSync,mkdtempSync,rmSync} from 'node:fs';
+import {readFileSync,realpathSync,lstatSync,statSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,relative,isAbsolute,sep} from 'node:path';
+import {join,relative,isAbsolute,sep,dirname} from 'node:path';
 import {hash,rootOf,snapshot,clean} from './git.mjs';
 import {assessMutations} from './mutations.mjs';
 import {VERSION} from './verify.mjs';
 
-const inside=(root,path)=>{const r=relative(root,path);return r===''||(!r.startsWith('..'+sep)&&r!=='..'&&!isAbsolute(r));};
+function inside(root,path){
+  const r=relative(root,path);
+  if(r===''||(!r.startsWith('..'+sep)&&r!=='..'&&!isAbsolute(r)))return true;
+  // Filesystem identity also handles aliases of a checkout path. Do not rely
+  // solely on drive spelling, separators, casing or short Windows path names.
+  const target=statSync(root,{bigint:true});
+  let current=path;
+  while(true){
+    const s=statSync(current,{bigint:true});
+    if(target.ino!==0n&&target.dev===s.dev&&target.ino===s.ino)return true;
+    const parent=dirname(current);if(parent===current)break;current=parent;
+  }
+  return false;
+}
 const safePath=p=>typeof p==='string'&&p.length<=1024&&!p.includes('\\')&&!p.includes(':')&&!p.includes('\0')&&p.split('/').every(x=>x&&x!=='.'&&x!=='..');
 export function readMutationPolicy(path){
   if(!lstatSync(path).isFile()||lstatSync(path).size>1000000)throw Error('Invalid mutation policy file');
@@ -21,7 +34,7 @@ export function readMutationPolicy(path){
 }
 export function runMutation({cwd=process.cwd(),base,head='HEAD',policyPath}={}){
   if(!base||!policyPath)throw Error('mutation-run requires --base and --policy');
-  const root=realpathSync(rootOf(cwd)),policyFile=realpathSync(policyPath);
+  const root=realpathSync.native(rootOf(cwd)),policyFile=realpathSync.native(policyPath);
   if(inside(root,policyFile))throw Error('Mutation policy must be outside the checkout');
   const policy=readMutationPolicy(policyFile),snap=snapshot(root,{mode:'range',base,head});
   const input={base:snap.baseSha,head:snap.headSha,sha256:snap.digest,policySha256:policy.digest};
@@ -32,7 +45,7 @@ export function runMutation({cwd=process.cwd(),base,head='HEAD',policyPath}={}){
   const changed=new Set(snap.changes.filter(x=>x.status!=='D').map(x=>x.path));
   if(policy.requiredFiles.some(x=>!changed.has(x)))return unknown('Every required file must appear as an added or modified path in the requested range.');
   if(snap.current!==snap.headSha||!clean(root))return unknown('Clean checkout of exact head required; runner not executed.');
-  const tempParent=realpathSync(tmpdir());
+  const tempParent=realpathSync.native(tmpdir());
   if(inside(root,tempParent))return unknown('Temporary report directory must be outside the checkout.');
   const temp=mkdtempSync(join(tempParent,'lumi-mutation-'));
   const report=join(temp,'mutation.json');
@@ -50,7 +63,7 @@ export function runMutation({cwd=process.cwd(),base,head='HEAD',policyPath}={}){
     if(!stable())return unknown('Checkout or policy changed during execution; evidence invalidated.');
     if(result.error||result.signal||result.status!==0)return unknown('Mutation runner did not complete successfully; no quality verdict.');
     try{
-      if(realpathSync(temp)!==temp||!lstatSync(report).isFile()||realpathSync(report)!==report)return unknown('Report is not a fresh regular file in the assigned directory.');
+      if(realpathSync.native(temp)!==temp||!lstatSync(report).isFile()||realpathSync.native(report)!==report)return unknown('Report is not a fresh regular file in the assigned directory.');
       out.assessment=assessMutations({cwd:root,base:snap.baseSha,head:snap.headSha,reportPath:report,requiredFiles:policy.requiredFiles});
     }catch{return unknown('Runner did not produce a readable supported report at the assigned fresh path.');}
     if(!stable()){out.assessment=null;return unknown('Checkout or policy changed during report inspection.');}

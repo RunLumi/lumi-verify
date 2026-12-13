@@ -1,8 +1,8 @@
 {
   "name": "lumi-verify",
-  "version": "0.1.0-alpha.8",
+  "version": "0.1.0-alpha.9",
   "private": true,
-  "description": "Evidence before merge",
+  "description": "Know what to test. Prove what passed. Local-first verification for human and AI coding.",
   "type": "module",
   "bin": {
     "lumi-verify": "bin/lumi-verify.mjs"
@@ -24,5 +24,22 @@
     "README.md",
     "LICENSE",
     "SECURITY.md"
-  ]
+  ],
+  "keywords": [
+    "testing",
+    "verification",
+    "mutation-testing",
+    "code-review",
+    "coding-agents",
+    "git",
+    "ci"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RunLumi/lumi-verify.git"
+  },
+  "homepage": "https://github.com/RunLumi/lumi-verify#readme",
+  "bugs": {
+    "url": "https://github.com/RunLumi/lumi-verify/issues"
+  }
 }

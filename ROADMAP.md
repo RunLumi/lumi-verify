@@ -51,3 +51,7 @@ Added branch-aware advisory review of committed and working changes, connected S
 ## Alpha 8: PR adoption
 
 Alpha 7 real Stryker and Ubuntu passed; macOS/Windows exposed absolute LCOV path alias handling. Canonical native realpaths now match existing same-host sources, refuse external/missing paths and retain traversal rejection. Added merge-base-aware Markdown/JSON PR reports, a zero-dependency advisory GitHub composite action, installation guide and CI smoke invocation. Five added regression tests exercise path aliases, divergent base changes, coverage, Markdown escaping and CLI output. Cross-platform and real action validation remain pending. Next adoption gate: install in an authorized real project, review ten actual PRs and measure meaningful findings, friction and false positives. Do not claim market superiority based on synthetic fixtures.
+
+## Alpha 9: first-run activation
+
+Alpha 8 merged after all six platform PR jobs, Action smoke tests and real Stryker passed (runs 49140782713, 49140782710). Alpha 9 adds read-only committed-manifest discovery for seven stacks, explicitly trusted native Node/Go execution, structured test counts and a real Go positive/negative integration workflow. Node file-level results cannot establish assertion quality. New CI required. Measure first useful result and adoption in real projects before broadening automatic execution.

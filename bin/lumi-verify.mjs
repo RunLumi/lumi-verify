@@ -10,11 +10,13 @@ import {plan,formatPlan} from '../src/plan.mjs';
 import {runGate,formatGate} from '../src/gate.mjs';
 import {review,formatReview} from '../src/review.mjs';
 import {prReport,formatPrReport} from '../src/pr-report.mjs';
+import {discover,formatDiscovery} from '../src/discover.mjs';
+import {testRun,formatTestRun} from '../src/test-run.mjs';
 import {assessCoverage,formatCoverage} from '../src/coverage.mjs';
 import {manageAgentConfig} from '../src/agent-config.mjs';
 import {verify,statusCode,format,VERSION} from '../src/verify.mjs';
 import {manageGitHooks,pushHook} from '../src/hooks.mjs';
-const help='Lumi Verify '+VERSION+'\n\n  lumi-verify [plan] [--mode working|staged|range] [--base REF] [--head REF] [--json]\n  lumi-verify review [--base REF] [--json]\n  lumi-verify pr-report --base REF [--head REF] [--report LCOV] [--json]\n  lumi-verify coverage --base REF [--head REF] --report LCOV [--json] [--advisory]\n  lumi-verify gate --base REF [--head REF] --policy PATH [--json]\n  lumi-verify check [--mode working|staged|range] [--base REF] [--head REF]\n                    [--policy PATH] [--json] [--advisory]\n  lumi-verify compare --base-dir PATH --head-dir PATH --base REF --head REF --policy PATH [--json]\n  lumi-verify mutations --base REF [--head REF] --report PATH [--json] [--advisory]\n  lumi-verify mutation-run --base REF [--head REF] --policy PATH [--json]\n  lumi-verify contract --base REF [--head REF] --policy PATH [--json]\n  lumi-verify property-run --base REF [--head REF] --policy PATH [--replay JSON] [--json]\n  lumi-verify agent-stop [--repair] < hook.json\n  lumi-verify init --git | --claude | --codex [--repair] [--dry-run]\n  lumi-verify uninstall --git | --claude | --codex [--dry-run]\n\nDefault: no network, LLM or repository command execution.\nExit 0 checks passed (or advisory), 1 failed check, 2 inconclusive/review, 3 error.';
+const help='Lumi Verify '+VERSION+'\n\n  lumi-verify [plan] [--mode working|staged|range] [--base REF] [--head REF] [--json]\n  lumi-verify doctor [--head REF] [--json]\n  lumi-verify test-run --base REF [--head REF] [--project PATH] [--runner node|go] [--timeout-ms N] --trust-project [--json]\n  lumi-verify review [--base REF] [--json]\n  lumi-verify pr-report --base REF [--head REF] [--report LCOV] [--json]\n  lumi-verify coverage --base REF [--head REF] --report LCOV [--json] [--advisory]\n  lumi-verify gate --base REF [--head REF] --policy PATH [--json]\n  lumi-verify check [--mode working|staged|range] [--base REF] [--head REF]\n                    [--policy PATH] [--json] [--advisory]\n  lumi-verify compare --base-dir PATH --head-dir PATH --base REF --head REF --policy PATH [--json]\n  lumi-verify mutations --base REF [--head REF] --report PATH [--json] [--advisory]\n  lumi-verify mutation-run --base REF [--head REF] --policy PATH [--json]\n  lumi-verify contract --base REF [--head REF] --policy PATH [--json]\n  lumi-verify property-run --base REF [--head REF] --policy PATH [--replay JSON] [--json]\n  lumi-verify agent-stop [--repair] < hook.json\n  lumi-verify init --git | --claude | --codex [--repair] [--dry-run]\n  lumi-verify uninstall --git | --claude | --codex [--dry-run]\n\nDefault: no network, LLM or repository command execution.\nExit 0 checks passed (or advisory), 1 failed check, 2 inconclusive/review, 3 error.';
 function main(args){
   const [command='plan',...rest]=args;
   if(['help','--help','-h'].includes(command)){console.log(help);return 0;}
@@ -33,22 +35,27 @@ function main(args){
     while(total<=262144){const n=readSync(0,buffer,0,buffer.length,null);if(!n)break;chunks.push(Buffer.from(buffer.subarray(0,n)));total+=n;}
     console.log(JSON.stringify(agentStop(total>262144?'':Buffer.concat(chunks).toString('utf8'),{repair:rest.includes('--repair')})));return 0;
   }
-  const maps={'pr-report':{'--base':'base','--head':'head','--report':'reportPath'},review:{'--base':'base'},coverage:{'--base':'base','--head':'head','--report':'reportPath'},plan:{'--mode':'mode','--base':'base','--head':'head'},gate:{'--base':'base','--head':'head','--policy':'policyPath'},check:{'--mode':'mode','--base':'base','--head':'head','--policy':'policyPath'},compare:{'--base-dir':'baseDir','--head-dir':'headDir','--base':'base','--head':'head','--policy':'policyPath'},mutations:{'--base':'base','--head':'head','--report':'reportPath'},'mutation-run':{'--base':'base','--head':'head','--policy':'policyPath'},contract:{'--base':'base','--head':'head','--policy':'policyPath'},'property-run':{'--base':'base','--head':'head','--policy':'policyPath','--replay':'replay'}};
+  const maps={doctor:{'--head':'head'},'test-run':{'--base':'base','--head':'head','--project':'project','--runner':'runner','--timeout-ms':'timeoutMs'},'pr-report':{'--base':'base','--head':'head','--report':'reportPath'},review:{'--base':'base'},coverage:{'--base':'base','--head':'head','--report':'reportPath'},plan:{'--mode':'mode','--base':'base','--head':'head'},gate:{'--base':'base','--head':'head','--policy':'policyPath'},check:{'--mode':'mode','--base':'base','--head':'head','--policy':'policyPath'},compare:{'--base-dir':'baseDir','--head-dir':'headDir','--base':'base','--head':'head','--policy':'policyPath'},mutations:{'--base':'base','--head':'head','--report':'reportPath'},'mutation-run':{'--base':'base','--head':'head','--policy':'policyPath'},contract:{'--base':'base','--head':'head','--policy':'policyPath'},'property-run':{'--base':'base','--head':'head','--policy':'policyPath','--replay':'replay'}};
   if(!Object.hasOwn(maps,command))throw Error('Unknown command: '+command);
   const options={},flags={},map=maps[command];
   for(let i=0;i<rest.length;i++){
     const a=rest[i];
-    if(a==='--json'||a==='--advisory'){if(flags[a])throw Error('Duplicate flag '+a);flags[a]=true;}
+    if(a==='--trust-project'&&command==='test-run'){if(options.trustProject)throw Error('Duplicate trust flag');options.trustProject=true;}
+    else if(a==='--json'||a==='--advisory'){if(flags[a])throw Error('Duplicate flag '+a);flags[a]=true;}
     else if(Object.hasOwn(map,a)){
       if(Object.hasOwn(options,map[a])||i+1===rest.length||rest[i+1].startsWith('--'))throw Error('Missing or duplicate option '+a);
       options[map[a]]=rest[++i];
     }else throw Error('Unknown option '+a);
   }
-  if(['compare','mutation-run','contract','property-run','gate'].includes(command)&&flags['--advisory'])throw Error('Execution gate does not support advisory override');
-  const r=command==='pr-report'?prReport(options):command==='review'?review(options):command==='coverage'?assessCoverage(options):command==='plan'?plan(options):command==='gate'?runGate(options):command==='compare'?compare(options):command==='mutations'?assessMutations(options):command==='mutation-run'?runMutation(options):command==='contract'?runContracts(options):command==='property-run'?runProperties(options):verify(options);
-  const render=command==='pr-report'?formatPrReport:command==='review'?formatReview:command==='coverage'?formatCoverage:command==='plan'?formatPlan:command==='gate'?formatGate:command==='compare'?formatComparison:command==='mutations'?formatMutations:command==='mutation-run'?formatMutationRun:command==='contract'?formatContracts:command==='property-run'?formatProperties:format;
+  if(command==='test-run'){
+    if(options.timeoutMs!==undefined){if(!/^\d+$/.test(options.timeoutMs))throw Error('Invalid timeout');options.timeoutMs=Number(options.timeoutMs);}
+    if(options.runner&&!['node','go'].includes(options.runner))throw Error('Select node or go');
+  }
+  if(['compare','mutation-run','contract','property-run','gate','test-run'].includes(command)&&flags['--advisory'])throw Error('Execution gate does not support advisory override');
+  const r=command==='doctor'?discover(options):command==='test-run'?testRun(options):command==='pr-report'?prReport(options):command==='review'?review(options):command==='coverage'?assessCoverage(options):command==='plan'?plan(options):command==='gate'?runGate(options):command==='compare'?compare(options):command==='mutations'?assessMutations(options):command==='mutation-run'?runMutation(options):command==='contract'?runContracts(options):command==='property-run'?runProperties(options):verify(options);
+  const render=command==='doctor'?formatDiscovery:command==='test-run'?formatTestRun:command==='pr-report'?formatPrReport:command==='review'?formatReview:command==='coverage'?formatCoverage:command==='plan'?formatPlan:command==='gate'?formatGate:command==='compare'?formatComparison:command==='mutations'?formatMutations:command==='mutation-run'?formatMutationRun:command==='contract'?formatContracts:command==='property-run'?formatProperties:format;
   process.stdout.write(flags['--json']?JSON.stringify(r,null,2)+'\n':render(r));
-  if(['plan','review','pr-report'].includes(command))return 0; // planning success, never verification approval
+  if(['plan','review','pr-report','doctor'].includes(command))return 0; // planning success, never verification approval
   return statusCode(r,{advisory:!!flags['--advisory']});
 }
 try{process.exitCode=main(process.argv.slice(2));}catch(e){console.error('Lumi Verify error: '+JSON.stringify(e.message));process.exitCode=3;}

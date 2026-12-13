@@ -21,6 +21,7 @@ git clone https://github.com/RunLumi/lumi-verify.git
 cd lumi-verify
 npm test
 npm run demo
+npm run smoke:install
 npm link
 cd /path/to/your/repository
 lumi-verify
@@ -28,6 +29,8 @@ lumi-verify plan --mode staged
 lumi-verify review
 lumi-verify init --git
 ```
+
+The maintainers' `npm run smoke:install` exercises a real local tarball install, CLI invocation, Git hooks, native test failure/repair, agent-config round trip and uninstall in a temporary fixture. It does not publish to npm or verify real Claude/Codex host behavior. See ROADMAP for CI status.
 
 Running Lumi without arguments produces a prioritized, read-only verification plan with likely test filenames, path-based risk suggestions and integrity signals. No project tests are executed. A successful plan is not approval to merge. Use `plan --json` for machine-readable suggestions.
 

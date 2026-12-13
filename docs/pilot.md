@@ -1,6 +1,6 @@
 # Adoption pilot: evidence before expansion
 
-Purpose: determine whether Lumi improves real developer decisions enough to earn repeated use. Run the pilot before broadening engine scope. All targets are hypotheses. No users, measurements, or defects are claimed here until recorded.
+Purpose: determine whether Lumi improves real developer decisions enough to earn repeated use. [Pilot log](pilot-log.md) is the living run ledger; append observed outcomes instead of creating a new plan. Run the pilot before broadening engine scope. All targets are hypotheses. No users, measurements, or defects are claimed here until recorded.
 
 ## Stage A — internal dogfood, report-only
 

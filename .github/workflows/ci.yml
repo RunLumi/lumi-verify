@@ -27,6 +27,6 @@ jobs:
         with:
           base: HEAD^
           head: HEAD
-      - run: npm pack --dry-run
+      - run: npm run smoke:install
       - run: node bin/lumi-verify.mjs --version
       - run: node bin/lumi-verify.mjs check --mode range --base HEAD --policy examples/policy.json --json

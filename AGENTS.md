@@ -20,7 +20,7 @@ The code and current CI establish what exists. ROADMAP establishes the next prio
 ## When asked to continue
 
 1. Inspect the current branch, open PRs, exact Git SHAs, CI results and the roadmap. Resume unfinished work; do not start another parallel feature branch unnecessarily.
-2. Choose the first unmet release gate in ROADMAP. State the user problem, the smallest useful deliverable, its measurable acceptance criteria and the evidence that would falsify it. If there is a failing CI job, reproduce and fix it before adding unrelated features.
+2. Choose the first unmet release gate in ROADMAP. State the user problem, the smallest useful deliverable, its measurable acceptance criteria and the evidence that would falsify it. If there is a failing CI job, reproduce and fix it before adding unrelated features. Do not rewrite strategy or create another planning document just because asked to continue; advance the first incomplete executable task and update the existing record.
 3. Implement a thin end-to-end slice. Use mature engines and existing code; avoid speculative abstractions, new frameworks and broad rewrites. Prefer making one real workflow excellent over adding ten shallow integrations.
 4. Run relevant tests, the full regression suite, the demo and package smoke tests where available. Test a positive control, a negative control and relevant adversarial/unknown cases. For integrations, exercise the actual runner/runtime; mocks are not compatibility evidence.
 5. Record the actual outcome, scope, version, commands, test artifacts, latency where measured, and remaining blockers in ROADMAP or the linked pilot/benchmark record. Update user-facing docs and examples in the same change. A passing fixture is not a customer outcome.
@@ -49,7 +49,7 @@ The code and current CI establish what exists. ROADMAP establishes the next prio
 
 ## Quality and release discipline
 
-Every release-facing change must satisfy the applicable gates in ROADMAP. CI success is necessary, not sufficient for product claims. Use real defects, matched clean controls and held-out repositories. Report numerator, denominator, unknowns and actual time/cost; never count suggestions, synthetic defects or repeated reports as real bugs prevented.
+Every release-facing change must satisfy the applicable gates in ROADMAP. Run `npm run smoke:install` for CLI/packaging/install changes: it exercises the actual packed binary, explicit trust, Git hook execution, native positive/negative controls, configuration preservation and uninstall in a disposable fixture. Keep the smoke test independent of the npm registry. CI success is necessary, not sufficient for product claims. Use real defects, matched clean controls and held-out repositories. Report numerator, denominator, unknowns and actual time/cost; never count suggestions, synthetic defects or repeated reports as real bugs prevented.
 
 One user-visible improvement or one material uncertainty removed per iteration. Prioritize, in order: trust/correctness, first-run usefulness, real incremental defect detection, low noise and developer effort, reliable integrations, breadth. No new P2 feature while P0 adoption or evidence gates are unmet without an explicit documented rationale.
 

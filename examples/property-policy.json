@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "argv": [
+    "/absolute/path/to/node",
+    "/trusted/test-transfer.mjs"
+  ],
+  "fields": {
+    "balance": {
+      "min": 0,
+      "max": 1000
+    },
+    "amount": {
+      "min": -10,
+      "max": 1000
+    }
+  },
+  "outputs": {
+    "balance": "integer"
+  },
+  "properties": [
+    {
+      "id": "invalid-preserves",
+      "requirement": "Invalid transfers never change the balance",
+      "assert": {
+        "op": "implies",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "lte",
+                "args": [
+                  {
+                    "input": "amount"
+                  },
+                  0
+                ]
+              },
+              {
+                "op": "gt",
+                "args": [
+                  {
+                    "input": "amount"
+                  },
+                  {
+                    "input": "balance"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "eq",
+            "args": [
+              {
+                "output": "balance"
+              },
+              {
+                "input": "balance"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "mode": "sample",
+  "maxCases": 32,
+  "seed": 42,
+  "timeoutMs": 2000,
+  "maxTotalMs": 90000,
+  "maxShrink": 8
+}

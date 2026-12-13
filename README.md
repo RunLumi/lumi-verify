@@ -84,6 +84,14 @@ lumi-verify contract --base origin/main --head HEAD --policy /trusted/acceptance
 
 Keep the reviewed contract outside the proposed checkout. Each case declares a requirement, explicit runner argv, optional stdin, bounded timeout, expected exit code and optional exact stdout/stderr or structural JSON expectation. A weak test suite cannot turn incorrect observed behavior into a pass. Output is digested, not copied into reports; failures identify the assertion that differed. Cases do not auto-generate or modify tests. See [example](examples/acceptance-contract.json) and [protected deployment guide](docs/protected-ci.md). Execute only in the documented trust boundary.
 
+## Challenge behavior with properties
+
+```sh
+lumi-verify property-run --base origin/main --policy /trusted/properties.json --json
+```
+
+Declare bounded integer input domains and independently reviewed invariants. The runner receives JSON inputs; Lumi checks typed JSON output, generates reproducible boundary and seeded cases, shrinks logical failures, and confirms a counterexample with a second execution. Replay with `--replay '<JSON>'`. Exhaustive finite-domain mode refuses domains larger than the configured case budget. No mathematical proof or universal correctness is claimed. See [property checking](docs/property-testing.md) and [example](examples/property-policy.json).
+
 ## Direction
 
 [Roadmap](ROADMAP.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)

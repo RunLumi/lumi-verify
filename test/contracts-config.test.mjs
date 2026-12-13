@@ -87,7 +87,7 @@ test('contract refuses numeric overflow in expectations and results',t=>{
   const text=readFileSync(f.policyPath,'utf8').replace('"balance":0','"balance":1e400');
   writeFileSync(f.policyPath,text);
   assert.throws(()=>readContract(f.policyPath),/non-finite/);
-  f.cases[0].argv=[process.execPath,'-e','console.log("{\"balance\":1e400}")'];
+  f.cases[0].argv=[process.execPath,'-e','process.stdout.write('+JSON.stringify('{"balance":1e400}')+')'];
   f.save();
   const r=runContracts(f);assert.equal(r.verdict,'failed');assert.equal(r.checks[0].mismatches[0].reason,'unsupported-numeric-or-structural-range');
 });

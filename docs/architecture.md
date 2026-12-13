@@ -1,15 +1,41 @@
 # Architecture
 
-One portable deterministic CLI, thin adapters. Separate policy selection, orchestration, execution and rendering. Every check states scope, input identity, result and limits. A successful command is not proof all expected tests ran. A heuristic is not a reproduced defect.
+One portable deterministic CLI; thin adapters; versioned evidence. See [strategy](strategy.md), [ROADMAP](../ROADMAP.md) and [SECURITY](../SECURITY.md) for intent, actual status and boundaries.
 
-Progressive gates: edit/session advisory inspection; Stop/commit integrity; push exact ref range; PR independent clean head and base comparison; nightly deep mutation, property testing, fuzzing and eligible formal verification. Apply retry/time/token budgets and never loop indefinitely. Planned engines declare supported languages, prerequisites, version, resource bounds and claim scope; produce pass/fail/unknown/not-run and reproducible counterexamples. Reuse Stryker, fast-check, mature test runners, Kani, Z3, Lean and Dafny where appropriate. Formal proof requires explicit specification, supported model, input domain, assumptions and actual checker evidence. Timeout/unknown never pass.
+## Separation of concerns
 
-Git works with any agent. Claude/Codex examples require reviewing and merging current hook configuration; Codex requires user trust review. OpenCode V2 integration planned. See https://developers.openai.com/plugins/build/plugins and https://opencode.ai/docs/build/plugins/migrate-v1. Test each runtime before claiming compatibility.
+- **Inspect:** exact Git range/staged/working inputs, change classification, integrity signals and candidate tests. Read-only by default, no inferred project commands. Path heuristics are not dependency analysis or coverage.
+- **Plan:** select cheap relevant checks first, state scope/unknowns and present a focused next action. Discovery suggests commands; it does not grant trust.
+- **Execute:** existing runners, independent acceptance, base/head comparison, property and mutation adapters. Explicit local trust; separately isolated workers for untrusted code. Avoid reinventing mature engines. Every adapter states prerequisites, scope, supported versions, timeout and budget.
+- **Evidence:** versioned structured report with input revision, policy digest, actual observations, limitations and reproduction where applicable. Imported coverage/mutation reports remain advisory unless independent execution/provenance is established. Digests identify bytes, not authenticity.
+- **Integrate:** CLI, Git hooks, host-specific Stop hooks, PR summary Action, optional protected CI in the future. All are thin interfaces to the same core.
+- **Repair:** bounded optional agent feedback or test proposals, independently reviewed requirements and explicit human approval before trusted policy/test changes. Never let the PR author approve its own protected evidence.
 
-## Implemented alpha 2 interfaces
+## Current alpha.8 interfaces
 
-- `compare`: paired clean workspaces, exact commit/policy binding, same configured commands, explicit candidate classifications. Not sandboxed or a same-test-suite guarantee.
-- `agent-stop`: protocol JSON, one opt-in review continuation via the host's stop_hook_active flag. No transcript or path interpolation. Based on Claude Code and Codex documented Stop decision/reason protocol; runtime checks remain pending.
-- `mutations`: source-matched imported Stryker report assessment, changed-line scope, separate killed-only and detected scores, no attestation. Automatic execution is still planned.
+| Interface | Scope |
+| --- | --- |
+| plan / review / pr-report | Read-only advisory change review; PR report uses merge base |
+| check | Diff integrity and explicitly configured trusted commands on clean exact head |
+| coverage / mutations | Imported report assessment; not trusted execution evidence |
+| compare | Caller-provisioned base and head workspaces; same configured commands, not necessarily same tests/environment |
+| contract | External independently reviewed black-box examples and expected results |
+| property-run | Bounded integer input properties, seeded/exhaustive cases, counterexample shrinking and confirmation |
+| mutation-run | Trusted invocation with fresh report, scoped per-file thresholds; real Stryker controls validated |
+| gate | All configured external policies must pass at same revision; local orchestration, not isolated enforcement |
+| init / uninstall / agent-stop | Git/Claude/Codex hooks; real agent host compatibility pending |
+| action.yml | Advisory PR job summary; no application command execution |
 
-References: https://learn.chatgpt.com/docs/hooks ; https://code.claude.com/docs/en/hooks ; https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/ .
+Alpha.9 discovery and native test execution were committed on an experimental branch; consult ROADMAP and exact CI before claiming support.
+
+## Evidence semantics
+
+A heuristic review signal is not a reproduced defect. A runner exit zero is not proof expected meaningful assertions executed. A scoped pass means only that the configured check passed under its actual assumptions. Fail means observed failure; unknown includes missing or incomplete execution, unsupported scope, timeout and invalidated evidence. Advisory exit zero can only mean the report was produced, not merge approval. Required checks cannot silently map unknown to pass.
+
+Progressive verification: cheap edit/Stop/commit review; exact push/PR range; explicitly trusted tests; deeper independent acceptance/mutation/properties when justified by risk and budget. Policy and evidence belong to a separate trust boundary for enforcement. Local same-user commands are not isolated, may manipulate output or state, and cannot establish attestation.
+
+## Future adapter contract
+
+Before adding a runner, show a pilot need. Document capability detection, configuration compatibility, pinned version, resource budget, input identity, output parsing and unsupported states. Include real positive and negative controls, fixtures for malformed/empty output and timeout, and a replay command. Preserve existing developer tooling. Keep the core optional-dependency architecture; reuse native test frameworks, Stryker and mature property/solver tools. Formal verification requires actual checker evidence and an explicit specification, assumptions, bounds and applicable language. Timeout or solver unknown is not a proof.
+
+For agent adapters, verify current runtime docs and execute the exact version. Installation is opt-in, no permission changes, safe dry run/uninstall, bounded feedback and no repeated Stop loops. Git fallback remains available. See [protected CI](protected-ci.md) for the future control-plane/worker separation.

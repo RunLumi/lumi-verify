@@ -1,3 +1,56 @@
-# Agent contract
+# Lumi Verify — engineering operating contract
 
-Mission: make changes easier to trust with independent, reproducible, bounded evidence. Read README, ROADMAP, SECURITY and the benchmark protocol first. Missing or stale checks are unknown, never passed. Prioritize real defect detection, low false blocks, evidence integrity, usability and latency over breadth. Keep the CLI deterministic, local-first and useful without model keys. AI may propose tests and proof obligations, never silently approve its own work. No automatic commits or pushes from the product. Preserve hooks and user configuration. No mandatory telemetry. Never run untrusted code on credentialed hosts. Every behavior change requires positive, negative and adversarial tests. Record actual measured outcomes and limitations; do not mark planned adapters supported. Reuse licensed mature engines; review dependencies before integration. Treat CI configuration and policy as independent trust boundaries. No number-one claim before head-to-head evidence.
+## Mission
+
+Make it substantially easier for developers to know whether a software change is ready. Catch real defects missed by ordinary CI, give actionable and reproducible evidence, and reduce human verification effort. Be the preferred verification layer for human and AI-generated changes. Universal adoption is an ambition, not a claim.
+
+**Product promise:** Know what to test. Prove what passed. Never confuse a successful command, AI opinion, heuristic, or coverage percentage with correctness.
+
+## Read before acting
+
+- [README](README.md): actual shipped interfaces and installation.
+- [Strategy](docs/strategy.md): customer, wedge, trade-offs, business and distribution.
+- [ROADMAP](ROADMAP.md): current status, ordered milestones, exit criteria and next action.
+- [Pilot](docs/pilot.md) and [benchmark protocol](benchmarks/README.md): evidence and measurement.
+- [SECURITY](SECURITY.md) and [architecture](docs/architecture.md): trust boundaries.
+- [Development history](docs/development-history.md): historical implementation and CI, not current backlog.
+
+The code and current CI establish what exists. ROADMAP establishes the next priority. Strategy explains why. If these conflict, reconcile them explicitly; do not invent support or measurements.
+
+## When asked to continue
+
+1. Inspect the current branch, open PRs, exact Git SHAs, CI results and the roadmap. Resume unfinished work; do not start another parallel feature branch unnecessarily.
+2. Choose the first unmet release gate in ROADMAP. State the user problem, the smallest useful deliverable, its measurable acceptance criteria and the evidence that would falsify it. If there is a failing CI job, reproduce and fix it before adding unrelated features.
+3. Implement a thin end-to-end slice. Use mature engines and existing code; avoid speculative abstractions, new frameworks and broad rewrites. Prefer making one real workflow excellent over adding ten shallow integrations.
+4. Run relevant tests, the full regression suite, the demo and package smoke tests where available. Test a positive control, a negative control and relevant adversarial/unknown cases. For integrations, exercise the actual runner/runtime; mocks are not compatibility evidence.
+5. Record the actual outcome, scope, version, commands, test artifacts, latency where measured, and remaining blockers in ROADMAP or the linked pilot/benchmark record. Update user-facing docs and examples in the same change. A passing fixture is not a customer outcome.
+6. Submit a small reviewable PR with clear reproduction steps. Check actual CI, not just whether it was queued. Merge only within maintainer authorization and when the applicable release gates are satisfied; do not bypass protection or claim success prematurely. If blocked, leave a coherent branch/PR and identify the exact next action.
+7. Repeat only while the current task can be completed safely. Never promise background work, invent test results or call a milestone complete because files were written.
+
+## Product decisions
+
+- First customer: individual developers and small teams shipping frequently with Claude Code/Codex and GitHub, initially repositories with existing JS/TS tests. Go is a small adjacent integration only when validated. Git remains the universal fallback.
+- First value: install, run a no-config read-only review, see specific relevant checks or meaningful signals, then explicitly enable a supported trusted runner. Keep the default safe and useful without a model, account, API key, telemetry or network access.
+- Primary loop: inspect change -> select relevant checks -> run trusted checks -> produce evidence/counterexample -> propose focused repair -> rerun -> human/protected merge decision.
+- Advisory by default; enforcement only after local evidence and explicit independent deployment. A heuristic may suggest investigation, not automatically block or assert a defect.
+- Fast, quiet happy path; actionable unhappy path. Show what failed, where, why it matters, how to reproduce, and what remains unknown. Avoid generic AI review spam and false precision.
+- Reuse native test tools and mature mutation/property/solver engines. Adapters stay thin and optional; do not build another test framework, agent runtime, IDE, hosted platform or generic security scanner.
+- Tests and policies are independently maintained when used for enforcement. AI-generated cases are proposals, not trusted requirements or proof. Do not modify/stage/commit user tests or policies automatically.
+- Keep core deterministic and local-first; add dependencies only with a clear benefit, license review, pinned versions and measured cost. No mandatory AI usage or cloud service.
+
+## Non-negotiable evidence and security
+
+- Missing, stale, partial, skipped, malformed, timed-out, unsupported or inconclusive evidence cannot satisfy a required check. Distinguish observed failure, heuristic review, scoped pass and unknown. Report exactly what ran and what did not.
+- Bind execution evidence to the relevant revision, policy, tool version, scope and actual environment assumptions. Never reuse evidence across different inputs without a validated identity model.
+- A command exit zero is not proof expected tests ran or passed meaningful assertions. Do not claim a formal proof without an actual checker result, specification, assumptions and bounds. Exhaustive tests of a finite input domain are not arbitrary program proofs.
+- No automatic execution of project commands on initial discovery or hook installation. Require explicit trust for local execution; untrusted code requires a secret-free restricted disposable worker, protected policies and verifier/evidence storage outside the worker's authority. The existing CLI is not a sandbox.
+- Preserve existing hook configuration, permissions and user files. Dry run and safe uninstall must be supported and tested for installers. Never silently broaden agent permissions, stage changes, publish code/data, send messages, or deploy to another repository without authorization.
+- Prevent command/path/Markdown injection; bound data, execution, output, retries and repair loops. Keep secrets out of evidence and logs. Do not turn tests, rules or thresholds off to get green CI.
+
+## Quality and release discipline
+
+Every release-facing change must satisfy the applicable gates in ROADMAP. CI success is necessary, not sufficient for product claims. Use real defects, matched clean controls and held-out repositories. Report numerator, denominator, unknowns and actual time/cost; never count suggestions, synthetic defects or repeated reports as real bugs prevented.
+
+One user-visible improvement or one material uncertainty removed per iteration. Prioritize, in order: trust/correctness, first-run usefulness, real incremental defect detection, low noise and developer effort, reliable integrations, breadth. No new P2 feature while P0 adoption or evidence gates are unmet without an explicit documented rationale.
+
+The desired outcome is retained users and demonstrably better engineering decisions, not PR count, test count, stars, or feature count.

@@ -1,5 +1,39 @@
 # Benchmark protocol
 
-No measured results. Use licensed public bugs or authorized historical changes. Construct defect/base/fixed triplets and matched clean controls; label defect class and requirements before running. Hold out projects. Include skipped/deleted tests, weakened assertions, actual regressions, harmless refactors, intentionally changed behavior, flakes, surviving mutants and policy tampering. Heuristic suspicion is not a detected defect.
+The benchmark is the project quality anchor, not marketing decoration. No measured corpus results exist as of 2026-12-14. [Candidate cases](candidates.md) are leads, not completed runs.
 
-Compare normal CI, relevant upstream tools, independent frontier-model review and Lumi under identical environments and budgets. Log versions, Git SHAs, configurations, elapsed time, cost and per-case evidence. Measure known-defect detection, false blocking, unknown rate, p50/p95 latency, install friction, reviewer time and reproducibility. Publish denominators and limitations. Separate deterministic and AI-assisted runs.
+## Build and freeze the corpus
+
+Use licensed public bug-fix histories or explicitly authorized real changes. Include at least 30 in-scope actual defects and >=60 matched clean controls from several projects. Split by repository before tuning: hold out at least one project and label train/holdout. Include ordinary correctness regressions, changed behavior, boundary conditions, test weakening, skipped/deleted tests, existing flaky tests, configuration changes, coverage/mutation gaps and harmless refactors. Record eligibility and supported stack before observing Lumi outputs. Do not remove misses or difficult cases after seeing results.
+
+For each real defect, record immutable buggy and fixed revisions, requirement/expected behavior, source of ground truth (issue/PR/test or independent maintainer review), exact reproduction, dependency and environment prerequisites, ordinary CI baseline, and matched clean controls. A benchmark case may include a test written after a bug was discovered; isolate it from the baseline and from tools that would not have had that information. Prevent target leakage by recording what evidence each tool gets.
+
+Maintain a separate adversarial synthetic suite for missing, stale, forged or tampered required evidence, disabled checks, timeouts, malformed reports and hostile paths. Synthetic cases demonstrate trust behavior; they are not counted as real production defects.
+
+## Run paired comparisons
+
+Run existing CI, Lumi, and a competent alternative (independent model review or relevant specialist) on identical revisions and equivalent environments. Record exact tool versions, configs, policy hashes, available inputs, machine, runtime, model/token/cost where relevant, and comparable time/compute budgets. Do not weaken the alternative. Use disposable secret-free workers for untrusted code. Run seeded or flaky checks multiple times when appropriate; report run-to-run variance. Separate deterministic from AI-assisted modes. Preserve failures, unknowns and excluded cases with reasons.
+
+A true defect detection requires independent adjudication and a reproducible behavioral discrepancy or established violated requirement, not merely a high risk score or a surviving mutant. A candidate regression is not a confirmed defect until reviewed. Count each distinct defect once. On a clean control, a false block means a valid change would be blocked by the evaluated required policy; report advisory false signals separately. Policy-required unknowns may legitimately block deployment, but count their friction separately and never silently discard them.
+
+## Required metrics
+
+| Metric | Definition / target |
+| --- | --- |
+| In-scope defect recall | Confirmed detected actual defects / all eligible labeled defects; target >=80%, unknowns are not detections |
+| Incremental detection | Confirmed defects found by Lumi but missed by the baseline under the specified budget / all eligible labeled defects; also report raw count |
+| False blocking | Clean controls blocked without a legitimate independently defined required failure / all eligible clean controls; target <=5%; report unknown blocking separately |
+| Advisory noise | False/unhelpful distinct signals / all reviewed distinct signals, with unresolved count separate |
+| Evidence integrity | Zero known false passes for missing/tampered required evidence in the adversarial suite |
+| Reproducibility | Independently reproduced counterexamples / all claimed reproducible counterexamples |
+| Friction | Install/activation time, human operation and triage minutes, unneeded rework; report p50/p95 and sample size |
+| Runtime/cost | Cold/warm, change size, machine, baseline runtime and added runtime; report p50/p95, resource use and model spend |
+| Unknowns | Inconclusive, unsupported, timeout, setup error and not-run counts, separately by tool and case |
+
+Report raw numerator/denominator and uncertainty (e.g. Wilson confidence intervals for rates); small samples do not establish guarantees. Report per-stack/defect-class and holdout results. Do not count multiple runs of one case as independent defects. Document any exclusions and why they were predefined. Do not publish an overall ranking before comparable real results.
+
+## Result record
+
+Commit permissioned evidence or a reproducible reference: case ID, cohort/label, revisions, ground truth, setup, exact commands, versions, baseline outcome, Lumi outcome, alternative outcome, reviewer decision, elapsed time/cost, report hash/artifact, limitations and reproduction. Keep sensitive data private. See [pilot](../docs/pilot.md) for real-PR observational metrics, which are distinct from curated benchmark results.
+
+If the comparison does not improve detection or reduce human effort at acceptable overhead, narrow the problem or reuse/contribute upstream rather than increasing breadth.

@@ -6,6 +6,10 @@ Local-first, model-independent verification for changes made by humans and codin
 
 > Early alpha. Zero-config planning, branch-aware agent review, changed-line LCOV assessment, independent acceptance and property checks, real Stryker mutation runs and a unified required-stage gate. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
 
+## Start here
+
+Lumi aims to make every change easier to verify, not to replace CI or coding agents. Start with read-only review; enable execution only for trusted code and reviewed policies. The initial focus is developers with existing JS/TS tests and GitHub PRs. [Product strategy](docs/strategy.md) · [Current roadmap and status](ROADMAP.md) · [Pilot guide](docs/pilot.md) · [Benchmark protocol](benchmarks/README.md).
+
 ## Try from source
 
 Node.js 22+ and Git, with an existing commit. No runtime dependencies or account.
@@ -128,6 +132,6 @@ Declare bounded integer input domains and independently reviewed invariants. The
 
 ## Direction
 
-[Roadmap](ROADMAP.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
+[Strategy](docs/strategy.md) · [Outcome-gated roadmap](ROADMAP.md) · [Pilot](docs/pilot.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
 
 Proof-carrying changes: independently trusted requirements, test quality, behavioral counterexamples and selective machine-checked properties tied to a revision. Reuse mature engines; never claim universal correctness.

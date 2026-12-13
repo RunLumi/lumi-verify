@@ -1,0 +1,23 @@
+name: Lumi Verify dogfood (advisory)
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  advisory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Reviewed alpha.8 merge; intentionally not the code under review.
+      - uses: RunLumi/lumi-verify@d5d266b7f94efc6ac7e457261cff2076e963d8e9
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}

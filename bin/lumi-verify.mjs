@@ -6,12 +6,14 @@ import {assessMutations,formatMutations} from '../src/mutations.mjs';
 import {runMutation,formatMutationRun} from '../src/mutation-run.mjs';
 import {runContracts,formatContracts} from '../src/contracts.mjs';
 import {runProperties,formatProperties} from '../src/property.mjs';
+import {plan,formatPlan} from '../src/plan.mjs';
+import {runGate,formatGate} from '../src/gate.mjs';
 import {manageAgentConfig} from '../src/agent-config.mjs';
 import {verify,statusCode,format,VERSION} from '../src/verify.mjs';
 import {manageGitHooks,pushHook} from '../src/hooks.mjs';
-const help='Lumi Verify '+VERSION+'\n\n  lumi-verify check [--mode working|staged|range] [--base REF] [--head REF]\n                    [--policy PATH] [--json] [--advisory]\n  lumi-verify compare --base-dir PATH --head-dir PATH --base REF --head REF --policy PATH [--json]\n  lumi-verify mutations --base REF [--head REF] --report PATH [--json] [--advisory]\n  lumi-verify mutation-run --base REF [--head REF] --policy PATH [--json]\n  lumi-verify contract --base REF [--head REF] --policy PATH [--json]\n  lumi-verify property-run --base REF [--head REF] --policy PATH [--replay JSON] [--json]\n  lumi-verify agent-stop [--repair] < hook.json\n  lumi-verify init --git | --claude | --codex [--repair] [--dry-run]\n  lumi-verify uninstall --git | --claude | --codex [--dry-run]\n\nDefault: no network, LLM or repository command execution.\nExit 0 checks passed (or advisory), 1 failed check, 2 inconclusive/review, 3 error.';
+const help='Lumi Verify '+VERSION+'\n\n  lumi-verify [plan] [--mode working|staged|range] [--base REF] [--head REF] [--json]\n  lumi-verify gate --base REF [--head REF] --policy PATH [--json]\n  lumi-verify check [--mode working|staged|range] [--base REF] [--head REF]\n                    [--policy PATH] [--json] [--advisory]\n  lumi-verify compare --base-dir PATH --head-dir PATH --base REF --head REF --policy PATH [--json]\n  lumi-verify mutations --base REF [--head REF] --report PATH [--json] [--advisory]\n  lumi-verify mutation-run --base REF [--head REF] --policy PATH [--json]\n  lumi-verify contract --base REF [--head REF] --policy PATH [--json]\n  lumi-verify property-run --base REF [--head REF] --policy PATH [--replay JSON] [--json]\n  lumi-verify agent-stop [--repair] < hook.json\n  lumi-verify init --git | --claude | --codex [--repair] [--dry-run]\n  lumi-verify uninstall --git | --claude | --codex [--dry-run]\n\nDefault: no network, LLM or repository command execution.\nExit 0 checks passed (or advisory), 1 failed check, 2 inconclusive/review, 3 error.';
 function main(args){
-  const [command='help',...rest]=args;
+  const [command='plan',...rest]=args;
   if(['help','--help','-h'].includes(command)){console.log(help);return 0;}
   if(command==='--version'){console.log(VERSION);return 0;}
   if(command==='init'||command==='uninstall'){
@@ -28,7 +30,7 @@ function main(args){
     while(total<=262144){const n=readSync(0,buffer,0,buffer.length,null);if(!n)break;chunks.push(Buffer.from(buffer.subarray(0,n)));total+=n;}
     console.log(JSON.stringify(agentStop(total>262144?'':Buffer.concat(chunks).toString('utf8'),{repair:rest.includes('--repair')})));return 0;
   }
-  const maps={check:{'--mode':'mode','--base':'base','--head':'head','--policy':'policyPath'},compare:{'--base-dir':'baseDir','--head-dir':'headDir','--base':'base','--head':'head','--policy':'policyPath'},mutations:{'--base':'base','--head':'head','--report':'reportPath'},'mutation-run':{'--base':'base','--head':'head','--policy':'policyPath'},contract:{'--base':'base','--head':'head','--policy':'policyPath'},'property-run':{'--base':'base','--head':'head','--policy':'policyPath','--replay':'replay'}};
+  const maps={plan:{'--mode':'mode','--base':'base','--head':'head'},gate:{'--base':'base','--head':'head','--policy':'policyPath'},check:{'--mode':'mode','--base':'base','--head':'head','--policy':'policyPath'},compare:{'--base-dir':'baseDir','--head-dir':'headDir','--base':'base','--head':'head','--policy':'policyPath'},mutations:{'--base':'base','--head':'head','--report':'reportPath'},'mutation-run':{'--base':'base','--head':'head','--policy':'policyPath'},contract:{'--base':'base','--head':'head','--policy':'policyPath'},'property-run':{'--base':'base','--head':'head','--policy':'policyPath','--replay':'replay'}};
   if(!Object.hasOwn(maps,command))throw Error('Unknown command: '+command);
   const options={},flags={},map=maps[command];
   for(let i=0;i<rest.length;i++){
@@ -39,10 +41,11 @@ function main(args){
       options[map[a]]=rest[++i];
     }else throw Error('Unknown option '+a);
   }
-  if(['compare','mutation-run','contract','property-run'].includes(command)&&flags['--advisory'])throw Error('Execution gate does not support advisory override');
-  const r=command==='compare'?compare(options):command==='mutations'?assessMutations(options):command==='mutation-run'?runMutation(options):command==='contract'?runContracts(options):command==='property-run'?runProperties(options):verify(options);
-  const render=command==='compare'?formatComparison:command==='mutations'?formatMutations:command==='mutation-run'?formatMutationRun:command==='contract'?formatContracts:command==='property-run'?formatProperties:format;
+  if(['compare','mutation-run','contract','property-run','gate'].includes(command)&&flags['--advisory'])throw Error('Execution gate does not support advisory override');
+  const r=command==='plan'?plan(options):command==='gate'?runGate(options):command==='compare'?compare(options):command==='mutations'?assessMutations(options):command==='mutation-run'?runMutation(options):command==='contract'?runContracts(options):command==='property-run'?runProperties(options):verify(options);
+  const render=command==='plan'?formatPlan:command==='gate'?formatGate:command==='compare'?formatComparison:command==='mutations'?formatMutations:command==='mutation-run'?formatMutationRun:command==='contract'?formatContracts:command==='property-run'?formatProperties:format;
   process.stdout.write(flags['--json']?JSON.stringify(r,null,2)+'\n':render(r));
+  if(command==='plan')return 0; // planning success, never verification approval
   return statusCode(r,{advisory:!!flags['--advisory']});
 }
 try{process.exitCode=main(process.argv.slice(2));}catch(e){console.error('Lumi Verify error: '+JSON.stringify(e.message));process.exitCode=3;}

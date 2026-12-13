@@ -39,3 +39,7 @@ Follow-up: tested uninstall previews for both agent installers and rejected non-
 ## Alpha 5 development
 
 Previous 0bee360 real-engine jobs passed; Ubuntu unit jobs caught an incorrectly escaped numeric-overflow fixture (the subprocess errored before producing JSON). The fixture now emits the intended raw JSON. Added a portable typed integer-domain property checker with seeded/boundary sampling, bounded exhaustive enumeration, shrinking, replay, confirmation and trust-boundary checks. Nine additional tests cover positive and negative controls, reproducibility, invalid specifications, policy tampering, unknowns and flaky output. Native runtime integration, automatic test proposal generation, protected isolation, solver-backed formal verification and public defect benchmarks remain pending. New CI results are required before merge.
+
+## Alpha 6: daily usefulness
+
+Alpha 5 merged after six OS/Node matrix jobs and real Stryker controls passed (PR runs 49139479758 and 49139479697). Alpha 6 adds zero-configuration advisory plans, path-specific risk suggestions, likely test filenames, composite external-policy gates, a runnable weak-test demo and a package allowlist. New CI must pass before merging. Measure developer adoption and real defect detection before expanding solver scope.

@@ -29,3 +29,7 @@ Alpha 2 push CI (49138351351): four Linux/macOS jobs passed; both Windows jobs f
 Added a separate real-engine integration workflow with StrykerJS 9.6.1, weak/strong test controls and version checks. Pending CI; a fixture-generated JSON report is not evidence that Stryker works. The core CLI retains zero mandatory runtime dependencies. External engine install is isolated to the integration job.
 
 Alpha 3 push CI (49138646170): Linux/macOS passed, Windows paired comparison fixture passed, but a new policy-location assertion failed on both Windows jobs. Path containment now checks native realpaths plus filesystem ancestry, and the boundary fixture uses a valid policy to test location independently of schema validation. Cross-platform confirmation remains pending.
+
+## Alpha 4 development
+
+Real Stryker integration succeeded for the latest alpha 3 revision (run 49138926056). Added independently maintained acceptance contracts with exact/JSON behavior assertions and policy/revision binding, shared path boundary helper, opt-in Claude/Codex project hook installers with dry run and non-destructive removal, and protected deployment guidance. No native runtime or deployment validation yet. New tests/CI pending. Next: automatically propose acceptance cases into a separate reviewable file, property-based verification, and actual protected worker integration.

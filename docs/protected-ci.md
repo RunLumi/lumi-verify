@@ -1,0 +1,12 @@
+# Deploy a protected acceptance gate
+
+The CLI and local hooks are not a security boundary. Start with trusted code and report-only rollout. For enforcement, configure an organization-required workflow sourced from a separate protected repository (where supported), or a trusted external GitHub App/CI system with an independently authenticated required check. Do not treat an ordinary same-name PR-controlled status check as independent. Do not grant the proposing agent administrator or bypass rights.
+
+1. Review and pin Lumi at an exact audited commit, the dependency/toolchain versions and the workflow source. Independently review acceptance criteria and keep contracts/runner scripts in the trusted policy repository. Never load them from the PR head.
+2. Resolve and bind the tested head and base, including the actual merge candidate when the platform uses a merge queue. In a separate disposable, secret-free, resource-limited runner, checkout only the target and provision dependencies. Avoid privileged pull_request_target execution of untrusted code. Disable checkout credential persistence. Do not allow untrusted code to write to the trusted control plane or its policy/evidence storage; a same-user process is insufficient isolation.
+3. Execute `lumi-verify contract --base BASE_SHA --head HEAD_SHA --policy /trusted/acceptance.json --json` with a reviewed contract. Run mutations or additional engines as independently scoped checks. Preserve exact input identity, toolchain, scope, report and bounded artifacts. The CLI does not implement sandboxing, signing or trusted status posting; those belong to the deployment.
+4. Require a fresh successful protected status from the expected trusted source; failed/unknown/review/tool-error must not satisfy it. Use separate approval for policy/contract changes, and reverify on new commits. Confirm the ruleset applies and bypasses are minimized. Enable a report-only trial and test a known-bad PR, deleted tests, policy tampering, stale evidence and a forged same-name status before enforcement.
+
+References: [GitHub ruleset workflows](https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets), [GitHub Actions security](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions).
+
+No deployed gate, signed attestation or sandbox is claimed by this repository.

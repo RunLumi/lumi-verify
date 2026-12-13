@@ -1,25 +1,13 @@
 import {spawnSync} from 'node:child_process';
-import {readFileSync,realpathSync,lstatSync,statSync,mkdtempSync,rmSync} from 'node:fs';
+import {readFileSync,realpathSync,lstatSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,relative,isAbsolute,sep,dirname} from 'node:path';
+import {join,isAbsolute} from 'node:path';
 import {hash,rootOf,snapshot,clean} from './git.mjs';
 import {assessMutations} from './mutations.mjs';
 import {VERSION} from './verify.mjs';
 
-function inside(root,path){
-  const r=relative(root,path);
-  if(r===''||(!r.startsWith('..'+sep)&&r!=='..'&&!isAbsolute(r)))return true;
-  // Filesystem identity also handles aliases of a checkout path. Do not rely
-  // solely on drive spelling, separators, casing or short Windows path names.
-  const target=statSync(root,{bigint:true});
-  let current=path;
-  while(true){
-    const s=statSync(current,{bigint:true});
-    if(target.ino!==0n&&target.dev===s.dev&&target.ino===s.ino)return true;
-    const parent=dirname(current);if(parent===current)break;current=parent;
-  }
-  return false;
-}
+import {inside} from './trust-path.mjs';
+
 const safePath=p=>typeof p==='string'&&p.length<=1024&&!p.includes('\\')&&!p.includes(':')&&!p.includes('\0')&&p.split('/').every(x=>x&&x!=='.'&&x!=='..');
 export function readMutationPolicy(path){
   if(!lstatSync(path).isFile()||lstatSync(path).size>1000000)throw Error('Invalid mutation policy file');

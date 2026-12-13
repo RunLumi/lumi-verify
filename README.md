@@ -4,7 +4,7 @@
 
 Local-first, model-independent verification for changes made by humans and coding agents. Challenge completion claims with reproducible evidence, not more AI opinions.
 
-> Early alpha. Diff integrity, trusted check execution, paired workspace comparison, advisory/opt-in Stop hooks, and fresh mutation runner/report assessment. No generated tests, formal proofs or protected merge gate yet.
+> Early alpha. Diff integrity, trusted execution, paired regression comparison, agent hook installation, acceptance contracts and fresh mutation evidence. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
 
 ## Try from source
 
@@ -58,7 +58,7 @@ A base pass/head fail is a regression candidate, not proof of a defect. Both fai
 
 ## Coding-agent feedback
 
-Review and merge the examples under `integrations/`. `lumi-verify agent-stop` emits protocol JSON; optional `--repair` requests one additional review turn for heuristic integrity findings and respects the runtime's `stop_hook_active` flag. It does not run repository commands, read transcripts, or expose file paths in feedback. Native Claude Code/Codex runtime tests are still pending. Use Git hooks for OpenCode today.
+Install a project-level Stop hook explicitly: `lumi-verify init --claude --dry-run`, then `lumi-verify init --claude`; or use `lumi-verify init --codex`. Both merge into existing JSON without replacing other settings or hooks; `uninstall` removes only the exact Lumi group. Claude writes `.claude/settings.json` (shared project); Codex writes `.codex/hooks.json` and still requires review/trust via `/hooks`. Use `--repair` to opt into bounded review feedback. Inspect changes before committing. No user-global or managed settings are touched. Manual examples remain under `integrations/`. `lumi-verify agent-stop` emits protocol JSON; optional `--repair` requests one additional review turn for heuristic integrity findings and respects the runtime's `stop_hook_active` flag. It does not run repository commands, read transcripts, or expose file paths in feedback. Native Claude Code/Codex runtime tests are still pending. Use Git hooks for OpenCode today.
 
 ## Inspect mutation evidence
 
@@ -74,7 +74,15 @@ Run Stryker separately with JSON reporting. Lumi compares report source against 
 lumi-verify mutation-run --base origin/main --policy /trusted/mutation-policy.json --json
 ```
 
-The trusted policy defines an absolute runner executable, one fresh `{report}` argument, a timeout, required changed source files and a killed-only score threshold per file. Lumi refuses dirty or mismatched checkouts, changed policy, missing/stale/empty reports, incomplete required files, timeouts and unresolved mutants. A surviving mutant can fail its scoped threshold; a successful run only establishes the configured check within the trust assumptions. See [Stryker adapter](integrations/stryker/README.md) for the experimental wrapper. A separate real-engine CI workflow now exercises weak/strong controls using pinned StrykerJS 9.6.1; its results are pending. Synthetic fixture tests are not Stryker validation. Never run untrusted code in a credentialed environment.
+The trusted policy defines an absolute runner executable, one fresh `{report}` argument, a timeout, required changed source files and a killed-only score threshold per file. Lumi refuses dirty or mismatched checkouts, changed policy, missing/stale/empty reports, incomplete required files, timeouts and unresolved mutants. A surviving mutant can fail its scoped threshold; a successful run only establishes the configured check within the trust assumptions. See [Stryker adapter](integrations/stryker/README.md) for the experimental wrapper. Real-engine CI passed weak/strong controls using StrykerJS 9.6.1 (run 49138926056). Synthetic fixture tests are not Stryker validation. Never run untrusted code in a credentialed environment.
+
+## Verify acceptance criteria independently
+
+```sh
+lumi-verify contract --base origin/main --head HEAD --policy /trusted/acceptance.json --json
+```
+
+Keep the reviewed contract outside the proposed checkout. Each case declares a requirement, explicit runner argv, optional stdin, bounded timeout, expected exit code and optional exact stdout/stderr or structural JSON expectation. A weak test suite cannot turn incorrect observed behavior into a pass. Output is digested, not copied into reports; failures identify the assertion that differed. Cases do not auto-generate or modify tests. See [example](examples/acceptance-contract.json) and [protected deployment guide](docs/protected-ci.md). Execute only in the documented trust boundary.
 
 ## Direction
 

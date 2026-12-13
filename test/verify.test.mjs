@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync,rmSync,mkdirSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {verify,statusCode,readPolicy} from '../src/verify.mjs';
+import {hunkLines} from '../src/git.mjs';
+import {manageGitHooks} from '../src/hooks.mjs';
+const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+function repo(t){
+  const cwd=mkdtempSync(join(tmpdir(),'lumi-test-'));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  git(cwd,'init','-q');git(cwd,'config','user.name','Lumi Test');git(cwd,'config','user.email','test@example.invalid');git(cwd,'config','commit.gpgsign','false');
+  writeFileSync(join(cwd,'math.test.js'),'test("sum", () => {\n  expect(sum(1,2)).toBe(3);\n});\n');
+  git(cwd,'add','.');git(cwd,'commit','-qm','base');return cwd;
+}
+function policy(t,argv){
+  const dir=mkdtempSync(join(tmpdir(),'lumi-policy-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const path=join(dir,'policy.json');writeFileSync(path,JSON.stringify({version:1,commands:[{id:'test',argv,scope:'fixture command',timeoutMs:5000}]}));return path;
+}
+test('no execution is inconclusive, not pass',t=>{
+  const r=verify({cwd:repo(t)});assert.equal(r.verdict,'inconclusive');assert.equal(statusCode(r),2);assert.equal(statusCode(r,{advisory:true}),0);
+});
+test('staged content not unstaged content inspected',t=>{
+  const cwd=repo(t),p=join(cwd,'math.test.js'),original=readFileSync(p);
+  writeFileSync(p,'test.skip("sum", () => {});\n');git(cwd,'add','.');writeFileSync(p,original);
+  const r=verify({cwd,mode:'staged'});
+  assert.ok(r.findings.some(x=>x.code==='TEST_FOCUS_OR_SKIP'));assert.ok(r.findings.some(x=>x.code==='ASSERTION_COUNT_DECREASED'));assert.equal(verify({cwd}).findings.length,0);
+});
+test('untracked files disclosed',t=>{const cwd=repo(t);writeFileSync(join(cwd,'new.js'),'x');assert.equal(verify({cwd}).input.untrackedCount,1);});
+test('deleted tests detected',t=>{const cwd=repo(t);git(cwd,'rm','math.test.js');assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='TEST_FILE_DELETED'));});
+test('protected policy edit detected',t=>{
+  const cwd=repo(t);mkdirSync(join(cwd,'.github','workflows'),{recursive:true});writeFileSync(join(cwd,'.github','workflows','ci.yml'),'name: weakened\n');git(cwd,'add','.');
+  assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='POLICY_CHANGED'));
+});
+test('range passes only actual configured checks',t=>{
+  const cwd=repo(t),base=git(cwd,'rev-parse','HEAD');writeFileSync(join(cwd,'math.js'),'export const sum = (a,b) => a+b;\n');git(cwd,'add','.');git(cwd,'commit','-qm','head');
+  const r=verify({cwd,mode:'range',base,policyPath:policy(t,[process.execPath,'-e','process.exit(0)'])});
+  assert.equal(r.verdict,'checks-passed');assert.equal(r.checks[0].state,'pass');assert.equal(r.input.head,git(cwd,'rev-parse','HEAD'));
+});
+test('failed command cannot be overridden by advisory',t=>{
+  const r=verify({cwd:repo(t),mode:'range',base:'HEAD',policyPath:policy(t,[process.execPath,'-e','process.exit(7)'])});
+  assert.equal(r.verdict,'failed');assert.equal(statusCode(r,{advisory:true}),1);
+});
+test('commands never run on dirty checkout',t=>{
+  const cwd=repo(t);writeFileSync(join(cwd,'dirty'),'x');
+  const r=verify({cwd,mode:'range',base:'HEAD',policyPath:policy(t,[process.execPath,'-e','process.exit(0)'])});assert.equal(r.checks[0].state,'not-run');assert.equal(r.verdict,'inconclusive');
+});
+test('command mutating checkout invalidates evidence',t=>{
+  const r=verify({cwd:repo(t),mode:'range',base:'HEAD',policyPath:policy(t,[process.execPath,'-e','require("fs").writeFileSync("math.test.js","changed")'])});
+  assert.equal(r.verdict,'inconclusive');assert.equal(r.checks[0].state,'inconclusive');
+});
+test('hunks preserve lines beginning with plus',()=>{const r=hunkLines('@@ -4 +9 @@\n----x\n++++y\n');assert.deepEqual(r.removed,[{line:4,text:'---x'}]);assert.deepEqual(r.added,[{line:9,text:'+++y'}]);});
+test('installer preserves foreign hooks and removes owned hooks',t=>{
+  const cwd=repo(t),p=join(cwd,'.git','hooks','pre-commit');writeFileSync(p,'# foreign\n');assert.throws(()=>manageGitHooks(cwd),/Existing hook/);assert.equal(readFileSync(p,'utf8'),'# foreign\n');
+  rmSync(p);manageGitHooks(cwd);manageGitHooks(cwd);manageGitHooks(cwd,true);assert.throws(()=>readFileSync(p));
+});
+test('invalid policy rejected',t=>{const cwd=repo(t),p=join(cwd,'bad.json');writeFileSync(p,'{"version":1,"commands":[{"id":"bad"}]}');assert.throws(()=>readPolicy(p));});

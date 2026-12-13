@@ -1,5 +1,99 @@
 # Lumi Verify
 
-Evidence before merge.
+**Evidence before merge.**
 
-An open-source, local-first verification harness for human and AI-generated software changes. The initial implementation is being developed in a reviewable pull request; no production-readiness claims are made yet.
+Local-first, model-independent verification for changes made by humans and coding agents. Challenge completion claims with reproducible evidence, not more AI opinions.
+
+> Early alpha. Diff integrity, trusted execution, paired regression comparison, agent hook installation, acceptance contracts and fresh mutation evidence. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
+
+## Try from source
+
+Node.js 22+ and Git, with an existing commit. No runtime dependencies or account.
+
+```sh
+git clone https://github.com/RunLumi/lumi-verify.git
+cd lumi-verify
+npm test
+npm link
+cd /path/to/your/repository
+lumi-verify check --mode staged --advisory
+lumi-verify init --git
+```
+
+The installer adds advisory pre-commit and pre-push hooks without overwriting existing hooks. `uninstall --git` removes only exact Lumi-owned scripts. Local hooks can be bypassed. New remote refs without a known base report incomplete.
+
+```sh
+lumi-verify check --mode working --json
+lumi-verify check --mode range --base origin/main --head HEAD --policy /trusted/policy.json --json
+```
+
+Commands execute only at a clean checkout of the requested head; no dependency installation. Only use trusted commands in disposable restricted runners. Lumi is not a sandbox. See SECURITY.md.
+
+| Exit | Meaning |
+|---|---|
+| 0 | Configured checks passed or explicit advisory mode |
+| 1 | Executed check failed |
+| 2 | Inconclusive or requires review |
+| 3 | Tool/configuration error |
+
+Advisory does not override a failed executed check. Diff-only scans never claim behavioral verification. JSON binds to inspected diff and policy digests, omits raw command output, and lists missing evidence. Working mode excludes untracked contents.
+
+## Current capabilities
+
+- Staged, tracked working-tree and explicit Git range inspection.
+- Heuristic review signals: deleted tests, added skips/focus, obvious tautologies, reduced assertion-like lines, policy or runner changes.
+- Opt-in trusted command execution with time/output bounds and detected checkout-change invalidation.
+- Versioned JSON evidence, terminal report, non-destructive Git hook installer.
+- Manual Claude Code and Codex advisory hook examples, not yet end-to-end validated.
+
+## Compare behavior across revisions
+
+Prepare separate clean checkouts, provision dependencies and identical trusted check commands yourself, then run:
+
+```sh
+lumi-verify compare --base-dir ../base --head-dir ../head --base BASE_SHA --head HEAD_SHA --policy /trusted/policy.json --json
+```
+
+A base pass/head fail is a regression candidate, not proof of a defect. Both fail means both failed, not that the failure is identical. Test suites and dependencies may differ; use independently maintained acceptance tests for meaningful comparisons. Changes to workspace or policy invalidate evidence. This is not execution isolation; never run untrusted PR code with secrets.
+
+## Coding-agent feedback
+
+Install a project-level Stop hook explicitly: `lumi-verify init --claude --dry-run`, then `lumi-verify init --claude`; or use `lumi-verify init --codex`. Both merge into existing JSON without replacing other settings or hooks; `uninstall` removes only the exact Lumi group. Claude writes `.claude/settings.json` (shared project); Codex writes `.codex/hooks.json` and still requires review/trust via `/hooks`. Use `--repair` to opt into bounded review feedback. Inspect changes before committing. No user-global or managed settings are touched. Manual examples remain under `integrations/`. `lumi-verify agent-stop` emits protocol JSON; optional `--repair` requests one additional review turn for heuristic integrity findings and respects the runtime's `stop_hook_active` flag. It does not run repository commands, read transcripts, or expose file paths in feedback. Native Claude Code/Codex runtime tests are still pending. Use Git hooks for OpenCode today.
+
+## Inspect mutation evidence
+
+```sh
+lumi-verify mutations --base origin/main --head HEAD --report reports/mutation/mutation.json --advisory
+```
+
+Run Stryker separately with JSON reporting. Lumi compares report source against Git blobs, restricts counts to mutations overlapping changed lines, lists unrepresented files, and reports killed-only and Stryker-style detected scores separately. Imported reports are not authenticated, and always remain inconclusive as verification evidence. No report is never a pass. See [the Stryker report format](https://github.com/stryker-mutator/mutation-testing-elements/blob/master/packages/report-schema/src/mutation-testing-report-schema.json).
+
+## Run mutation checks
+
+```sh
+lumi-verify mutation-run --base origin/main --policy /trusted/mutation-policy.json --json
+```
+
+The trusted policy defines an absolute runner executable, one fresh `{report}` argument, a timeout, required changed source files and a killed-only score threshold per file. Lumi refuses dirty or mismatched checkouts, changed policy, missing/stale/empty reports, incomplete required files, timeouts and unresolved mutants. A surviving mutant can fail its scoped threshold; a successful run only establishes the configured check within the trust assumptions. See [Stryker adapter](integrations/stryker/README.md) for the experimental wrapper. Real-engine CI passed weak/strong controls using StrykerJS 9.6.1 (run 49138926056). Synthetic fixture tests are not Stryker validation. Never run untrusted code in a credentialed environment.
+
+## Verify acceptance criteria independently
+
+```sh
+lumi-verify contract --base origin/main --head HEAD --policy /trusted/acceptance.json --json
+```
+
+Keep the reviewed contract outside the proposed checkout. Each case declares a requirement, explicit runner argv, optional stdin, bounded timeout, expected exit code and optional exact stdout/stderr or structural JSON expectation. A weak test suite cannot turn incorrect observed behavior into a pass. Output is digested, not copied into reports; failures identify the assertion that differed. Cases do not auto-generate or modify tests. See [example](examples/acceptance-contract.json) and [protected deployment guide](docs/protected-ci.md). Execute only in the documented trust boundary.
+
+## Challenge behavior with properties
+
+```sh
+lumi-verify property-run --base origin/main --policy /trusted/properties.json --json
+```
+
+Declare bounded integer input domains and independently reviewed invariants. The runner receives JSON inputs; Lumi checks typed JSON output, generates reproducible boundary and seeded cases, shrinks logical failures, and confirms a counterexample with a second execution. Replay with `--replay '<JSON>'`. Exhaustive finite-domain mode refuses domains larger than the configured case budget. No mathematical proof or universal correctness is claimed. See [property checking](docs/property-testing.md) and [example](examples/property-policy.json).
+
+## Direction
+
+[Roadmap](ROADMAP.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
+
+Proof-carrying changes: independently trusted requirements, test quality, behavioral counterexamples and selective machine-checked properties tied to a revision. Reuse mature engines; never claim universal correctness.

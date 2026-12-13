@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "argv": [
+    "/absolute/path/to/node",
+    "/trusted/lumi-verify/integrations/stryker/run.mjs",
+    "/trusted/node_modules/@stryker-mutator/core/bin/stryker.js",
+    "/trusted/stryker.config.json",
+    "{report}"
+  ],
+  "timeoutMs": 300000,
+  "minKilledScore": 80,
+  "requiredFiles": [
+    "src/payment.ts"
+  ]
+}

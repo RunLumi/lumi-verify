@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "reject-negative",
+      "requirement": "A negative transfer does not change the balance",
+      "argv": [
+        "/absolute/path/to/node",
+        "/trusted/tests/check-transfer.mjs"
+      ],
+      "stdin": "{\"balance\":5,\"amount\":-2}",
+      "timeoutMs": 5000,
+      "expect": {
+        "exitCode": 0,
+        "stdoutJson": {
+          "balance": 5
+        }
+      }
+    }
+  ]
+}

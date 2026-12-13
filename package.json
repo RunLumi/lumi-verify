@@ -1,0 +1,17 @@
+{
+  "name": "lumi-verify",
+  "version": "0.1.0-alpha.5",
+  "private": true,
+  "description": "Evidence before merge",
+  "type": "module",
+  "bin": {
+    "lumi-verify": "bin/lumi-verify.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

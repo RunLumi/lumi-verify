@@ -17,3 +17,7 @@ Goal: become the default verification harness because it catches real defects wi
 30 known historical defects and matched clean controls with holdout projects. Target >=80% in-scope known-defect detection, <=5% false blocking, <5 minute setup. Report actual denominators and uncertainty. Compare normal CI and existing tools. Contribute upstream if equivalent outcomes already exist. No benchmark measurements yet.
 
 Alpha 1 source and tests authored; runtime support, registry publication, mutation/formal engines and protected deployment are not claimed.
+
+## Alpha 2 development
+
+Alpha 1 PR CI: six matrix jobs succeeded (run 49137772159). This revision adds explicit paired-workspace comparison, protocol-level bounded Stop feedback, and imported Stryker report analysis. New tests must pass CI; native runtime integration, automatic mutation execution and protected CI remain pending. Next: independently maintained acceptance tests, actual mutation-engine invocation with fresh report provenance, and portable protected check integration.

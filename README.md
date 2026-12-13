@@ -4,7 +4,7 @@
 
 Local-first, model-independent verification for changes made by humans and coding agents. Challenge completion claims with reproducible evidence, not more AI opinions.
 
-> Early alpha. Diff integrity and explicitly configured command execution only. No mutation engine, generated tests, formal proofs or protected merge gate yet. Findings are review signals, not confirmed defects.
+> Early alpha. Diff integrity, trusted check execution, paired workspace comparison, advisory/opt-in Stop hooks and imported mutation report assessment. No built-in mutation engine, generated tests, formal proofs or protected merge gate yet.
 
 ## Try from source
 
@@ -45,6 +45,28 @@ Advisory does not override a failed executed check. Diff-only scans never claim 
 - Opt-in trusted command execution with time/output bounds and detected checkout-change invalidation.
 - Versioned JSON evidence, terminal report, non-destructive Git hook installer.
 - Manual Claude Code and Codex advisory hook examples, not yet end-to-end validated.
+
+## Compare behavior across revisions
+
+Prepare separate clean checkouts, provision dependencies and identical trusted check commands yourself, then run:
+
+```sh
+lumi-verify compare --base-dir ../base --head-dir ../head --base BASE_SHA --head HEAD_SHA --policy /trusted/policy.json --json
+```
+
+A base pass/head fail is a regression candidate, not proof of a defect. Both fail means both failed, not that the failure is identical. Test suites and dependencies may differ; use independently maintained acceptance tests for meaningful comparisons. Changes to workspace or policy invalidate evidence. This is not execution isolation; never run untrusted PR code with secrets.
+
+## Coding-agent feedback
+
+Review and merge the examples under `integrations/`. `lumi-verify agent-stop` emits protocol JSON; optional `--repair` requests one additional review turn for heuristic integrity findings and respects the runtime's `stop_hook_active` flag. It does not run repository commands, read transcripts, or expose file paths in feedback. Native Claude Code/Codex runtime tests are still pending. Use Git hooks for OpenCode today.
+
+## Inspect mutation evidence
+
+```sh
+lumi-verify mutations --base origin/main --head HEAD --report reports/mutation/mutation.json --advisory
+```
+
+Run Stryker separately with JSON reporting. Lumi compares report source against Git blobs, restricts counts to mutations overlapping changed lines, lists unrepresented files, and reports killed-only and Stryker-style detected scores separately. Imported reports are not authenticated, and always remain inconclusive as verification evidence. No report is never a pass. See [the Stryker report format](https://github.com/stryker-mutator/mutation-testing-elements/blob/master/packages/report-schema/src/mutation-testing-report-schema.json).
 
 ## Direction
 

@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "lumi-verify check --mode working --advisory",
+            "command": "lumi-verify agent-stop",
             "timeout": 30
           }
         ]

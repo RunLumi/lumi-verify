@@ -74,7 +74,7 @@ Run Stryker separately with JSON reporting. Lumi compares report source against 
 lumi-verify mutation-run --base origin/main --policy /trusted/mutation-policy.json --json
 ```
 
-The trusted policy defines an absolute runner executable, one fresh `{report}` argument, a timeout, required changed source files and a killed-only score threshold per file. Lumi refuses dirty or mismatched checkouts, changed policy, missing/stale/empty reports, incomplete required files, timeouts and unresolved mutants. A surviving mutant can fail its scoped threshold; a successful run only establishes the configured check within the trust assumptions. See [Stryker adapter](integrations/stryker/README.md) for the experimental wrapper. Real engine validation is still pending; the fixture runner is not Stryker. Never run untrusted code in a credentialed environment.
+The trusted policy defines an absolute runner executable, one fresh `{report}` argument, a timeout, required changed source files and a killed-only score threshold per file. Lumi refuses dirty or mismatched checkouts, changed policy, missing/stale/empty reports, incomplete required files, timeouts and unresolved mutants. A surviving mutant can fail its scoped threshold; a successful run only establishes the configured check within the trust assumptions. See [Stryker adapter](integrations/stryker/README.md) for the experimental wrapper. A separate real-engine CI workflow now exercises weak/strong controls using pinned StrykerJS 9.6.1; its results are pending. Synthetic fixture tests are not Stryker validation. Never run untrusted code in a credentialed environment.
 
 ## Direction
 

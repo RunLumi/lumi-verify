@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync,realpathSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {runMutation} from '../src/mutation-run.mjs';
+
+const installed=process.argv[2];
+if(!installed)throw Error('Pass the trusted installed @stryker-mutator/core package directory');
+const packageRoot=realpathSync(installed);
+const pkg=JSON.parse(readFileSync(join(packageRoot,'package.json'),'utf8'));
+assert.equal(pkg.name,'@stryker-mutator/core');
+assert.equal(pkg.version,'9.6.1');
+const cli=resolve(packageRoot,typeof pkg.bin==='string'?pkg.bin:pkg.bin.stryker);
+const wrapper=fileURLToPath(new URL('../integrations/stryker/run.mjs',import.meta.url));
+const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+const dir=mkdtempSync(join(realpathSync(tmpdir()),'lumi-real-stryker-'));
+try{
+  const cwd=join(dir,'repo');git(dir,'init','-q',cwd);
+  git(cwd,'config','user.name','Integration Fixture');git(cwd,'config','user.email','test@example.invalid');
+  git(cwd,'config','commit.gpgsign','false');git(cwd,'config','core.autocrlf','false');
+  writeFileSync(join(cwd,'package.json'),JSON.stringify({name:'lumi-mutation-smoke',private:true,type:'module'}));
+  writeFileSync(join(cwd,'.gitignore'),'.stryker-tmp/\n');
+  writeFileSync(join(cwd,'logic.js'),'export const enabled = false;\n');
+  writeFileSync(join(cwd,'check.js'),'import {enabled} from "./logic.js";\nif(typeof enabled!=="boolean")process.exit(1);\n');
+  git(cwd,'add','.');git(cwd,'commit','-qm','baseline');const baseSha=git(cwd,'rev-parse','HEAD');
+  writeFileSync(join(cwd,'logic.js'),'export const enabled = true;\n');
+  git(cwd,'add','.');git(cwd,'commit','-qm','weak-test');
+  const config=join(dir,'stryker.json'),policyPath=join(dir,'policy.json');
+  writeFileSync(config,JSON.stringify({mutate:['logic.js'],testRunner:'command',commandRunner:{command:'node check.js'},coverageAnalysis:'off',concurrency:1,timeoutMS:5000,plugins:[],logLevel:'warn'}));
+  writeFileSync(policyPath,JSON.stringify({version:1,argv:[process.execPath,wrapper,cli,config,'{report}'],timeoutMs:120000,minKilledScore:100,requiredFiles:['logic.js']}));
+  const weak=runMutation({cwd,base:baseSha,policyPath});
+  console.log('WEAK FIXTURE',JSON.stringify(weak,null,2));
+  assert.equal(weak.verdict,'failed','Actual Stryker must detect the surviving boolean mutation');
+  assert.ok(weak.assessment.counts.Survived>0);
+  writeFileSync(join(cwd,'check.js'),'import {enabled} from "./logic.js";\nif(enabled!==true)process.exit(1);\n');
+  git(cwd,'add','.');git(cwd,'commit','-qm','strong-test');
+  const strong=runMutation({cwd,base:baseSha,policyPath});
+  console.log('STRONG FIXTURE',JSON.stringify(strong,null,2));
+  assert.equal(strong.verdict,'checks-passed','Actual Stryker must kill the mutation with a strong assertion');
+  assert.ok(strong.assessment.counts.Killed>0);
+  assert.equal(strong.assessment.counts.Survived,0);
+  assert.notEqual(weak.input.head,strong.input.head);
+  console.log('Real Stryker weak/strong controls passed.');
+}finally{rmSync(dir,{recursive:true,force:true});}

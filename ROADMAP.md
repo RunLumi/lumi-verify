@@ -25,3 +25,5 @@ Alpha 1 PR CI: six matrix jobs succeeded (run 49137772159). This revision adds e
 ## Alpha 3 development
 
 Alpha 2 push CI (49138351351): four Linux/macOS jobs passed; both Windows jobs failed on paired checkout cleanliness. Fixture now applies core.autocrlf=false at clone time rather than after checkout. Alpha 3 adds trusted fresh-report mutation invocation, explicit per-file thresholds, missing/stale/unknown evidence handling, and policy digest revalidation for ordinary checks. Stryker wrapper follows published CLI/configuration contracts; actual engine smoke testing is still pending. Do not merge until the cross-platform matrix is green. Next: real pinned Stryker integration fixture, protected policy execution, and independently maintained acceptance tests.
+
+Added a separate real-engine integration workflow with StrykerJS 9.6.1, weak/strong test controls and version checks. Pending CI; a fixture-generated JSON report is not evidence that Stryker works. The core CLI retains zero mandatory runtime dependencies. External engine install is isolated to the integration job.

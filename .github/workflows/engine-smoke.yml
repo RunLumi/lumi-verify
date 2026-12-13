@@ -1,0 +1,21 @@
+name: Real engine integration
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  stryker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned test engine in disposable runner
+        run: npm install --prefix "$RUNNER_TEMP/lumi-stryker" --no-audit --no-fund --ignore-scripts --save-exact @stryker-mutator/core@9.6.1
+      - name: Run real weak and strong mutation controls
+        run: node integration-tests/stryker-smoke.mjs "$RUNNER_TEMP/lumi-stryker/node_modules/@stryker-mutator/core"

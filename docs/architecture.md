@@ -26,7 +26,7 @@ One portable deterministic CLI; thin adapters; versioned evidence. See [strategy
 | init / uninstall / agent-stop | Git/Claude/Codex hooks; real agent host compatibility pending |
 | action.yml | Advisory PR job summary; no application command execution |
 
-Alpha.9 discovery and native test execution were committed on an experimental branch; consult ROADMAP and exact CI before claiming support.
+Alpha.9 adds doctor and test-run (Node/Go). PR #3 was merged but its cross-platform unit CI failed; real Go and Stryker passed. Treat alpha.9 as experimental until corrective CI passes. See ROADMAP for evidence; native runner counts do not establish meaningful assertions.
 
 ## Evidence semantics
 

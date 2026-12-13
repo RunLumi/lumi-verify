@@ -10,6 +10,8 @@ Local-first, model-independent verification for changes made by humans and codin
 
 Lumi aims to make every change easier to verify, not to replace CI or coding agents. Start with read-only review; enable execution only for trusted code and reviewed policies. The initial focus is developers with existing JS/TS tests and GitHub PRs. [Product strategy](docs/strategy.md) · [Current roadmap and status](ROADMAP.md) · [Pilot guide](docs/pilot.md) · [Benchmark protocol](benchmarks/README.md).
 
+**Release status:** alpha.8 is the last fully green baseline. Alpha.9 was merged with failing native Node integration tests; use the alpha.8 reviewed commit for stable dogfooding until the corrective PR passes. See ROADMAP for exact evidence.
+
 ## Try from source
 
 Node.js 22+ and Git, with an existing commit. No runtime dependencies or account.
@@ -46,6 +48,15 @@ Commands execute only at a clean checkout of the requested head; no dependency i
 | 3 | Tool/configuration error |
 
 Advisory does not override a failed executed check. Diff-only scans never claim behavioral verification. JSON binds to inspected diff and policy digests, omits raw command output, and lists missing evidence. Working mode excludes untracked contents.
+
+## Discover and run your existing tests (alpha.9 experimental)
+
+```sh
+lumi-verify doctor
+lumi-verify test-run --base origin/main --trust-project
+```
+
+`doctor` inspects committed manifests and suggests existing test commands across Node, Go, Rust, Python, Swift, Maven and Gradle projects, including monorepo directories. No dependencies are installed and no project code is executed. `test-run` initially executes only the exact built-in Node `node --test` script (without lifecycle hooks) and Go's JSON test runner; select `--project PATH` and `--runner node|go` for nested projects. Explicit `--trust-project` is required. It checks the clean revision, captures reported test counts, rejects missing/unknown evidence and invalidates results if the checkout changes. A Node file-level pass is not proof that meaningful assertions ran. Other stacks and custom scripts use a reviewed `gate` policy. Go runs with module proxy and automatic toolchain downloads disabled; missing cached dependencies may fail. Do not run untrusted tests on a credentialed host.
 
 ## Review the entire task, not just the dirty diff
 

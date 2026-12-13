@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "lumi-verify check --mode working --advisory",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

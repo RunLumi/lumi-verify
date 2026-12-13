@@ -1,0 +1,47 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+export const hash = data => createHash('sha256').update(data).digest('hex');
+export function git(cwd,args,encoding='utf8'){
+  return execFileSync('git',['--no-pager','--literal-pathspecs',...args],{
+    cwd,encoding,maxBuffer:16*1024*1024,timeout:20000,
+    stdio:['ignore','pipe','pipe'],env:{...process.env,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'}
+  });
+}
+export const rootOf=cwd=>git(cwd,['rev-parse','--show-toplevel']).replace(/\r?\n$/,'');
+export function commit(cwd,ref){
+  if(typeof ref!=='string'||!ref||ref.startsWith('-'))throw Error('Invalid revision');
+  return git(cwd,['rev-parse','--verify','--end-of-options',ref+'^{commit}']).trim();
+}
+export const clean=cwd=>git(cwd,['status','--porcelain=v1','-z','--untracked-files=all']).length===0;
+const flags=['--no-ext-diff','--no-textconv','--no-renames','--no-color','--ignore-submodules=none','--submodule=short'];
+export function snapshot(cwd,{mode='working',base,head}={}){
+  if(!['working','staged','range'].includes(mode))throw Error('Invalid mode');
+  if(mode!=='range'&&(base||head))throw Error('Base/head require range mode');
+  if(mode==='range'&&!base)throw Error('Range requires --base');
+  const current=commit(cwd,'HEAD'),baseSha=mode==='range'?commit(cwd,base):current;
+  const headSha=mode==='range'?commit(cwd,head||'HEAD'):null;
+  const refs=mode==='range'?[baseSha,headSha]:mode==='staged'?['--cached',baseSha]:[baseSha];
+  const fields=git(cwd,['diff',...flags,'--name-status','-z',...refs,'--']).split('\0');fields.pop();
+  if(fields.length%2||fields.length>4000)throw Error('Unsupported diff size or format');
+  const changes=[];
+  for(let i=0;i<fields.length;i+=2)changes.push({status:fields[i],path:fields[i+1]});
+  const patch=git(cwd,['diff',...flags,'--binary','--full-index','--unified=0',...refs,'--'],null);
+  const untracked=mode==='working'?git(cwd,['ls-files','--others','--exclude-standard','-z']).split('\0').filter(Boolean):[];
+  return {mode,current,baseSha,headSha,refs,changes,untracked,digest:hash(Buffer.concat([Buffer.from(JSON.stringify([mode,baseSha,headSha,untracked])),patch]))};
+}
+export function filePatch(cwd,snap,path){
+  return git(cwd,['diff',...flags,'--unified=0',...snap.refs,'--',path]);
+}
+export function hunkLines(patch){
+  const added=[],removed=[];let active=false,before=0,after=0;
+  for(const line of patch.split('\n')){
+    const h=/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+    if(h){active=true;before=Number(h[1]);after=Number(h[2]);continue;}
+    if(line.startsWith('diff --git ')){active=false;continue;}
+    if(!active)continue;
+    if(line.startsWith('+'))added.push({line:after++,text:line.slice(1)});
+    else if(line.startsWith('-'))removed.push({line:before++,text:line.slice(1)});
+    else if(line.startsWith(' ')){before++;after++;}
+  }
+  return {added,removed};
+}

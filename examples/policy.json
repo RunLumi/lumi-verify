@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "id": "unit-tests",
+      "argv": [
+        "node",
+        "--test"
+      ],
+      "timeoutMs": 120000,
+      "scope": "Node test suite; does not prove completeness or absence of defects"
+    }
+  ]
+}

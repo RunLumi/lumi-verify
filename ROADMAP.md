@@ -1,0 +1,19 @@
+# Outcome-gated roadmap
+
+Goal: become the default verification harness because it catches real defects with less friction than alternatives.
+
+| Stage | Scope | Gate |
+|---|---|---|
+| Alpha 1 | CLI, Git snapshot, diff integrity, trusted command policy, advisory hooks, JSON | Cross-platform CI; no false pass for missing checks |
+| Alpha 2 | Versioned Claude, Codex, OpenCode adapters; bounded repair feedback | Native runtime smoke tests, no config clobber, p95 scan <=2s on reference repos |
+| Alpha 3 | Independent base/head test execution; changed-code Stryker adapter | Reproducible counterexamples; detect weakened tests |
+| Alpha 4 | Property/differential tests, independent test proposals | Unstaged proposals; verify tests against base and head |
+| Beta | Risk-adaptive orchestration, protected CI, isolated workers, immutable evidence | Adversarial policy tampering fixtures; no secrets |
+| Later | Go/Python/Rust and Kani/Z3/Lean/Dafny for eligible properties | Explicit specification, assumptions, bounds, actual proof or counterexample |
+| Launch | /verify website, packages, public comparisons | External adoption and reproducible evidence |
+
+## First validation
+
+30 known historical defects and matched clean controls with holdout projects. Target >=80% in-scope known-defect detection, <=5% false blocking, <5 minute setup. Report actual denominators and uncertainty. Compare normal CI and existing tools. Contribute upstream if equivalent outcomes already exist. No benchmark measurements yet.
+
+Alpha 1 source and tests authored; runtime support, registry publication, mutation/formal engines and protected deployment are not claimed.

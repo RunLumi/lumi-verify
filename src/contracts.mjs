@@ -11,6 +11,16 @@ const own=(o,k)=>Object.hasOwn(o,k);
 const record=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const boundedText=(s,n)=>typeof s==='string'&&Buffer.byteLength(s,'utf8')<=n;
 const keys=(o,allowed)=>Object.keys(o).every(k=>allowed.includes(k));
+function finiteJson(value){
+  const pending=[value];let nodes=0;
+  while(pending.length){
+    if(++nodes>100000)return false;
+    const v=pending.pop();
+    if(typeof v==='number'&&!Number.isFinite(v))return false;
+    if(v&&typeof v==='object')for(const child of Object.values(v))pending.push(child);
+  }
+  return true;
+}
 export function readContract(path){
   const stat=lstatSync(path);
   if(!stat.isFile()||stat.size>1000000)throw Error('Contract must be a regular file no larger than 1 MB');
@@ -33,7 +43,7 @@ export function readContract(path){
     if(own(e,'stdout')&&own(e,'stdoutJson'))throw Error('Choose one stdout assertion');
     if(own(e,'stdout')&&!boundedText(e.stdout,65536))throw Error('Invalid stdout assertion');
     if(own(e,'stderr')&&!boundedText(e.stderr,65536))throw Error('Invalid stderr assertion');
-    if(own(e,'stdoutJson')&&!boundedText(JSON.stringify(e.stdoutJson),65536))throw Error('JSON assertion too large');
+    if(own(e,'stdoutJson')&&(!finiteJson(e.stdoutJson)||!boundedText(JSON.stringify(e.stdoutJson),65536)))throw Error('JSON assertion too large or contains non-finite numbers');
   }
   if(budget>600000)throw Error('Total configured timeout exceeds ten minutes');
   return {cases:p.cases,digest:hash(bytes)};
@@ -55,7 +65,9 @@ function execute(root,c){
     try{
       // fatal UTF-8 decoding, then strict structural JSON equality; no coercion.
       const decoded=new TextDecoder('utf-8',{fatal:true}).decode(r.stdout);
-      if(!isDeepStrictEqual(JSON.parse(decoded),e.stdoutJson))evidence.mismatches.push({field:'stdoutJson',reason:'value-differs'});
+      const actual=JSON.parse(decoded);
+      if(!finiteJson(actual))evidence.mismatches.push({field:'stdoutJson',reason:'unsupported-numeric-or-structural-range'});
+      else if(!isDeepStrictEqual(actual,e.stdoutJson))evidence.mismatches.push({field:'stdoutJson',reason:'value-differs'});
     }catch{evidence.mismatches.push({field:'stdoutJson',reason:'invalid-json-or-utf8'});}
   }
   evidence.state=evidence.mismatches.length?'fail':'pass';

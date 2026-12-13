@@ -33,3 +33,5 @@ Alpha 3 push CI (49138646170): Linux/macOS passed, Windows paired comparison fix
 ## Alpha 4 development
 
 Real Stryker integration succeeded for the latest alpha 3 revision (run 49138926056). Added independently maintained acceptance contracts with exact/JSON behavior assertions and policy/revision binding, shared path boundary helper, opt-in Claude/Codex project hook installers with dry run and non-destructive removal, and protected deployment guidance. No native runtime or deployment validation yet. New tests/CI pending. Next: automatically propose acceptance cases into a separate reviewable file, property-based verification, and actual protected worker integration.
+
+Follow-up: tested uninstall previews for both agent installers and rejected non-finite JSON numbers in acceptance expectations and observed output. These avoid confusing dry-run status and accidental equality on numeric overflow. Windows and Ubuntu jobs on d8befff passed; macOS jobs were still pending at inspection. Latest alpha 4 matrix remains the release gate.

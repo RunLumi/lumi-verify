@@ -69,6 +69,8 @@ for(const agent of ['claude','codex']){
     assert.equal(manageAgentConfig({cwd:f.cwd,agent,repair:true}).state,'installed');
     const after=JSON.parse(readFileSync(path,'utf8'));assert.equal(after.hooks.Stop.length,2);assert.deepEqual(after.hooks.Stop[0],before.hooks.Stop[0]);
     assert.match(after.hooks.Stop[1].hooks[0].command,/--repair$/);assert.deepEqual(after.permissions,before.permissions);
+    assert.equal(manageAgentConfig({cwd:f.cwd,agent,remove:true,dryRun:true}).state,'would-remove');
+    assert.deepEqual(JSON.parse(readFileSync(path,'utf8')),after);
     assert.equal(manageAgentConfig({cwd:f.cwd,agent,remove:true}).state,'removed');
     assert.deepEqual(JSON.parse(readFileSync(path,'utf8')),before);
   });
@@ -78,4 +80,14 @@ test('installer refuses invalid JSON and customized Lumi handlers',t=>{
   writeFileSync(path,'broken');assert.throws(()=>manageAgentConfig({cwd:f.cwd,agent:'claude'}),/Invalid existing JSON/);assert.equal(readFileSync(path,'utf8'),'broken');
   const custom=JSON.stringify({hooks:{Stop:[{matcher:'custom',hooks:[{type:'command',command:'lumi-verify agent-stop'}]}]}});
   writeFileSync(path,custom);assert.throws(()=>manageAgentConfig({cwd:f.cwd,agent:'claude'}),/Customized/);assert.equal(readFileSync(path,'utf8'),custom);
+});
+
+test('contract refuses numeric overflow in expectations and results',t=>{
+  const f=fixture(t);
+  const text=readFileSync(f.policyPath,'utf8').replace('"balance":0','"balance":1e400');
+  writeFileSync(f.policyPath,text);
+  assert.throws(()=>readContract(f.policyPath),/non-finite/);
+  f.cases[0].argv=[process.execPath,'-e','console.log("{\"balance\":1e400}")'];
+  f.save();
+  const r=runContracts(f);assert.equal(r.verdict,'failed');assert.equal(r.checks[0].mismatches[0].reason,'unsupported-numeric-or-structural-range');
 });

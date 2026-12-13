@@ -35,7 +35,7 @@ export function manageAgentConfig({cwd=process.cwd(),agent,remove=false,repair=f
   if(next.length)hooks.Stop=next;else delete hooks.Stop;
   if(Object.keys(hooks).length)settings.hooks=hooks;else delete settings.hooks;
   const state=remove?'removed':'installed';
-  if(dryRun)return {agent,path:files[agent],state:'would-'+state.replace(/ed$/,'')};
+  if(dryRun)return {agent,path:files[agent],state:remove?'would-remove':'would-install'};
   const body=JSON.stringify(settings,null,2)+'\n';
   if(!d)mkdirSync(dir,{recursive:false,mode:0o700});
   // Atomic replacement of existing file; refuse concurrent detected edits.

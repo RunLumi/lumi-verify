@@ -6,6 +6,12 @@ Local-first, model-independent verification for changes made by humans and codin
 
 > Early alpha. Zero-config planning, branch-aware agent review, changed-line LCOV assessment, independent acceptance and property checks, real Stryker mutation runs and a unified required-stage gate. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
 
+## Start here
+
+Lumi aims to make every change easier to verify, not to replace CI or coding agents. Start with read-only review; enable execution only for trusted code and reviewed policies. The initial focus is developers with existing JS/TS tests and GitHub PRs. [Product strategy](docs/strategy.md) · [Current roadmap and status](ROADMAP.md) · [Pilot guide](docs/pilot.md) · [Benchmark protocol](benchmarks/README.md).
+
+**Release status:** alpha.8 is the last fully green baseline. Alpha.9 was merged with failing native Node integration tests; use the alpha.8 reviewed commit for stable dogfooding until the corrective PR passes. See ROADMAP for exact evidence.
+
 ## Try from source
 
 Node.js 22+ and Git, with an existing commit. No runtime dependencies or account.
@@ -15,6 +21,7 @@ git clone https://github.com/RunLumi/lumi-verify.git
 cd lumi-verify
 npm test
 npm run demo
+npm run smoke:install
 npm link
 cd /path/to/your/repository
 lumi-verify
@@ -22,6 +29,8 @@ lumi-verify plan --mode staged
 lumi-verify review
 lumi-verify init --git
 ```
+
+The maintainers' `npm run smoke:install` exercises a real local tarball install, CLI invocation, Git hooks, native test failure/repair, agent-config round trip and uninstall in a temporary fixture. It does not publish to npm or verify real Claude/Codex host behavior. See ROADMAP for CI status.
 
 Running Lumi without arguments produces a prioritized, read-only verification plan with likely test filenames, path-based risk suggestions and integrity signals. No project tests are executed. A successful plan is not approval to merge. Use `plan --json` for machine-readable suggestions.
 
@@ -43,7 +52,7 @@ Commands execute only at a clean checkout of the requested head; no dependency i
 
 Advisory does not override a failed executed check. Diff-only scans never claim behavioral verification. JSON binds to inspected diff and policy digests, omits raw command output, and lists missing evidence. Working mode excludes untracked contents.
 
-## Discover and run your existing tests
+## Discover and run your existing tests (alpha.9 experimental)
 
 ```sh
 lumi-verify doctor
@@ -137,6 +146,6 @@ Declare bounded integer input domains and independently reviewed invariants. The
 
 ## Direction
 
-[Roadmap](ROADMAP.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
+[Strategy](docs/strategy.md) · [Outcome-gated roadmap](ROADMAP.md) · [Pilot](docs/pilot.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
 
 Proof-carrying changes: independently trusted requirements, test quality, behavioral counterexamples and selective machine-checked properties tied to a revision. Reuse mature engines; never claim universal correctness.

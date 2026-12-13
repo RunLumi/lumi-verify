@@ -1,0 +1,75 @@
+# Product strategy
+
+**Lumi Verify — Know what to test. Prove what passed.**
+
+Last reviewed: 2026-12-14. This document is a set of product decisions and falsifiable hypotheses, not a market-leadership claim.
+
+## 1. The problem and customer
+
+Code generation is increasingly cheap. The expensive part is knowing that a change satisfies requirements, does not regress important behavior, and has tests that would fail if it were wrong. Existing CI is necessary but frequently checks only the tests someone chose to write. Coding agents can produce the implementation and its tests, so the same mistaken assumption can appear in both.
+
+The first user is a developer or maintainer shipping AI-assisted code several times a week in an existing Git/GitHub repository with a runnable JS/TS test suite. The developer installs and benefits directly; a small-team maintainer can approve adoption. The initial wedge is a developer-side verification harness, not a new company-wide QA platform. Go is a useful next stack if its actual integration and pilot demand justify maintenance. Large enterprises, mobile UI automation, arbitrary languages and general-purpose formal verification are later markets, not launch requirements.
+
+The user is hiring Lumi for one recurring job: **before I accept this change, find the missing verification and help me prove the important behavior.** The best first success is a real defect their existing workflow missed, with a reproduction they or their agent can act on.
+
+## 2. The product
+
+One entry point, progressively stronger evidence:
+
+| Boundary | Default experience | Target overhead (not measured) |
+| --- | --- | --- |
+| First run / edit | Read-only change review; likely relevant checks; no setup questions or code execution | p95 <= 2 seconds after startup on the pilot corpus |
+| Agent completion | Compact, bounded, advisory feedback; one opt-in review continuation | p95 <= 3 seconds for advisory checks |
+| Commit | Staged diff and test-integrity review; no default heavy blocking | p95 <= 2 seconds |
+| Push / PR | Exact range, changed-line coverage, relevant existing tests, concise report | p95 <= 5 seconds for advisory work |
+| Explicit trusted run | Existing tests, independent acceptance and changed-code mutation as applicable | Time budget set by user; report added vs baseline runtime |
+| Deeper CI | Properties, fresh mutation runs, targeted regression comparison, protected execution when available | Per-stage and overall budgets; never silent timeout-to-pass |
+
+The execution path is discovery -> user trust -> existing tests -> stronger targeted checks -> reproducible evidence -> optional agent repair -> recheck. Never mandate a new test framework. Never let an author silently choose or change protected acceptance criteria. A developer can stop at read-only use.
+
+The product should be simple enough to recommend in one sentence and demonstrate in 60 seconds. Prioritize a complete install/review/run/repair/uninstall path over adding languages. Today automatic native execution is limited to exact built-in Node test scripts and Go; mainstream custom JS/TS runners such as Vitest or Jest are not automatically supported. Use reviewed command policies for unsupported scripts. Pilot actual frameworks before choosing the next adapter. The external alpha trial and real-defect benchmark can overlap once the first-run release gate passes. Target one command to try from a reviewed release or package, one explicit command to install an agent integration, and one command to remove it. Until package availability is verified, document the existing source-install path instead. Human output is concise; stable JSON is the machine interface. Default behavior does not collect or upload telemetry.
+
+## 3. Why this can win — and why it may not
+
+The strongest counterargument is that frontier coding agents, existing CI and dedicated review/mutation tools can already generate tests, orchestrate workflows, and improve rapidly. A collection of prompts, wrappers or generic checklists is easy to copy. Even independent verification is not automatically a moat.
+
+Our hypothesis: **a maintained, model-independent evidence protocol, low-friction integrations, a protected verification boundary, and a growing corpus of reproducible defects make it cheaper and more reliable to use Lumi than to recreate the process for every repository.** This is valuable only if measured. AI can create a verifier; it must still run real checks under an independently controlled policy, and evidence must be trustworthy.
+
+Learn from relevant reference projects in [landscape](landscape.md); reproduce their actual workflows, read licenses and contribute/reuse when possible. Compare against plain CI, a competent coding agent using the same time budget, and the strongest relevant specialist. Don't manufacture a weaker baseline to win.
+
+Failure modes: noisy heuristics become ignored; slow hooks get disabled; setup costs exceed the value; native runner outputs overstate test quality; policy and report tampering undermine trust; existing tools solve the problem more cheaply; broad language support becomes a maintenance burden. Measure and address these before expanding.
+
+## 4. Initial adoption and distribution
+
+1. Dogfood Lumi on its own pull requests using an independently pinned advisory workflow. Select at most two additional maintainer-authorized repositories with real active development and existing tests. Do not change other repositories without permission.
+2. Observe at least 10 actual PRs in report-only mode, logging baseline CI, confirmed incremental findings, ignored/false findings, setup time and added overhead. Fix the top two causes of friction rather than adding new engines.
+3. Build a reproducible public benchmark of actual historical defects and matched clean changes; demonstrate at least one clear case where ordinary CI passes and stronger verification finds a real problem.
+4. Release a small, reviewable package and GitHub Action when readiness gates pass. Use exact version/commit install instructions, a runnable demo and a concise quickstart. npm name/ownership, release credentials and Marketplace publication require explicit verification and maintainer authorization.
+5. Recruit ten independent developers with the initial problem through opt-in maintainer outreach, useful bug case studies, integrations and relevant OSS communities. No purchased reviews, spam, fake benchmarks or fabricated testimonials. Ask them to try it in a real PR, not merely star it. Follow up with users who stop using it.
+
+Primary growth signal is retained weekly use on real changes. Stars, downloads and page views are diagnostic, not success.
+
+## 5. Metrics and gates
+
+North star: **incremental confirmed defects caught per 10 engineer-hours of verification overhead.** Count distinct, human-confirmed, reproducible defects on real changes that the preexisting baseline did not catch before merge. Denominator includes human setup, tool operation, triage and unnecessary review/repair caused by Lumi; track compute time and ordinary necessary bug-fix time separately. Always report both raw counts and minutes. With zero measured overhead, report the denominator and mark rate undefined; don't invent an infinite ROI.
+
+Guardrails and initial hypotheses:
+
+- First-run activation: at least 8/10 independent trial users complete the useful read-only review without live maintainer assistance in <= 60 seconds after prerequisites are available. Separately measure prerequisite setup and install.
+- Retention: at least 5/10 opt-in trial users use Lumi on a real PR in both week 1 and week 2. Report exact cohort and dropouts, including users who did not finish setup.
+- Real pilot: 10+ PRs across authorized repositories, at least three useful confirmed findings (not necessarily defects); at least one reproduced incremental defect is a strong continuation signal, not guaranteed.
+- Benchmark: 30 labeled historical in-scope defects, at least 60 matched clean controls, held-out projects, baseline and specialist comparisons. Target >= 80% in-scope detection with <= 5% false-blocking on controls and zero known false passes on explicit missing/tampered-required-evidence adversarial cases. Count unknowns separately; small samples do not establish a population guarantee. Also measure advisory false-positive/noise rate.
+- Performance: report p50/p95, environment, change size, cold/warm startup, and additional runtime over ordinary CI; initial fast-path targets above.
+- Evidence: each confirmed defect has exact revisions, scope, expected/actual behavior, replay and reviewer decision. No duplicate counts or fabricated numbers.
+
+Continue if developers return and defect detection or reviewer effort improves measurably at acceptable overhead. If the pilot yields no incremental reproduced defects and no meaningful effort savings, investigate the false premise; narrow the wedge, improve the two highest-impact failures, or contribute to a better existing project. Do not keep expanding simply because building is easy.
+
+## 6. Sustainable business (after adoption)
+
+Core CLI, local hooks, evidence format, and self-hosted verification remain MIT/open and useful without payment. Potential paid value is managed isolated execution, team policy distribution, auditable evidence history and service/support, not withholding basic correctness features. Test willingness to pay with actual maintainers only after recurring use is demonstrated. No dashboard, enterprise SaaS or pricing project is on the critical path today.
+
+## 7. Decisions and constraints
+
+Do not compete with frontier intelligence; provide repeatable execution, independent evidence and developer ergonomics. Do not build a universal theorem prover. Do not confuse more tests with better tests. Do not add a mandatory LLM or account. Protect trust first.
+
+Long-term expansion is justified by demonstrated demand and a measured adapter benefit. Formal verification is for high-risk, precisely specified properties with a suitable mature checker and bounded scope. It is not required for the first useful release.

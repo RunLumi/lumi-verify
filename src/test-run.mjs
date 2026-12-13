@@ -77,6 +77,9 @@ export function testRun({cwd=process.cwd(),base,head='HEAD',project='.',runner,t
   // Avoid ambient Node injection and Go flag overrides. This is not a complete
   // environment allowlist; trusted tests still inherit process credentials.
   delete env.NODE_OPTIONS;delete env.GOFLAGS;delete env.GOTESTFLAGS;
+  // A separate native test run must not inherit Node's internal child-test
+  // marker; otherwise node:test can skip all files and exit zero with no TAP.
+  delete env.NODE_TEST_CONTEXT;
   if(p.kind==='go'){env.GOPROXY='off';env.GOSUMDB='off';env.GOTOOLCHAIN='local';}
   const r=spawnSync(command.argv[0],command.argv.slice(1),{cwd:dir,env,shell:false,timeout:timeoutMs,killSignal:'SIGKILL',maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe'],windowsHide:true});
   out.execution={exitCode:r.status,signal:r.signal,errorCode:r.error?.code??null,durationMs:Date.now()-start,stdoutDigest:r.stdout?hash(r.stdout):null,stderrDigest:r.stderr?hash(r.stderr):null};

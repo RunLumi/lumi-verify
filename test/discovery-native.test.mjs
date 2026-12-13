@@ -35,11 +35,9 @@ test('skipped or todo test prevents full native pass',t=>{
   const r=testRun(fixture(t,'import test from "node:test";test("good",()=>{});test.skip("missing",()=>{});\n'));
   assert.equal(r.verdict,'inconclusive');assert.equal(r.counts.skipped,1);
 });
-test('zero passing tests do not pass',t=>{
-  const r=testRun(fixture(t,'// no tests\n'));
-  // Node counts an empty test file as a passing file-level test. Do not
-  // assert more than the native runner actually reports.
-  assert.ok(['checks-passed','inconclusive'].includes(r.verdict));
+test('zero discovered tests do not pass',t=>{
+  const f=fixture(t);git(f.cwd,'rm','main.test.mjs');git(f.cwd,'commit','-qm','remove all test files');
+  const r=testRun(f);assert.equal(r.verdict,'inconclusive');assert.equal(r.counts.tests,0);assert.equal(r.counts.passed,0);
 });
 test('explicit trust and clean revision required',t=>{
   const f=fixture(t);assert.throws(()=>testRun({...f,trustProject:false}),/trust-project/);

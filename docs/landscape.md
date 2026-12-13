@@ -14,3 +14,7 @@ Reference candidates from discovery, not independently benchmarked; verify curre
 | [CodeRabbit](https://www.coderabbit.ai/) | Commercial review experience |
 
 Hypothesis: a single risk-adaptive harness with independent evidence, low friction and no mandatory LLM beats fragmented tooling. Benchmark first; contribute upstream if no meaningful advantage.
+
+## How to use this research
+
+The rows are discovery leads, not verified current capability comparisons. Recheck repository availability, actual versions, documentation, license and supported workflows before selecting or reusing an engine. Record exact commit and reproducible commands. The primary competitor is ordinary CI plus a capable coding agent, not only other verification products. Test first-run friction, true incremental detection, false blocks/noise, replay, trust boundaries, runtime and maintenance burden under equivalent inputs and budgets. Prefer upstream contribution or composition if it meets the measured user need. No competitor ranking or number-one claim until comparable holdout results exist.

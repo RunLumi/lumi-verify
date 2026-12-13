@@ -1,0 +1,11 @@
+# Initial historical benchmark leads
+
+These are genuine CI failure/repair leads from this repository, not yet labeled/replayed benchmark cases or bugs prevented by Lumi. They are selected because their failure logs exist, not because Lumi is known to detect them. Use them to validate the harness, then add independently sourced bugs and clean controls from other projects; keep a held-out project. Do not claim all are application defects.
+
+| Candidate | Observed historical evidence | Next reproduction / classification |
+| --- | --- | --- |
+| LV-H01: absolute LCOV path alias mismatch | Alpha.7 [CI failure](https://github.com/RunLumi/lumi-verify/actions/runs/49140502701), buggy b87ee9d; fixed candidate bb5917c; [alpha.8 PR CI](https://github.com/RunLumi/lumi-verify/actions/runs/49140782713) passed | Replay same absolute-path mapping fixture on macOS/Windows, verify ground truth and clean alias/outside-checkout controls. Existing CI caught it, so it cannot be an incremental catch on that baseline. |
+| LV-H02: paired checkout normalization | Alpha.2 [CI](https://github.com/RunLumi/lumi-verify/actions/runs/49138351351), buggy 3972d3b; follow-up 158d394 applied autocrlf at clone time | Reproduce paired workspace setup on Windows; determine whether product bug or fixture/setup failure. Treat as environment-control case unless independently established as real defect. |
+| LV-H03: numeric-overflow fixture emitted wrong input | [Alpha.4 history](../docs/development-history.md), 0bee360; corrected 20aa662 | Inspect fixture and prior CI logs; reproduce malformed subprocess output vs intended raw overflow JSON. This is a test-fixture correctness control, not a production bug unless separate evidence establishes one. |
+
+Start with a pre-registered case record for LV-H01. Record exact commands and environment, whether ordinary CI already detects it, and results from the actual Lumi version under test. Do not count these leads toward the 30 actual defect denominator until eligibility, labels and controls are frozen.

@@ -43,3 +43,7 @@ Previous 0bee360 real-engine jobs passed; Ubuntu unit jobs caught an incorrectly
 ## Alpha 6: daily usefulness
 
 Alpha 5 merged after six OS/Node matrix jobs and real Stryker controls passed (PR runs 49139479758 and 49139479697). Alpha 6 adds zero-configuration advisory plans, path-specific risk suggestions, likely test filenames, composite external-policy gates, a runnable weak-test demo and a package allowlist. New CI must pass before merging. Measure developer adoption and real defect detection before expanding solver scope.
+
+## Alpha 7: everyday code review
+
+Added branch-aware advisory review of committed and working changes, connected Stop feedback to that review, and added LCOV changed-line assessment with explicit unmapped counts and unknown imported provenance. Seven regression tests cover committed-change visibility, missing base, bounded Stop feedback, coverage mapping, duplicate records, traversal and malformed reports. Native runtime and market validation remain pending. Prioritize real repository trials, no-config activation and coverage provenance before adding more engines.

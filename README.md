@@ -4,7 +4,7 @@
 
 Local-first, model-independent verification for changes made by humans and coding agents. Challenge completion claims with reproducible evidence, not more AI opinions.
 
-> Early alpha. Diff integrity, trusted execution, paired regression comparison, agent hook installation, acceptance contracts and fresh mutation evidence. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
+> Early alpha. Zero-config planning, branch-aware agent review, changed-line LCOV assessment, independent acceptance and property checks, real Stryker mutation runs and a unified required-stage gate. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
 
 ## Try from source
 
@@ -19,6 +19,7 @@ npm link
 cd /path/to/your/repository
 lumi-verify
 lumi-verify plan --mode staged
+lumi-verify review
 lumi-verify init --git
 ```
 
@@ -41,6 +42,17 @@ Commands execute only at a clean checkout of the requested head; no dependency i
 | 3 | Tool/configuration error |
 
 Advisory does not override a failed executed check. Diff-only scans never claim behavioral verification. JSON binds to inspected diff and policy digests, omits raw command output, and lists missing evidence. Working mode excludes untracked contents.
+
+## Review the entire task, not just the dirty diff
+
+```sh
+lumi-verify review --base origin/main --json
+lumi-verify coverage --base origin/main --report coverage/lcov.info --advisory
+```
+
+`review` shows committed branch changes relative to a local integration merge base and separate working changes. It never fetches; without an explicit base it tries local origin HEAD/main/master and local main/master. Missing or stale base is a disclosed limitation. Stop hooks use this review, so committing changes before finishing no longer hides them. Earlier committed issues may already be fixed in the working tree; inspect both scopes before acting.
+
+`coverage` maps existing LCOV line records to changed source lines. It highlights reported misses and separately counts unmapped lines, including uninstrumented or nonexecutable lines. It never interprets an imported report as fresh or trusted execution evidence, never matches by basename and never claims a verified coverage pass. Supports repository-relative and same-host absolute source paths. Use existing coverage tools to produce LCOV (for example Vitest, Jest, coverage.py or lcov).
 
 ## One gate for all required checks
 

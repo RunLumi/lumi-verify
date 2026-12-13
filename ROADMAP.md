@@ -21,3 +21,7 @@ Alpha 1 source and tests authored; runtime support, registry publication, mutati
 ## Alpha 2 development
 
 Alpha 1 PR CI: six matrix jobs succeeded (run 49137772159). This revision adds explicit paired-workspace comparison, protocol-level bounded Stop feedback, and imported Stryker report analysis. New tests must pass CI; native runtime integration, automatic mutation execution and protected CI remain pending. Next: independently maintained acceptance tests, actual mutation-engine invocation with fresh report provenance, and portable protected check integration.
+
+## Alpha 3 development
+
+Alpha 2 push CI (49138351351): four Linux/macOS jobs passed; both Windows jobs failed on paired checkout cleanliness. Fixture now applies core.autocrlf=false at clone time rather than after checkout. Alpha 3 adds trusted fresh-report mutation invocation, explicit per-file thresholds, missing/stale/unknown evidence handling, and policy digest revalidation for ordinary checks. Stryker wrapper follows published CLI/configuration contracts; actual engine smoke testing is still pending. Do not merge until the cross-platform matrix is green. Next: real pinned Stryker integration fixture, protected policy execution, and independently maintained acceptance tests.

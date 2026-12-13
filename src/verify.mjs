@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {hash,rootOf,snapshot,clean} from './git.mjs';
 import {inspect} from './integrity.mjs';
-export const VERSION='0.1.0-alpha.2';
+export const VERSION='0.1.0-alpha.3';
 export function readPolicy(path){
   const bytes=readFileSync(path);
   if(bytes.length>1000000)throw Error('Policy too large');
@@ -52,6 +52,12 @@ export function verify({cwd=process.cwd(),mode='working',base,head,policyPath}={
     }
   }else limitations.push('No executable verification policy supplied; behavioral checks not run.');
   const after=snapshot(root,{mode,base:mode==='range'?snap.baseSha:undefined,head:mode==='range'?snap.headSha:undefined});
+  let policyChanged=false;
+  if(policy){try{policyChanged=readPolicy(policyPath).digest!==policy.digest;}catch{policyChanged=true;}}
+  if(policyChanged){
+    limitations.push('Verification policy changed during execution; evidence invalidated.');
+    for(const check of checks)if(check.state==='pass'||check.state==='fail')check.state='inconclusive';
+  }
   if(after.digest!==snap.digest||after.current!==snap.current){
     limitations.push('Inspected inputs changed during verification.');
     for(const check of checks)if(check.state==='pass')check.state='inconclusive';

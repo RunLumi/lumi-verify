@@ -11,7 +11,7 @@ function overlaps(m,lines){
   return lines.some(n=>n>=start.line&&n<=last);
 }
 // Imported report assessment, not mutation execution or attestation.
-export function assessMutations({cwd=process.cwd(),base,head='HEAD',reportPath}={}){
+export function assessMutations({cwd=process.cwd(),base,head='HEAD',reportPath,requiredFiles}={}){
   if(!base||!reportPath)throw Error('Mutations requires --base and --report');
   if(statSync(reportPath).size>32*1024*1024)throw Error('Mutation report exceeds 32 MiB');
   const raw=readFileSync(reportPath);
@@ -21,16 +21,17 @@ export function assessMutations({cwd=process.cwd(),base,head='HEAD',reportPath}=
   const root=rootOf(cwd),snap=snapshot(root,{mode:'range',base,head});
   const changes=new Map(snap.changes.filter(x=>x.status!=='D').map(x=>[x.path,x]));
   const counts=Object.fromEntries(statuses.map(s=>[s,0]));
-  const findings=[],limitations=['Imported report provenance, execution and completeness are not verified; this is not a merge gate.'];
+  const findings=[],fileCounts=Object.create(null),limitations=['Imported report provenance, execution and completeness are not verified; this is not a merge gate.'];
   const matched=[],seen=new Set();
   for(const [path,file] of Object.entries(report.files)){
     if(!validPath(path)||!file||typeof file.source!=='string'||!Array.isArray(file.mutants))throw Error('Invalid mutation file entry');
-    if(!changes.has(path))continue;
+    if(!changes.has(path)||(requiredFiles&&!requiredFiles.includes(path)))continue;
     let source;
     try{source=git(root,['cat-file','blob',snap.headSha+':'+path],null);}catch{limitations.push('Cannot read head blob: '+path);continue;}
     if(hash(source)!==hash(Buffer.from(file.source))){limitations.push('Report source differs from head blob: '+path);continue;}
     const lines=hunkLines(filePatch(root,snap,path)).added.map(x=>x.line);
     matched.push(path);
+    fileCounts[path]=Object.fromEntries(statuses.map(s=>[s,0]));
     for(const m of file.mutants){
       if(!m||typeof m.id!=='string'||!m.id||!statuses.includes(m.status)||!location(m.location?.start)||!location(m.location?.end))throw Error('Invalid mutant in '+path);
       const {start,end}=m.location;
@@ -39,7 +40,7 @@ export function assessMutations({cwd=process.cwd(),base,head='HEAD',reportPath}=
       if(seen.has(key))throw Error('Duplicate mutant id in '+path);
       seen.add(key);
       if(!overlaps(m,lines))continue;
-      counts[m.status]++;
+      counts[m.status]++;fileCounts[path][m.status]++;
       if(['Survived','NoCoverage','Timeout'].includes(m.status)&&findings.length<100){
         findings.push({code:m.status==='Timeout'?'MUTANT_TIMEOUT':'MUTANT_NOT_KILLED',path,id:m.id,line:start.line,status:m.status,mutatorName:typeof m.mutatorName==='string'?m.mutatorName.slice(0,100):null});
       }
@@ -51,7 +52,7 @@ export function assessMutations({cwd=process.cwd(),base,head='HEAD',reportPath}=
     scope:'Only mutants overlapping added/modified lines in source-matching report entries; not independently executed.',
     input:{base:snap.baseSha,head:snap.headSha,sha256:snap.digest,reportSha256:hash(raw)},counts,
     score:{killedOnly:denominator?100*counts.Killed/denominator:null,strykerDetected:denominator?100*(counts.Killed+counts.Timeout)/denominator:null,denominator},
-    matchedFiles:matched,unrepresentedChangedFiles:omitted,findings,limitations};
+    matchedFiles:matched,unrepresentedChangedFiles:omitted,fileCounts,findings,limitations};
 }
 export function formatMutations(r){
   const score=r.score.killedOnly===null?'n/a':r.score.killedOnly.toFixed(1)+'%';

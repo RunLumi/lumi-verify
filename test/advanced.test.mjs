@@ -16,7 +16,7 @@ function fixture(t,baseSource='export const ok = true;\n',headSource='export con
   writeFileSync(join(head,'logic.test.mjs'),'import {ok} from "./logic.mjs";\nif(!ok)process.exit(1);\n');
   git(head,'add','.');git(head,'commit','-qm','base');
   const baseSha=git(head,'rev-parse','HEAD');
-  git(dir,'clone','-q','--no-hardlinks',head,base);
+  git(dir,'clone','-q','-c','core.autocrlf=false','--no-hardlinks',head,base);
   git(base,'config','core.autocrlf','false');
   writeFileSync(join(head,'logic.mjs'),headSource);git(head,'add','.');git(head,'commit','-qm','head');
   const headSha=git(head,'rev-parse','HEAD'),policyPath=join(dir,'policy.json');

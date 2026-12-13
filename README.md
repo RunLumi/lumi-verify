@@ -4,7 +4,7 @@
 
 Local-first, model-independent verification for changes made by humans and coding agents. Challenge completion claims with reproducible evidence, not more AI opinions.
 
-> Early alpha. Diff integrity, trusted check execution, paired workspace comparison, advisory/opt-in Stop hooks and imported mutation report assessment. No built-in mutation engine, generated tests, formal proofs or protected merge gate yet.
+> Early alpha. Diff integrity, trusted check execution, paired workspace comparison, advisory/opt-in Stop hooks, and fresh mutation runner/report assessment. No generated tests, formal proofs or protected merge gate yet.
 
 ## Try from source
 
@@ -67,6 +67,14 @@ lumi-verify mutations --base origin/main --head HEAD --report reports/mutation/m
 ```
 
 Run Stryker separately with JSON reporting. Lumi compares report source against Git blobs, restricts counts to mutations overlapping changed lines, lists unrepresented files, and reports killed-only and Stryker-style detected scores separately. Imported reports are not authenticated, and always remain inconclusive as verification evidence. No report is never a pass. See [the Stryker report format](https://github.com/stryker-mutator/mutation-testing-elements/blob/master/packages/report-schema/src/mutation-testing-report-schema.json).
+
+## Run mutation checks
+
+```sh
+lumi-verify mutation-run --base origin/main --policy /trusted/mutation-policy.json --json
+```
+
+The trusted policy defines an absolute runner executable, one fresh `{report}` argument, a timeout, required changed source files and a killed-only score threshold per file. Lumi refuses dirty or mismatched checkouts, changed policy, missing/stale/empty reports, incomplete required files, timeouts and unresolved mutants. A surviving mutant can fail its scoped threshold; a successful run only establishes the configured check within the trust assumptions. See [Stryker adapter](integrations/stryker/README.md) for the experimental wrapper. Real engine validation is still pending; the fixture runner is not Stryker. Never run untrusted code in a credentialed environment.
 
 ## Direction
 

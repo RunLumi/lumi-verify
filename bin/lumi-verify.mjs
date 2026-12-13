@@ -3,9 +3,10 @@ import {readFileSync,readSync} from 'node:fs';
 import {compare,formatComparison} from '../src/compare.mjs';
 import {agentStop} from '../src/agent-stop.mjs';
 import {assessMutations,formatMutations} from '../src/mutations.mjs';
+import {runMutation,formatMutationRun} from '../src/mutation-run.mjs';
 import {verify,statusCode,format,VERSION} from '../src/verify.mjs';
 import {manageGitHooks,pushHook} from '../src/hooks.mjs';
-const help='Lumi Verify '+VERSION+'\n\n  lumi-verify check [--mode working|staged|range] [--base REF] [--head REF]\n                    [--policy PATH] [--json] [--advisory]\n  lumi-verify compare --base-dir PATH --head-dir PATH --base REF --head REF --policy PATH [--json]\n  lumi-verify mutations --base REF [--head REF] --report PATH [--json] [--advisory]\n  lumi-verify agent-stop [--repair] < hook.json\n  lumi-verify init --git | uninstall --git\n\nDefault: no network, LLM or repository command execution.\nExit 0 checks passed (or advisory), 1 failed check, 2 inconclusive/review, 3 error.';
+const help='Lumi Verify '+VERSION+'\n\n  lumi-verify check [--mode working|staged|range] [--base REF] [--head REF]\n                    [--policy PATH] [--json] [--advisory]\n  lumi-verify compare --base-dir PATH --head-dir PATH --base REF --head REF --policy PATH [--json]\n  lumi-verify mutations --base REF [--head REF] --report PATH [--json] [--advisory]\n  lumi-verify mutation-run --base REF [--head REF] --policy PATH [--json]\n  lumi-verify agent-stop [--repair] < hook.json\n  lumi-verify init --git | uninstall --git\n\nDefault: no network, LLM or repository command execution.\nExit 0 checks passed (or advisory), 1 failed check, 2 inconclusive/review, 3 error.';
 function main(args){
   const [command='help',...rest]=args;
   if(['help','--help','-h'].includes(command)){console.log(help);return 0;}
@@ -21,7 +22,7 @@ function main(args){
     while(total<=262144){const n=readSync(0,buffer,0,buffer.length,null);if(!n)break;chunks.push(Buffer.from(buffer.subarray(0,n)));total+=n;}
     console.log(JSON.stringify(agentStop(total>262144?'':Buffer.concat(chunks).toString('utf8'),{repair:rest.includes('--repair')})));return 0;
   }
-  const maps={check:{'--mode':'mode','--base':'base','--head':'head','--policy':'policyPath'},compare:{'--base-dir':'baseDir','--head-dir':'headDir','--base':'base','--head':'head','--policy':'policyPath'},mutations:{'--base':'base','--head':'head','--report':'reportPath'}};
+  const maps={check:{'--mode':'mode','--base':'base','--head':'head','--policy':'policyPath'},compare:{'--base-dir':'baseDir','--head-dir':'headDir','--base':'base','--head':'head','--policy':'policyPath'},mutations:{'--base':'base','--head':'head','--report':'reportPath'},'mutation-run':{'--base':'base','--head':'head','--policy':'policyPath'}};
   if(!Object.hasOwn(maps,command))throw Error('Unknown command: '+command);
   const options={},flags={},map=maps[command];
   for(let i=0;i<rest.length;i++){
@@ -32,9 +33,9 @@ function main(args){
       options[map[a]]=rest[++i];
     }else throw Error('Unknown option '+a);
   }
-  if(command==='compare'&&flags['--advisory'])throw Error('Compare does not support advisory override');
-  const r=command==='compare'?compare(options):command==='mutations'?assessMutations(options):verify(options);
-  const render=command==='compare'?formatComparison:command==='mutations'?formatMutations:format;
+  if(['compare','mutation-run'].includes(command)&&flags['--advisory'])throw Error('Execution gate does not support advisory override');
+  const r=command==='compare'?compare(options):command==='mutations'?assessMutations(options):command==='mutation-run'?runMutation(options):verify(options);
+  const render=command==='compare'?formatComparison:command==='mutations'?formatMutations:command==='mutation-run'?formatMutationRun:format;
   process.stdout.write(flags['--json']?JSON.stringify(r,null,2)+'\n':render(r));
   return statusCode(r,{advisory:!!flags['--advisory']});
 }

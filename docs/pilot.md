@@ -4,14 +4,14 @@ Purpose: determine whether Lumi improves real developer decisions enough to earn
 
 ## Stage A — internal dogfood, report-only
 
-Start with Lumi Verify itself. The pinned advisory workflow in .github/workflows/dogfood.yml uses the independently selected alpha.8 baseline for incoming PRs. It emits a report, not a required merge status; it does not execute application tests. The first workflow execution must be checked before calling it operational.
+Start with Lumi Verify itself. The pinned advisory workflow in .github/workflows/dogfood.yml uses the independently selected validated alpha.9 merge from a separate checkout. It retains Markdown/JSON for 14 days and logs bounded counts with exact revision identities. It is advisory, does not execute target code, and uses read-only permissions. Artifacts include changed filenames: keep them within authorized repository access. The new artifact workflow requires CI validation. Previous successful reports are not adjudicated findings.
 
 With maintainer authorization, select up to two more active JS/TS or validated Go repositories that already run tests. Do not install hooks, edit CI, add telemetry, read private code or publish findings from other repositories without authorization. Record consent and use a local private log when necessary.
 
 For each repository:
 
 1. Record existing CI/test commands, baseline branch, relevant language/runtime, and existing review/agent workflow. Verify the installation path and use a pinned reviewed Lumi commit/release. For the source baseline, run the existing README quickstart; no registry package availability assumed.
-2. On each eligible real PR, preserve ordinary CI and reviewer workflow. Run `lumi-verify pr-report --base BASE_SHA --head HEAD_SHA` (or the advisory Action). Optionally import an existing LCOV report; mark it advisory. Record start/finish and exact inputs.
+2. On each distinct eligible real PR, preserve ordinary CI and reviewer workflow. Keep reruns attached to that PR's ledger record. Download retained reports before expiry and verify the base/head identity. Run `lumi-verify pr-report --base BASE_SHA --head HEAD_SHA` (or the advisory Action). Optionally import an existing LCOV report; mark it advisory. Record start/finish and exact inputs.
 3. Before looking at Lumi, record ordinary CI result and findings already known. Then review Lumi signals. For suspected defects, establish the intended behavior from independently reviewed requirements, reproduce on the defective revision, and confirm expected behavior on the corrected revision. Use restricted disposable runners and trusted policy if executing code. If a proposed test fails on both, passes on both or lacks a credible expectation, do not call it a confirmed regression.
 4. Mark each signal useful, false/noise, already known, duplicate or unresolved. Distinguish a confirmed defect from a useful test suggestion. Measure added human time and compute overhead. Do not count a defect as prevented unless identified before merge; don't count repeated signals twice.
 5. Ask the developer whether they would use it on the next PR and what made them hesitate. Fix the two most frequent actionable barriers. Repeat to >=10 eligible real PRs. Do not create artificial work to inflate the sample.

@@ -72,3 +72,11 @@ test('gate validates all policies before running any stage',t=>{
   const f=fixture(t),marker=join(f.dir,'marker');f.c.commands[0].argv=[process.execPath,'-e','require("fs").writeFileSync(process.argv[1],"executed")',marker];
   f.a.cases=[];f.save();f.commitHead();assert.throws(()=>runGate(f),/contract/);assert.equal(existsSync(marker),false);
 });
+
+test('Claude instruction alias is a policy change, not harmless documentation',t=>{
+  const f=fixture(t);
+  writeFileSync(join(f.cwd,'CLAUDE.md'),'AGENTS.md');git(f.cwd,'add','CLAUDE.md');
+  const r=plan({cwd:f.cwd,mode:'staged'});
+  assert.equal(r.items[0].kind,'policy');assert.equal(r.items[0].priority,'high');
+  assert.ok(r.findings.some(x=>x.code==='POLICY_CHANGED'&&x.path==='CLAUDE.md'));
+});

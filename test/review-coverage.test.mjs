@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,rmSync,mkdirSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,rmSync,mkdirSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -65,4 +65,14 @@ test('LCOV malformed or truncated data cannot look green',t=>{
   const f=fixture(t);f.lcov('SF:src/payment.js\nDA:1,-1\nend_of_record\n');assert.throws(()=>readLcov(f.cwd,f.reportPath),/Invalid LCOV/);
   f.lcov('SF:src/payment.js\nDA:1,1\n');assert.throws(()=>readLcov(f.cwd,f.reportPath),/Unterminated/);
   f.lcov('SF:unrelated.js\nDA:1,1\nend_of_record\n');const r=assessCoverage(f);assert.equal(r.coverageOfMapped,null);assert.equal(r.totals.unmappedLines,3);
+});
+
+test('LCOV canonicalizes a checkout alias and refuses external absolute sources',t=>{
+  const f=fixture(t),alias=join(f.dir,'alias');
+  symlinkSync(f.cwd,alias,process.platform==='win32'?'junction':'dir');
+  f.lcov('SF:'+join(alias,'src','payment.js')+'\nDA:1,1\nend_of_record\n');
+  assert.equal(assessCoverage(f).totals.hitLines,1);
+  const external=join(f.dir,'payment.js');writeFileSync(external,'unrelated');
+  assert.equal(sourcePath(f.cwd,external),null);
+  assert.equal(sourcePath(f.cwd,join(f.dir,'missing.js')),null);
 });

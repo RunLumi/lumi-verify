@@ -47,3 +47,7 @@ Alpha 5 merged after six OS/Node matrix jobs and real Stryker controls passed (P
 ## Alpha 7: everyday code review
 
 Added branch-aware advisory review of committed and working changes, connected Stop feedback to that review, and added LCOV changed-line assessment with explicit unmapped counts and unknown imported provenance. Seven regression tests cover committed-change visibility, missing base, bounded Stop feedback, coverage mapping, duplicate records, traversal and malformed reports. Native runtime and market validation remain pending. Prioritize real repository trials, no-config activation and coverage provenance before adding more engines.
+
+## Alpha 8: PR adoption
+
+Alpha 7 real Stryker and Ubuntu passed; macOS/Windows exposed absolute LCOV path alias handling. Canonical native realpaths now match existing same-host sources, refuse external/missing paths and retain traversal rejection. Added merge-base-aware Markdown/JSON PR reports, a zero-dependency advisory GitHub composite action, installation guide and CI smoke invocation. Five added regression tests exercise path aliases, divergent base changes, coverage, Markdown escaping and CLI output. Cross-platform and real action validation remain pending. Next adoption gate: install in an authorized real project, review ten actual PRs and measure meaningful findings, friction and false positives. Do not claim market superiority based on synthetic fixtures.

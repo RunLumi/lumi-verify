@@ -1,4 +1,4 @@
-import {readFileSync,lstatSync} from 'node:fs';
+import {readFileSync,lstatSync,realpathSync} from 'node:fs';
 import {posix,win32,relative,isAbsolute,sep} from 'node:path';
 import {hash,rootOf,snapshot,filePatch,hunkLines} from './git.mjs';
 import {classifyPath} from './plan.mjs';
@@ -10,10 +10,14 @@ const count=x=>/^[0-9]+$/.test(x)&&Number.isSafeInteger(Number(x));
 // LCOV sources are normally absolute paths on the producing host or
 // repository-relative. Do not match by basename: monorepos have collisions.
 export function sourcePath(root,raw){
-  if(!raw||raw.includes('\0'))return null;
+  if(!raw||raw.includes('\0')||raw.split(/[\\/]/).includes('..'))return null;
   let p=raw;
   if(isAbsolute(p)){
-    p=relative(root,p).split(sep).join('/');
+    // Git, Node and the coverage runner can spell the same path differently,
+    // notably macOS /var vs /private/var and Windows short path aliases.
+    // Require existing same-host absolute sources; never guess by basename.
+    try{p=relative(realpathSync.native(root),realpathSync.native(p)).split(sep).join('/');}
+    catch{return null;}
   }else if(win32.isAbsolute(p)||posix.isAbsolute(p)){
     return null; // report produced on another host: use relative SF entries
   }else p=p.replaceAll('\\','/');

@@ -54,6 +54,14 @@ lumi-verify coverage --base origin/main --report coverage/lcov.info --advisory
 
 `coverage` maps existing LCOV line records to changed source lines. It highlights reported misses and separately counts unmapped lines, including uninstrumented or nonexecutable lines. It never interprets an imported report as fresh or trusted execution evidence, never matches by basename and never claims a verified coverage pass. Supports repository-relative and same-host absolute source paths. Use existing coverage tools to produce LCOV (for example Vitest, Jest, coverage.py or lcov).
 
+## Put Lumi in every pull request
+
+```sh
+lumi-verify pr-report --base origin/main --head HEAD
+```
+
+The Markdown report shows high-priority paths, suggested checks, test candidates, integrity signals and optional LCOV gaps against the PR merge base. Use [the GitHub Action](docs/github-action.md) to get this in the job summary without write permissions or running project commands. This is advisory, not an independent merge gate. The action is source-available; Marketplace and npm publication are pending.
+
 ## One gate for all required checks
 
 ```sh

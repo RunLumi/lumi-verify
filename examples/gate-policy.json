@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "stages": [
+    {
+      "id": "unit",
+      "kind": "check",
+      "policy": "policy.json"
+    },
+    {
+      "id": "acceptance",
+      "kind": "contract",
+      "policy": "acceptance-contract.json"
+    },
+    {
+      "id": "invariants",
+      "kind": "property",
+      "policy": "property-policy.json"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {hash,rootOf,snapshot,clean} from './git.mjs';
 import {inspect} from './integrity.mjs';
-export const VERSION='0.1.0-alpha.5';
+export const VERSION='0.1.0-alpha.8';
 export function readPolicy(path){
   const bytes=readFileSync(path);
   if(bytes.length>1000000)throw Error('Policy too large');

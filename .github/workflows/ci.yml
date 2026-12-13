@@ -22,5 +22,11 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+      - run: npm run demo
+      - uses: ./
+        with:
+          base: HEAD^
+          head: HEAD
+      - run: npm pack --dry-run
       - run: node bin/lumi-verify.mjs --version
       - run: node bin/lumi-verify.mjs check --mode range --base HEAD --policy examples/policy.json --json

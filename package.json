@@ -1,6 +1,6 @@
 {
   "name": "lumi-verify",
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-alpha.8",
   "private": true,
   "description": "Evidence before merge",
   "type": "module",
@@ -11,7 +11,18 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "demo": "node examples/demo.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "files": [
+    "bin",
+    "src",
+    "integrations",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ]
 }

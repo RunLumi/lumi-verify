@@ -1,0 +1,38 @@
+name: Lumi Verify PR plan
+description: Read-only verification suggestions and test-integrity review for a pull request.
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  base:
+    description: Base commit SHA or local ref; history must be present.
+    required: true
+  head:
+    description: Head commit SHA or local ref.
+    default: HEAD
+    required: false
+  working-directory:
+    description: Trusted path to the target checkout.
+    default: .
+    required: false
+  coverage-report:
+    description: Optional existing LCOV path relative to the checkout; advisory only.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Generate advisory verification plan
+      shell: bash
+      env:
+        LUMI_ACTION_PATH: ${{ github.action_path }}
+        LUMI_BASE: ${{ inputs.base }}
+        LUMI_HEAD: ${{ inputs.head }}
+        LUMI_WORKDIR: ${{ inputs.working-directory }}
+        LUMI_COVERAGE: ${{ inputs.coverage-report }}
+      run: |
+        set -euo pipefail
+        cd -- "$LUMI_WORKDIR"
+        args=(pr-report --base "$LUMI_BASE" --head "$LUMI_HEAD")
+        if [[ -n "$LUMI_COVERAGE" ]]; then args+=(--report "$LUMI_COVERAGE"); fi
+        node "$LUMI_ACTION_PATH/bin/lumi-verify.mjs" "${args[@]}" >> "$GITHUB_STEP_SUMMARY"

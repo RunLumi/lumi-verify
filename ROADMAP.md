@@ -39,3 +39,15 @@ Follow-up: tested uninstall previews for both agent installers and rejected non-
 ## Alpha 5 development
 
 Previous 0bee360 real-engine jobs passed; Ubuntu unit jobs caught an incorrectly escaped numeric-overflow fixture (the subprocess errored before producing JSON). The fixture now emits the intended raw JSON. Added a portable typed integer-domain property checker with seeded/boundary sampling, bounded exhaustive enumeration, shrinking, replay, confirmation and trust-boundary checks. Nine additional tests cover positive and negative controls, reproducibility, invalid specifications, policy tampering, unknowns and flaky output. Native runtime integration, automatic test proposal generation, protected isolation, solver-backed formal verification and public defect benchmarks remain pending. New CI results are required before merge.
+
+## Alpha 6: daily usefulness
+
+Alpha 5 merged after six OS/Node matrix jobs and real Stryker controls passed (PR runs 49139479758 and 49139479697). Alpha 6 adds zero-configuration advisory plans, path-specific risk suggestions, likely test filenames, composite external-policy gates, a runnable weak-test demo and a package allowlist. New CI must pass before merging. Measure developer adoption and real defect detection before expanding solver scope.
+
+## Alpha 7: everyday code review
+
+Added branch-aware advisory review of committed and working changes, connected Stop feedback to that review, and added LCOV changed-line assessment with explicit unmapped counts and unknown imported provenance. Seven regression tests cover committed-change visibility, missing base, bounded Stop feedback, coverage mapping, duplicate records, traversal and malformed reports. Native runtime and market validation remain pending. Prioritize real repository trials, no-config activation and coverage provenance before adding more engines.
+
+## Alpha 8: PR adoption
+
+Alpha 7 real Stryker and Ubuntu passed; macOS/Windows exposed absolute LCOV path alias handling. Canonical native realpaths now match existing same-host sources, refuse external/missing paths and retain traversal rejection. Added merge-base-aware Markdown/JSON PR reports, a zero-dependency advisory GitHub composite action, installation guide and CI smoke invocation. Five added regression tests exercise path aliases, divergent base changes, coverage, Markdown escaping and CLI output. Cross-platform and real action validation remain pending. Next adoption gate: install in an authorized real project, review ten actual PRs and measure meaningful findings, friction and false positives. Do not claim market superiority based on synthetic fixtures.

@@ -1,10 +1,10 @@
 # Lumi Verify
 
-**Evidence before merge.**
+**Know what to test. Prove what passed.**
 
 Local-first, model-independent verification for changes made by humans and coding agents. Challenge completion claims with reproducible evidence, not more AI opinions.
 
-> Early alpha. Diff integrity, trusted execution, paired regression comparison, agent hook installation, acceptance contracts and fresh mutation evidence. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
+> Early alpha. Zero-config planning, branch-aware agent review, changed-line LCOV assessment, independent acceptance and property checks, real Stryker mutation runs and a unified required-stage gate. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
 
 ## Try from source
 
@@ -14,11 +14,16 @@ Node.js 22+ and Git, with an existing commit. No runtime dependencies or account
 git clone https://github.com/RunLumi/lumi-verify.git
 cd lumi-verify
 npm test
+npm run demo
 npm link
 cd /path/to/your/repository
-lumi-verify check --mode staged --advisory
+lumi-verify
+lumi-verify plan --mode staged
+lumi-verify review
 lumi-verify init --git
 ```
+
+Running Lumi without arguments produces a prioritized, read-only verification plan with likely test filenames, path-based risk suggestions and integrity signals. No project tests are executed. A successful plan is not approval to merge. Use `plan --json` for machine-readable suggestions.
 
 The installer adds advisory pre-commit and pre-push hooks without overwriting existing hooks. `uninstall --git` removes only exact Lumi-owned scripts. Local hooks can be bypassed. New remote refs without a known base report incomplete.
 
@@ -37,6 +42,35 @@ Commands execute only at a clean checkout of the requested head; no dependency i
 | 3 | Tool/configuration error |
 
 Advisory does not override a failed executed check. Diff-only scans never claim behavioral verification. JSON binds to inspected diff and policy digests, omits raw command output, and lists missing evidence. Working mode excludes untracked contents.
+
+## Review the entire task, not just the dirty diff
+
+```sh
+lumi-verify review --base origin/main --json
+lumi-verify coverage --base origin/main --report coverage/lcov.info --advisory
+```
+
+`review` shows committed branch changes relative to a local integration merge base and separate working changes. It never fetches; without an explicit base it tries local origin HEAD/main/master and local main/master. Missing or stale base is a disclosed limitation. Stop hooks use this review, so committing changes before finishing no longer hides them. Earlier committed issues may already be fixed in the working tree; inspect both scopes before acting.
+
+`coverage` maps existing LCOV line records to changed source lines. It highlights reported misses and separately counts unmapped lines, including uninstrumented or nonexecutable lines. It never interprets an imported report as fresh or trusted execution evidence, never matches by basename and never claims a verified coverage pass. Supports repository-relative and same-host absolute source paths. Use existing coverage tools to produce LCOV (for example Vitest, Jest, coverage.py or lcov).
+
+## Put Lumi in every pull request
+
+```sh
+lumi-verify pr-report --base origin/main --head HEAD
+```
+
+The Markdown report shows high-priority paths, suggested checks, test candidates, integrity signals and optional LCOV gaps against the PR merge base. Use [the GitHub Action](docs/github-action.md) to get this in the job summary without write permissions or running project commands. This is advisory, not an independent merge gate. The action is source-available; Marketplace and npm publication are pending.
+
+## One gate for all required checks
+
+```sh
+lumi-verify gate --base origin/main --head HEAD --policy /trusted/gate.json --json
+```
+
+Combine existing commands, acceptance, property and mutation checks using an external manifest ([example](examples/gate-policy.json)). Each stage is mandatory. All policies must be valid before execution; stage evidence is tied to the same revision and pinned policy content. No automatically inferred commands execute. A failed, unknown or missing stage cannot produce an overall pass. Use `npm run demo` to observe an existing unit test pass while an independent contract catches a boundary bug, and a subsequent repair pass both stages.
+
+The gate is not a sandbox; use the documented protected trust boundary.
 
 ## Current capabilities
 

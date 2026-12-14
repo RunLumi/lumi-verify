@@ -1,4 +1,4 @@
-import {mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync} from 'node:fs';
+import {cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  'Content-Security-Policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 };
 
 export function headersFile() {
@@ -32,7 +32,8 @@ export function buildSite(outDir = resolve(here, '..', 'dist')) {
   for (const page of ['index.html', '404.html']) {
     writeFileSync(join(outDir, page), render(readFileSync(join(here, page), 'utf8'), vars));
   }
-  for (const asset of ['style.css', 'favicon.svg']) copyFileSync(join(here, asset), join(outDir, asset));
+  for (const asset of ['style.css', 'lumi-tokens.css', 'lumi-logo.svg', 'favicon.svg']) copyFileSync(join(here, asset), join(outDir, asset));
+  cpSync(join(here, 'fonts'), join(outDir, 'fonts'), {recursive: true});
   writeFileSync(join(outDir, '_headers'), headersFile());
   return outDir;
 }

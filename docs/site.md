@@ -18,6 +18,10 @@ wrangler deploy
 
 Then check `https://runlumi.app/verify/`, `https://runlumi.app/verify` (exact path), `https://runlumi.app/verify/nope` (expects the 404 page) and the response headers.
 
+## Design
+
+Colour, the Geist font, focus ring, radii and elevation come from `site/lumi-tokens.css`, which is identical in every Lumi site (the canonical colour contract, light only). The Lumi mark is `site/lumi-logo.svg`. Layout and components are this site's own. Fonts are self-hosted under `site/fonts/` (SIL OFL).
+
 ## Keeping it honest
 
 The "Implemented" and "Not established" lists mirror README and ROADMAP. Update them in the same change whenever either file changes status, and never add adoption, accuracy or performance claims without a recorded measurement.

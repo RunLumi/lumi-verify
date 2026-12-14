@@ -7,12 +7,14 @@
 <meta name="description" content="Local-first verification for changes made by humans and coding agents. Reproducible evidence instead of more AI opinions. Early alpha, install from source.">
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}">
 <link rel="icon" href="{{BASE}}favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{BASE}}lumi-tokens.css">
 <link rel="stylesheet" href="{{BASE}}style.css">
+<meta name="theme-color" content="#f4f0e8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap top">
-  <a class="mark" href="{{BASE}}"><img src="{{BASE}}favicon.svg" width="24" height="24" alt="">lumi-verify</a>
+  <a class="mark" href="{{BASE}}"><img src="{{BASE}}lumi-logo.svg" width="28" height="28" alt="">Lumi Verify</a>
   <a href="#loop">How it works</a>
   <a href="#try">Try it</a>
   <a href="#limits">Limits</a>
@@ -22,7 +24,7 @@
 <section class="wrap hero" aria-labelledby="h1">
   <div>
     <p class="alpha">Early alpha · v{{VERSION}}</p>
-    <h1 id="h1">Know what to test. <em>Prove what passed.</em></h1>
+    <h1 id="h1">Know what to test. <span class="sub">Prove what passed.</span></h1>
     <p class="lead">Local-first, model-independent verification for changes made by humans and coding agents. It challenges a completion claim with reproducible evidence, not another AI opinion.</p>
     <div class="actions">
       <a class="btn primary" href="#try">Try from source</a>

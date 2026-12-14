@@ -11,7 +11,7 @@ buildSite(out);
 const read = name => readFileSync(join(out, name), 'utf8');
 
 test('emits the expected files', () => {
-  assert.deepEqual(readdirSync(out).sort(), ['404.html', '_headers', 'favicon.svg', 'index.html', 'style.css']);
+  assert.deepEqual(readdirSync(out).sort(), ['404.html', '_headers', 'favicon.svg', 'fonts', 'index.html', 'lumi-logo.svg', 'lumi-tokens.css', 'style.css']);
 });
 
 test('index is canonical for /verify/ and leaves no placeholders', () => {
@@ -31,7 +31,7 @@ test('every root-relative reference sits under the /verify/ base', () => {
 });
 
 test('the CSP allows no inline code, so no inline styles or scripts', () => {
-  assert.match(headersFile(), /default-src 'none'; style-src 'self'; img-src 'self'/);
+  assert.match(headersFile(), /default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'/);
   for (const page of ['index.html', '404.html']) {
     const html = read(page);
     assert.doesNotMatch(html, /<script|\sstyle=|<style/i);
@@ -47,4 +47,19 @@ test('the page does not claim shipped features the repo says are unestablished',
 
 test('unknown template variables fail loudly', () => {
   assert.throws(() => render('{{NOPE}}', {}), /Unknown template variable NOPE/);
+});
+
+test('uses the canonical Lumi colour contract and stays light only', () => {
+  const tokens = read('lumi-tokens.css');
+  const canonical = {
+    'lumi-blue': '#006093', 'lumi-blue-hover': '#004f80', 'lumi-blue-active': '#003e6a', 'lumi-blue-soft': '#e4f3fc',
+    'civic-navy': '#102a43', ink: '#172033', 'soft-slate': '#5e6677', 'paper-white': '#f4f0e8', 'surface-white': '#ffffff',
+    'archive-gray': '#e7eaf0', 'border-subtle': '#e7eaf0', border: '#d9dee8', 'border-strong': '#c8d0de',
+    'signal-amber': '#f4a62a', 'amber-soft': '#fff4dc', 'risk-red': '#c2410c', 'red-soft': '#fff1ec',
+    'success-green': '#1f7a4d', 'green-soft': '#e9f7ef'
+  };
+  for (const [name, hex] of Object.entries(canonical)) assert.ok(tokens.includes(`--color-${name}:${hex};`), name);
+  assert.match(tokens, /color-scheme:light;/);
+  assert.doesNotMatch(read('style.css'), /prefers-color-scheme|#[0-9a-f]{6}\b/i);
+  assert.ok(read('index.html').includes('lumi-logo.svg'));
 });

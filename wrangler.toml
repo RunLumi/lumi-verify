@@ -1,0 +1,12 @@
+name = "lumi-verify-site"
+compatibility_date = "2026-12-13"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "runlumi.app/verify", zone_name = "runlumi.app" },
+  { pattern = "runlumi.app/verify/*", zone_name = "runlumi.app" }
+]
+[assets]
+directory = "./dist"
+base_path = "/verify"
+not_found_handling = "404-page"

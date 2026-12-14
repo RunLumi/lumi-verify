@@ -2,3 +2,5 @@ node_modules/
 coverage/
 .lumi-evidence/
 *.log
+dist/
+.wrangler/

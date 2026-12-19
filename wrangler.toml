@@ -7,6 +7,6 @@ routes = [
   { pattern = "runlumi.app/verify/*", zone_name = "runlumi.app" }
 ]
 [assets]
-directory = "./dist"
+directory = "./landing/dist"
 base_path = "/verify"
 not_found_handling = "404-page"

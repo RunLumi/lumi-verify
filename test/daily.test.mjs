@@ -38,6 +38,12 @@ test('range plan reads tests from requested revision',t=>{
   const f=fixture(t);f.commitHead();rmSync(join(f.cwd,'tests','payment.test.js'));
   assert.deepEqual(plan({cwd:f.cwd,mode:'range',base:f.base}).items[0].testCandidates,['tests/payment.test.js']);
 });
+test('plan suggests a shared test suite for a hyphenated module',t=>{
+  const f=fixture(t);
+  writeFileSync(join(f.cwd,'src','payment-dashboard.js'),'module.exports = true;\n');
+  const item=plan({cwd:f.cwd}).items.find(x=>x.path==='src/payment-dashboard.js');
+  assert.deepEqual(item.testCandidates,['tests/payment.test.js']);
+});
 test('policy classification takes priority over documentation',()=>{
   assert.equal(classifyPath('AGENTS.md').priority,'high');assert.equal(classifyPath('.github/workflows/test.yml').kind,'policy');
   assert.equal(classifyPath('src/payment.test.ts').kind,'test');assert.equal(classifyPath('README.md').priority,'low');

@@ -34,7 +34,9 @@ export function plan({cwd=process.cwd(),mode='working',base,head}={}){
   }
   const items=[...s.changes,...s.untracked.map(path=>({path,status:'?'}))].map(x=>{
     const c=classifyPath(x.path);
-    const candidates=['source','security','financial','data','interface','concurrency'].includes(c.kind)?(index.get(stem(x.path))||[]).slice(0,3):[];
+    const sourceStem=stem(x.path),sharedStem=sourceStem.split('-',1)[0];
+    const candidates=['source','security','financial','data','interface','concurrency'].includes(c.kind)
+      ?(index.get(sourceStem)||index.get(sharedStem)||[]).slice(0,3):[];
     return {...x,...c,testCandidates:candidates};
   }).sort((a,b)=>rank[a.priority]-rank[b.priority]||(a.path<b.path?-1:a.path>b.path?1:0));
   const after=snapshot(root,{mode,base:mode==='range'?s.baseSha:undefined,head:mode==='range'?s.headSha:undefined});

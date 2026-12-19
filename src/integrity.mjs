@@ -1,8 +1,8 @@
 import {filePatch,hunkLines} from './git.mjs';
 const protectedPath=/^(?:\.github\/(?:workflows|actions)\/|\.claude\/|\.codex\/|\.opencode\/|\.githooks\/|\.husky\/|\.lumi(?:-verify)?(?:\/|\.|$)|lumi-verify\.|(?:AGENTS|CLAUDE)\.md$)/i;
-const runnerConfig=/(?:^|\/)(?:vitest\.config\.[^/]+|jest\.config\.[^/]+|playwright\.config\.[^/]+|pytest\.ini|pyproject\.toml|stryker[^/]*\.(?:json|js|mjs|ts))$/i;
+const runnerConfig=/(?:^|\/)(?:vitest\.config\.[^/]+|jest\.config\.[^/]+|playwright\.config\.[^/]+|pytest\.ini|pyproject\.toml|stryker(?:\.(?:config|conf))?\.(?:json|js|mjs|cjs|ts))$/i;
 const packageTestScript=/["'](?:pretest|posttest|test(?::[^"']*)?)["']\s*:/i;
-const testPath=/(?:^|\/)(?:tests?|__tests__|specs?)\/|(?:[._-](?:spec|test)\.[^/]+|(?:^|\/)test_[^/]+\.py|_test\.go)$/i;
+const testPath=/(?:^|\/)(?:tests?|__tests__|specs?|integration-tests?)\/|(?:[._-](?:spec|test)\.[^/]+|(?:^|\/)test_[^/]+\.py|_test\.go)$/i;
 const skip=/\b(?:it|test|describe|suite)\s*\.\s*(?:skip|only|todo)\b|(?:@pytest\.mark\.(?:skip|xfail)|\b(?:pytest\.skip|t\.Skip(?:f|Now)?|XCTSkip|unittest\.skip)\s*\()/;
 const assertion=/\b(?:expect|assert(?:Equal|True|False|That|Raises|_equal)?|require\.[A-Z]\w*|assert\.[A-Z]\w*|XCTAssert\w*)\s*\(|^\s*assert\s+/;
 const tautology=/\bexpect\s*\(\s*true\s*\)\s*\.\s*toBe\s*\(\s*true\s*\)|^\s*assert\s+True\s*(?:#.*)?$|\bassert\s*\(\s*true\s*\)/i;

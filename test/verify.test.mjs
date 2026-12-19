@@ -43,6 +43,14 @@ test('package manifest warns only when test scripts change',t=>{
   writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test --experimental-test-coverage',build:'node build.mjs --minify'}},null,2)+'\n');git(cwd,'add','package.json');
   assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='RUNNER_CONFIG_CHANGED'));
 });
+test('Stryker smoke scripts are not mistaken for runner configuration',t=>{
+  const cwd=repo(t),integration=join(cwd,'integration-tests');mkdirSync(integration);
+  writeFileSync(join(integration,'stryker-smoke.mjs'),'export const smoke = true;\n');git(cwd,'add','.');
+  assert.ok(!verify({cwd,mode:'staged'}).findings.some(x=>x.code==='RUNNER_CONFIG_CHANGED'));
+  git(cwd,'commit','-qm','Stryker smoke');
+  writeFileSync(join(cwd,'stryker.config.mjs'),'export default {};\n');git(cwd,'add','stryker.config.mjs');
+  assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='RUNNER_CONFIG_CHANGED'));
+});
 test('range passes only actual configured checks',t=>{
   const cwd=repo(t),base=git(cwd,'rev-parse','HEAD');writeFileSync(join(cwd,'math.js'),'export const sum = (a,b) => a+b;\n');git(cwd,'add','.');git(cwd,'commit','-qm','head');
   const r=verify({cwd,mode:'range',base,policyPath:policy(t,[process.execPath,'-e','process.exit(0)'])});

@@ -10,7 +10,7 @@ This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS
 | Planning, Git hooks, branch review, PR Action, LCOV import | Implemented | Advisory, no application tests by default; imported evidence is untrusted |
 | Trusted command, acceptance, property, mutation and composite gate | Implemented | Scoped local execution; real Stryker controls passed; no independent sandbox |
 | Alpha.9 native discovery/execution | Validated and merged | [PR #4](https://github.com/RunLumi/lumi-verify/pull/4), merge d0110081; all six [unit and packaged-install jobs](https://github.com/RunLumi/lumi-verify/actions/runs/49142316902), [Go](https://github.com/RunLumi/lumi-verify/actions/runs/49142316957), [Stryker](https://github.com/RunLumi/lumi-verify/actions/runs/49142316888) and [dogfood](https://github.com/RunLumi/lumi-verify/actions/runs/49142316881) passed. Registry and native agent-host validation remain separate. |
-| Claude/Codex hooks | Implemented installer/protocol | Real host-runtime smoke tests still needed |
+| Claude/Codex hooks | Experimental installer/protocol | Native Claude Code and Codex host runtimes have not been validated. |
 | OpenCode | Git fallback | Native plugin not validated |
 | GitHub Marketplace | Published | [Lumi Verify PR plan](https://github.com/marketplace/actions/lumi-verify-pr-plan) and [alpha.9 prerelease](https://github.com/RunLumi/lumi-verify/releases/tag/v0.1.0-alpha.9) verified at commit `c5060f0`. |
 | npm registry, production protected CI, automatic test proposals, solver proofs | Not established | Do not advertise as shipped |

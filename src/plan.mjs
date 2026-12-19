@@ -1,7 +1,5 @@
 import {posix} from 'node:path';
-import {join} from 'node:path';
-import {lstatSync,readFileSync} from 'node:fs';
-import {git,rootOf,snapshot} from './git.mjs';
+import {git,rootOf,snapshot,changedFileText} from './git.mjs';
 import {inspect} from './integrity.mjs';
 import {VERSION} from './verify.mjs';
 
@@ -25,28 +23,19 @@ export function classifyPath(path){
 }
 const stem=p=>posix.basename(p).replace(/\.[^.]+$/,'').replace(/(?:[._-](?:test|spec))$/i,'').replace(/^test_/i,'').toLowerCase();
 const packageDependencyFields=['dependencies','devDependencies','optionalDependencies','peerDependencies','bundledDependencies','overrides','resolutions','engines','packageManager','workspaces'];
-function packageManifest(cwd,snap,path,status,side){
-  if((side==='base'&&(status==='A'||status==='?'))||(side==='head'&&status==='D'))return undefined;
-  try{
-    let source;
-    if(side==='base'||snap.mode==='range')source=git(cwd,['show',`${side==='base'?snap.baseSha:snap.headSha}:${path}`]);
-    else if(snap.mode==='staged')source=git(cwd,['show',`:${path}`]);
-    else{
-      const file=join(cwd,path);
-      if(!lstatSync(file).isFile())return null;
-      source=readFileSync(file,'utf8');
-    }
-    return JSON.parse(source);
-  }catch{return null;}
-}
 function changedPackageDependencies(cwd,snap,path,status){
-  const before=packageManifest(cwd,snap,path,status,'base'),after=packageManifest(cwd,snap,path,status,'head');
-  if(before===null||after===null)return true;
-  const signature=manifest=>JSON.stringify(packageDependencyFields.map(key=>{
-    const value=manifest?.[key];
-    return [key,value&&typeof value==='object'&&Object.keys(value).length===0?undefined:value];
-  }));
-  return signature(before)!==signature(after);
+  const beforeText=changedFileText(cwd,snap,path,status,'base'),afterText=changedFileText(cwd,snap,path,status,'head');
+  if(beforeText===null||afterText===null)return true;
+  try{
+    const signature=text=>{
+      const manifest=text===undefined?{}:JSON.parse(text);
+      return JSON.stringify(packageDependencyFields.map(key=>{
+        const value=manifest[key];
+        return [key,value&&typeof value==='object'&&Object.keys(value).length===0?undefined:value];
+      }));
+    };
+    return signature(beforeText)!==signature(afterText);
+  }catch{return true;}
 }
 const rank={high:0,standard:1,unknown:2,low:3};
 export function plan({cwd=process.cwd(),mode='working',base,head}={}){

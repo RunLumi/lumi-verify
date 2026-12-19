@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { lstatSync,readFileSync } from 'node:fs';
+import { join } from 'node:path';
 export const hash = data => createHash('sha256').update(data).digest('hex');
 export function git(cwd,args,encoding='utf8'){
   const env={...process.env,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'};
@@ -33,6 +35,16 @@ export function snapshot(cwd,{mode='working',base,head}={}){
 }
 export function filePatch(cwd,snap,path){
   return git(cwd,['diff',...flags,'--unified=0',...snap.refs,'--',path]);
+}
+export function changedFileText(cwd,snap,path,status,side){
+  if((side==='base'&&(status==='A'||status==='?'))||(side==='head'&&status==='D'))return undefined;
+  try{
+    if(side==='base'||snap.mode==='range')return git(cwd,['show',`${side==='base'?snap.baseSha:snap.headSha}:${path}`]);
+    if(snap.mode==='staged')return git(cwd,['show',`:${path}`]);
+    const file=join(cwd,path);
+    if(!lstatSync(file).isFile())return null;
+    return readFileSync(file,'utf8');
+  }catch{return null;}
 }
 export function hunkLines(patch){
   const added=[],removed=[];let active=false,before=0,after=0;

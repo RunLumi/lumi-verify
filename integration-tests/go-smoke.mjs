@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {testRun} from '../src/test-run.mjs';
 const dir=mkdtempSync(join(tmpdir(),'lumi-go-smoke-')),cwd=join(dir,'repo');
-const git=(where,...args)=>execFileSync('git',args,{cwd:where,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {git} from './git-fixture.mjs';
 try{
   git(dir,'init','-q',cwd);git(cwd,'config','user.name','Lumi');git(cwd,'config','user.email','test@example.invalid');git(cwd,'config','commit.gpgsign','false');
   writeFileSync(join(cwd,'go.mod'),'module example.invalid/fixture\n\ngo 1.22\n');

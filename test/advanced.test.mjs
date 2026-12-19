@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {compare,classify} from '../src/compare.mjs';
 import {agentStop} from '../src/agent-stop.mjs';
 import {assessMutations} from '../src/mutations.mjs';
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {git} from '../integration-tests/git-fixture.mjs';
 function fixture(t,baseSource='export const ok = true;\n',headSource='export const ok = false;\n'){
   const dir=mkdtempSync(join(tmpdir(),'lumi-pair-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const head=join(dir,'head'),base=join(dir,'base');

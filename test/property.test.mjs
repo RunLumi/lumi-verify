@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {readPropertyPolicy,generateCases,runProperties} from '../src/property.mjs';
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {git} from '../integration-tests/git-fixture.mjs';
 const input=k=>({input:k}),output=k=>({output:k}),op=(op,...args)=>({op,args});
 function fixture(t,bug=false){
   const dir=mkdtempSync(join(tmpdir(),'lumi-property-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));

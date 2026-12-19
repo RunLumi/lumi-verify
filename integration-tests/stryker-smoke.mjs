@@ -14,7 +14,7 @@ assert.equal(pkg.name,'@stryker-mutator/core');
 assert.equal(pkg.version,'9.6.1');
 const cli=resolve(packageRoot,typeof pkg.bin==='string'?pkg.bin:pkg.bin.stryker);
 const wrapper=fileURLToPath(new URL('../integrations/stryker/run.mjs',import.meta.url));
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {git} from './git-fixture.mjs';
 const dir=mkdtempSync(join(realpathSync(tmpdir()),'lumi-real-stryker-'));
 try{
   const cwd=join(dir,'repo');git(dir,'init','-q',cwd);

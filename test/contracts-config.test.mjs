@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {runContracts,readContract} from '../src/contracts.mjs';
 import {manageAgentConfig} from '../src/agent-config.mjs';
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {git} from '../integration-tests/git-fixture.mjs';
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'lumi-contract-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const cwd=join(dir,'repo');git(dir,'init','-q',cwd);

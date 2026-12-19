@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {verify,statusCode,readPolicy} from '../src/verify.mjs';
 import {hunkLines} from '../src/git.mjs';
 import {manageGitHooks} from '../src/hooks.mjs';
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {git} from '../integration-tests/git-fixture.mjs';
 function repo(t){
   const cwd=mkdtempSync(join(tmpdir(),'lumi-test-'));
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));

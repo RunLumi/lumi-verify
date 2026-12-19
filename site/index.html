@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumi Verify — Know what to test. Prove what passed.</title>
+<meta name="description" content="Local-first verification for changes made by humans and coding agents. Reproducible evidence instead of more AI opinions. Early alpha, install from source.">
+<link rel="canonical" href="{{ORIGIN}}{{BASE}}">
+<link rel="icon" href="{{BASE}}favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{BASE}}lumi-tokens.css">
+<link rel="stylesheet" href="{{BASE}}style.css">
+<meta name="theme-color" content="#f4f0e8">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="mark" href="{{BASE}}"><img src="{{BASE}}lumi-logo.svg" width="28" height="28" alt="">Lumi Verify</a>
+  <a href="#loop">How it works</a>
+  <a href="#try">Try it</a>
+  <a href="#limits">Limits</a>
+  <a href="{{REPO}}">GitHub</a>
+</header>
+<main id="main">
+<section class="wrap hero" aria-labelledby="h1">
+  <div>
+    <p class="alpha">Early alpha · v{{VERSION}}</p>
+    <h1 id="h1">Know what to test. <span class="sub">Prove what passed.</span></h1>
+    <p class="lead">Local-first, model-independent verification for changes made by humans and coding agents. It challenges a completion claim with reproducible evidence, not another AI opinion.</p>
+    <div class="actions">
+      <a class="btn primary" href="#try">Try from source</a>
+      <a class="btn ghost" href="{{REPO}}">Read the code</a>
+    </div>
+  </div>
+  <aside class="ledger" aria-labelledby="ledger-h">
+    <h2 id="ledger-h">How a verdict reads</h2>
+    <ol>
+      <li class="c0"><span class="code" aria-hidden="true">0</span><div><b>PASSED</b><span class="d">Configured checks passed, or advisory mode was explicitly chosen.</span></div></li>
+      <li class="c1"><span class="code" aria-hidden="true">1</span><div><b>FAILED</b><span class="d">A check that was actually executed failed. Advisory mode never overrides this.</span></div></li>
+      <li class="c2"><span class="code" aria-hidden="true">2</span><div><b>INCONCLUSIVE</b><span class="d">Evidence is missing, stale or unverifiable, so a human should review.</span></div></li>
+      <li class="c3"><span class="code" aria-hidden="true">3</span><div><b>ERROR</b><span class="d">The tool or its configuration is broken. Nothing was proven.</span></div></li>
+    </ol>
+    <p class="rule">No report is never a pass. A failed, unknown or missing stage cannot yield one.</p>
+  </aside>
+</section>
+
+<section class="band" aria-labelledby="p-h">
+  <div class="wrap">
+    <p class="kicker">Ground rules</p>
+    <h2 id="p-h">A green command is not proof of correctness.</h2>
+    <div class="principles">
+      <article><h3>Local first</h3><p>No model, account, API key, telemetry or network access needed. Nothing leaves your machine.</p></article>
+      <article><h3>Evidence, not opinion</h3><p>JSON results bind to the inspected diff and policy digests, and list the evidence that is missing.</p></article>
+      <article><h3>Advisory by default</h3><p>Start read-only. Execution needs explicit trust, and only for code and policies you have reviewed.</p></article>
+      <article><h3>Honest about scope</h3><p>Heuristics suggest where to look; they never assert a defect. Diff-only scans never claim behavioural verification.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="loop" aria-labelledby="l-h">
+  <div class="wrap">
+    <p class="kicker">The loop</p>
+    <h2 id="l-h">Plan, review, run, gate.</h2>
+    <ol class="steps">
+      <li><span class="n" aria-hidden="true">01</span><div><h3>Plan</h3><p>A prioritized, read-only plan: likely test files, path-based risk and integrity signals. No project tests run.</p></div><pre><code>lumi-verify
+lumi-verify plan --mode staged</code></pre></li>
+      <li><span class="n" aria-hidden="true">02</span><div><h3>Review the whole task</h3><p>Committed branch changes and working changes together. Deleted tests, added skips and weakened assertions surface as signals.</p></div><pre><code>lumi-verify review --base origin/main
+lumi-verify coverage --base origin/main \
+  --report coverage/lcov.info --advisory</code></pre></li>
+      <li><span class="n" aria-hidden="true">03</span><div><h3>Run your existing tests</h3><p>Only after explicit trust, at a clean checkout. Reported counts are captured; zero or unknown evidence is rejected. Experimental, Node and Go.</p></div><pre><code>lumi-verify doctor
+lumi-verify test-run --base origin/main \
+  --trust-project</code></pre></li>
+      <li><span class="n" aria-hidden="true">04</span><div><h3>Gate on every required check</h3><p>Commands, acceptance contracts, property and mutation checks as mandatory stages, tied to one revision and a pinned policy.</p></div><pre><code>lumi-verify gate --base origin/main \
+  --head HEAD --policy /trusted/gate.json</code></pre></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="try" aria-labelledby="t-h">
+  <div class="wrap try">
+    <div>
+      <p class="kicker">Install</p>
+      <h2 id="t-h">Try it from source.</h2>
+      <p>Needs Node.js 22+ and Git with at least one commit. No runtime dependencies, no account.</p>
+      <p class="fine">Not published to npm yet. Running <code>lumi-verify</code> with no arguments is read-only, and a plan is never approval to merge.</p>
+    </div>
+    <pre><code><span class="c"># one-time setup</span>
+git clone {{REPO}}.git
+cd lumi-verify
+npm test &amp;&amp; npm link
+
+<span class="c"># then, inside your repository</span>
+cd /path/to/your/repository
+lumi-verify
+lumi-verify init --git</code></pre>
+  </div>
+</section>
+
+<section class="band tint" id="limits" aria-labelledby="s-h">
+  <div class="wrap">
+    <p class="kicker">Status and limits</p>
+    <h2 id="s-h">What exists, and what does not.</h2>
+    <div class="split">
+      <div class="yes"><h3>Implemented</h3><ul>
+        <li>Planning, branch review and Git hooks (advisory)</li>
+        <li>Changed-line LCOV assessment (imported, untrusted)</li>
+        <li>Trusted command, acceptance, property and mutation checks, plus a composite gate</li>
+        <li>Claude Code and Codex hook installers, with dry run and clean uninstall</li>
+        <li>GitHub Action for PR job summaries (source-available)</li>
+      </ul></div>
+      <div class="no"><h3>Not established</h3><ul>
+        <li>A sandbox. Never run untrusted code on a credentialed host.</li>
+        <li>Automatic test generation or formal proofs</li>
+        <li>A deployed, protected merge gate</li>
+        <li>Verified Claude Code, Codex or OpenCode runtime behaviour</li>
+        <li>Adoption, latency or defect-detection results: none measured yet</li>
+      </ul></div>
+    </div>
+    <dl class="status">
+      <dt>Version</dt><dd>{{VERSION}}</dd>
+      <dt>Baseline</dt><dd>alpha.8 is the last fully green build. alpha.9 is merged but not release-ready.</dd>
+      <dt>Source of truth</dt><dd><a href="{{REPO}}/blob/main/ROADMAP.md">ROADMAP.md</a>, kept current by the maintainers</dd>
+      <dt>Licence</dt><dd>MIT</dd>
+    </dl>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Lumi Verify · by <a href="https://runlumi.app/">Lumi</a></p>
+    <p><a href="{{REPO}}">Source</a> · <a href="{{REPO}}/blob/main/SECURITY.md">Security</a> · <a href="{{REPO}}/blob/main/docs/pilot.md">Pilot guide</a></p>
+  </div>
+</footer>
+</body>
+</html>

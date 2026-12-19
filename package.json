@@ -13,7 +13,8 @@
   "scripts": {
     "test": "node --test",
     "demo": "node examples/demo.mjs",
-    "smoke:install": "node integration-tests/install-smoke.mjs"
+    "smoke:install": "node integration-tests/install-smoke.mjs",
+    "site:build": "node site/build.mjs"
   },
   "license": "MIT",
   "files": [

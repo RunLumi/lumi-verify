@@ -53,7 +53,7 @@ test('command mutating checkout invalidates evidence',t=>{
 });
 test('hunks preserve lines beginning with plus',()=>{const r=hunkLines('@@ -4 +9 @@\n----x\n++++y\n');assert.deepEqual(r.removed,[{line:4,text:'---x'}]);assert.deepEqual(r.added,[{line:9,text:'+++y'}]);});
 test('installer preserves foreign hooks and removes owned hooks',t=>{
-  const cwd=repo(t),p=join(cwd,'.git','hooks','pre-commit');writeFileSync(p,'# foreign\n');assert.throws(()=>manageGitHooks(cwd),/Existing hook/);assert.equal(readFileSync(p,'utf8'),'# foreign\n');
+  const cwd=repo(t),p=join(cwd,'.git','hooks','pre-commit');const oldGlobal=process.env.GIT_CONFIG_GLOBAL;const oldSystem=process.env.GIT_CONFIG_NOSYSTEM;const emptyConfig=join(cwd,'empty-global-gitconfig');writeFileSync(emptyConfig,'');process.env.GIT_CONFIG_GLOBAL=emptyConfig;process.env.GIT_CONFIG_NOSYSTEM='1';t.after(()=>{if(oldGlobal===undefined)delete process.env.GIT_CONFIG_GLOBAL;else process.env.GIT_CONFIG_GLOBAL=oldGlobal;if(oldSystem===undefined)delete process.env.GIT_CONFIG_NOSYSTEM;else process.env.GIT_CONFIG_NOSYSTEM=oldSystem});writeFileSync(p,'# foreign\n');assert.throws(()=>manageGitHooks(cwd),/Existing hook/);assert.equal(readFileSync(p,'utf8'),'# foreign\n');
   rmSync(p);manageGitHooks(cwd);manageGitHooks(cwd);manageGitHooks(cwd,true);assert.throws(()=>readFileSync(p));
 });
 test('invalid policy rejected',t=>{const cwd=repo(t),p=join(cwd,'bad.json');writeFileSync(p,'{"version":1,"commands":[{"id":"bad"}]}');assert.throws(()=>readPolicy(p));});

@@ -1,0 +1,60 @@
+name: Deploy Lumi Verify site
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'landing/**'
+      - 'wrangler.toml'
+      - '.github/workflows/deploy-site.yml'
+  pull_request:
+    paths:
+      - 'landing/**'
+      - 'wrangler.toml'
+      - '.github/workflows/deploy-site.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: landing/package-lock.json
+      - run: npm ci --prefix landing
+      - run: npm test
+      - run: npm run build --prefix landing
+      - name: Validate static output
+        run: |
+          test -s landing/dist/index.html
+          test -s landing/dist/404.html
+          grep -q 'https://runlumi.app/verify/' landing/dist/index.html
+          grep -q '/verify/style.css' landing/dist/index.html
+          grep -q 'Content-Security-Policy' landing/dist/_headers
+      - run: landing/node_modules/.bin/wrangler deploy --dry-run
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: lumi-verify-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: landing/package-lock.json
+      - run: npm ci --prefix landing
+      - run: npm run build --prefix landing
+      - name: Deploy Worker
+        run: landing/node_modules/.bin/wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

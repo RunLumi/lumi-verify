@@ -2,7 +2,7 @@
 
 Use the advisory composite action after checking out the exact PR head with full history. It runs Git inspection only, needs no write token, does not post comments, does not install project dependencies, and appends a concise Markdown plan to the Actions job summary. Existing LCOV reports can optionally be mapped to changed lines. No application tests run and a successful action is not evidence of correctness.
 
-Replace `REVIEWED_COMMIT_SHA` with the full SHA of a reviewed Lumi commit containing `action.yml`. This alpha is not published to GitHub Marketplace or npm.
+Lumi Verify alpha.9 is published on [GitHub Marketplace](https://github.com/marketplace/actions/lumi-verify-pr-plan). npm publication remains pending. Replace `REVIEWED_COMMIT_SHA` with the full SHA of a reviewed Lumi commit containing `action.yml`.
 
 ```yaml
 name: Lumi Verify

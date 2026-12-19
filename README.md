@@ -75,7 +75,7 @@ lumi-verify coverage --base origin/main --report coverage/lcov.info --advisory
 lumi-verify pr-report --base origin/main --head HEAD
 ```
 
-The Markdown report shows high-priority paths, suggested checks, test candidates, integrity signals and optional LCOV gaps against the PR merge base. Use [the GitHub Action](docs/github-action.md) to get this in the job summary without write permissions or running project commands. This is advisory, not an independent merge gate. The action is source-available; Marketplace and npm publication are pending.
+The Markdown report shows high-priority paths, suggested checks, test candidates, integrity signals and optional LCOV gaps against the PR merge base. Use [the GitHub Action](docs/github-action.md) to get this in the job summary without write permissions or running project commands. This is advisory, not an independent merge gate. The alpha.9 Action is available on [GitHub Marketplace](https://github.com/marketplace/actions/lumi-verify-pr-plan); npm publication is pending.
 
 ## One gate for all required checks
 

@@ -34,12 +34,12 @@ Time windows are planning targets from the start of each stage, not guaranteed d
 
 ## Immediate next work (P0)
 
-M0 passed and PR #4 merged. M1 is active. Preserve the validated baseline. M2 can proceed in parallel where concrete first-run blockers prevent actual pilot use; do not wait for a full benchmark before talking to users.
+M0 and M2 passed. M1 is the first unmet gate; keep report-only dogfood active and record human time and decision effect on the next distinct real PR. Since M2 is ready, M3 benchmark and proposal work can proceed in parallel. Keep first-party mechanics checks separate from scored external cases.
 
 1. Retain dogfood evidence as reviewable artifacts with a separately pinned verifier. Retrieval and identity checks succeeded for PRs #6 and #7. Review the next distinct real PR before merge, capture actual human time and findings, and deduplicate reruns.
 2. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
 3. With owner authorization, select at most two more active repositories with existing tests. Observe at least ten distinct real PRs; compare baseline and Lumi results. Do not create artificial PRs to inflate adoption metrics.
-4. Freeze and reproduce the first real historical benchmark case in parallel where feasible; do not claim detection before executing and reviewing evidence.
+4. Freeze external defect labels and matched clean controls before scored comparisons. The proposal workflow's LV-H01 demonstration is first-party and ordinary CI caught that defect; it is not an M3 score.
 
 
 ## Release rubric
@@ -68,3 +68,7 @@ For each completed or blocked task, append a short entry here (or link a committ
 2026-12-19 — M2 first-run gate completed on the alpha.9 source workflow. The pinned README checkout ran `npm run demo` locally on macOS/Node 22.14.0. CI run [50523467818](https://github.com/RunLumi/lumi-verify/actions/runs/50523467818) passed all six OS/Node jobs on head `8679dd7`, including the packed install/uninstall smoke, direct CLI, read-only review and explicit-trust native controls. Claude/Codex config installers preserve existing settings in the smoke test; native host execution remains experimental and is disclosed in the README. npm publication remains unestablished.
 
 2026-12-19 — M1 combined sample update. The private maintainer ledger now covers 14 distinct real PRs across Lumi Verify and two authorized public projects. Twelve reports were inspected. No incremental defect or human decision effect is confirmed. The two live second-project reports have passing CI and remain unreviewed by their author. This documentation-only reconciliation PR is excluded from the sample.
+
+2026-12-19 — M3 proposal workflow prototype: added `regression-test` for one caller-authored Node test stored with an external requirement source and declared reviewer. It requires `--trust-project`, two clean exact revisions, a single complete test, and a failed-on-defect/passed-on-fix result; no test is staged or generated. The proposal manifest/test digests and revision/runtime identity are reported. On LV-H01 (`b87ee9da06111f46dc3ed030c6b3041fe452bd9e` → `bb5917cf6d6d1c3cbad2cc327aec513cef6ee608`), Node 22.14.0 on macOS arm64 produced one test failure on the defective revision (98 ms) and one pass on the fixed revision (336 ms). This first-party example's defect was already caught by ordinary CI and is not a benchmark score; its reviewer is explicitly not independent. Local full suite passed 112/112, `npm run demo` and `npm run smoke:install` passed. Hosted CI remains pending.
+
+M3 remains incomplete: the private intake has one first-party case, 24 external candidate records, and four provisional clean-control candidates; no external case has been scored, labels are not frozen, and the corpus target of 30 eligible defects plus 60 matched clean controls is unmet. M1 remains the first unmet gate; it has no confirmed incremental defect or measured human decision impact.

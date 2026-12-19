@@ -93,7 +93,7 @@ The gate is not a sandbox; use the documented protected trust boundary.
 - Heuristic review signals: deleted tests, added skips/focus, obvious tautologies, reduced assertion-like lines, policy or runner changes.
 - Opt-in trusted command execution with time/output bounds and detected checkout-change invalidation.
 - Versioned JSON evidence, terminal report, non-destructive Git hook installer.
-- Manual Claude Code and Codex advisory hook examples, not yet end-to-end validated.
+- Experimental Claude Code and Codex hook integrations. Configuration preservation is covered by the install smoke; native host behavior has not been validated.
 
 ## Compare behavior across revisions
 

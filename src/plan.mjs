@@ -1,12 +1,12 @@
 import {posix} from 'node:path';
-import {git,rootOf,snapshot} from './git.mjs';
+import {git,rootOf,snapshot,changedFileText} from './git.mjs';
 import {inspect} from './integrity.mjs';
 import {VERSION} from './verify.mjs';
 
 const tests=/(?:^|\/)(?:tests?|__tests__|specs?|integration-tests?)\/|(?:[._-](?:spec|test)\.[^/]+|(?:^|\/)test_[^/]+\.py|_test\.go)$/i;
 const rules=[
   ['policy','high',/(?:^|\/)(?:\.github\/(?:workflows|actions)\/|\.claude\/|\.codex\/|\.opencode\/|\.githooks\/|\.husky\/|\.lumi(?:-verify)?(?:\/|\.|$))|(?:^|\/)(?:(?:AGENTS|CLAUDE)\.md|CODEOWNERS|lumi-verify\.[^/]+)$/i,'Review changes against the protected policy; confirm tests, thresholds and exclusions are not weakened.'],
-  ['dependency','high',/(?:^|\/)(?:package(?:-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.(?:lock|toml)|go\.(?:mod|sum)|pyproject\.toml|requirements[^/]*\.txt|Gemfile(?:\.lock)?|Package\.swift|build\.gradle(?:\.kts)?|pom\.xml)$/i,'Check locked dependency installation, compatibility and existing tests in a disposable runner.'],
+  ['dependency','high',/(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.(?:lock|toml)|go\.(?:mod|sum)|pyproject\.toml|requirements[^/]*\.txt|Gemfile(?:\.lock)?|Package\.swift|build\.gradle(?:\.kts)?|pom\.xml)$/i,'Check locked dependency installation, compatibility and existing tests in a disposable runner.'],
   ['test','standard',tests,'Review assertions against intended behavior and challenge them with mutation testing.'],
   ['documentation','low',/(?:^|\/)(?:README|CHANGELOG|CONTRIBUTING|LICENSE)(?:\.[^/]+)?$|\.(?:md|mdx|rst|txt|adoc)$/i,'Check examples, links and documented commands.'],
   ['security','high',/(?:^|[\/_.-])(?:auth|authentication|authorization|permissions?|security|crypto|tokens?|secrets?|oauth|sessions?|acl|rbac)(?:[\/_.-]|$)/i,'Exercise denied access, invalid credentials and privilege boundaries.'],
@@ -22,6 +22,21 @@ export function classifyPath(path){
   return r?{kind:r[0],priority:r[1],recommendation:r[3]}:{kind:'other',priority:'unknown',recommendation:'Review manually; no supported classification.'};
 }
 const stem=p=>posix.basename(p).replace(/\.[^.]+$/,'').replace(/(?:[._-](?:test|spec))$/i,'').replace(/^test_/i,'').toLowerCase();
+const packageDependencyFields=['dependencies','devDependencies','optionalDependencies','peerDependencies','bundledDependencies','overrides','resolutions','engines','packageManager','workspaces'];
+function changedPackageDependencies(cwd,snap,path,status){
+  const beforeText=changedFileText(cwd,snap,path,status,'base'),afterText=changedFileText(cwd,snap,path,status,'head');
+  if(beforeText===null||afterText===null)return true;
+  try{
+    const signature=text=>{
+      const manifest=text===undefined?{}:JSON.parse(text);
+      return JSON.stringify(packageDependencyFields.map(key=>{
+        const value=manifest[key];
+        return [key,value&&typeof value==='object'&&Object.keys(value).length===0?undefined:value];
+      }));
+    };
+    return signature(beforeText)!==signature(afterText);
+  }catch{return true;}
+}
 const rank={high:0,standard:1,unknown:2,low:3};
 export function plan({cwd=process.cwd(),mode='working',base,head}={}){
   const root=rootOf(cwd),s=snapshot(root,{mode,base,head});
@@ -33,7 +48,10 @@ export function plan({cwd=process.cwd(),mode='working',base,head}={}){
     const k=stem(p);if(!index.has(k))index.set(k,[]);index.get(k).push(p);
   }
   const items=[...s.changes,...s.untracked.map(path=>({path,status:'?'}))].map(x=>{
-    const c=classifyPath(x.path);
+    const packageManifestPath=/(?:^|\/)package\.json$/i.test(x.path);
+    const c=packageManifestPath&&changedPackageDependencies(root,s,x.path,x.status)
+      ?{kind:'dependency',priority:'high',recommendation:'Check locked dependency installation, compatibility and existing tests in a disposable runner.'}
+      :classifyPath(x.path);
     const sourceStem=stem(x.path),sharedStem=sourceStem.split('-',1)[0];
     const candidates=['source','security','financial','data','interface','concurrency'].includes(c.kind)
       ?(index.get(sourceStem)||index.get(sharedStem)||[]).slice(0,3):[];

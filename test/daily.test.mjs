@@ -44,6 +44,22 @@ test('plan suggests a shared test suite for a hyphenated module',t=>{
   const item=plan({cwd:f.cwd}).items.find(x=>x.path==='src/payment-dashboard.js');
   assert.deepEqual(item.testCandidates,['tests/payment.test.js']);
 });
+test('package scripts alone do not look like dependency changes',t=>{
+  const f=fixture(t),manifest=join(f.cwd,'package.json');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test'}})+'\n');git(f.cwd,'add','package.json');git(f.cwd,'commit','-qm','manifest baseline');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs'}})+'\n');git(f.cwd,'add','package.json');
+  const scriptsOnly=plan({cwd:f.cwd,mode:'staged'}).items.find(x=>x.path==='package.json');
+  assert.equal(scriptsOnly.kind,'other');
+  git(f.cwd,'commit','-qm','add build script');
+  const base=git(f.cwd,'rev-parse','HEAD');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs'},devDependencies:{typescript:'5.0.0'}})+'\n');git(f.cwd,'add','package.json');
+  const dependencyChange=plan({cwd:f.cwd,mode:'staged'}).items.find(x=>x.path==='package.json');
+  assert.equal(dependencyChange.kind,'dependency');
+  assert.equal(dependencyChange.priority,'high');
+  git(f.cwd,'commit','-qm','add dependency');
+  const rangeChange=plan({cwd:f.cwd,mode:'range',base}).items.find(x=>x.path==='package.json');
+  assert.equal(rangeChange.kind,'dependency');assert.equal(rangeChange.priority,'high');
+});
 test('policy classification takes priority over documentation',()=>{
   assert.equal(classifyPath('AGENTS.md').priority,'high');assert.equal(classifyPath('.github/workflows/test.yml').kind,'policy');
   assert.equal(classifyPath('src/payment.test.ts').kind,'test');assert.equal(classifyPath('README.md').priority,'low');

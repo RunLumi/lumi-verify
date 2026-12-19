@@ -36,11 +36,11 @@ test('protected policy edit detected',t=>{
 });
 test('package manifest warns only when test scripts change',t=>{
   const cwd=repo(t),manifest=join(cwd,'package.json');
-  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs'}},null,2)+'\n');git(cwd,'add','.');git(cwd,'commit','-qm','package manifest');
-  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs --minify'}},null,2)+'\n');git(cwd,'add','package.json');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs'}})+'\n');git(cwd,'add','.');git(cwd,'commit','-qm','package manifest');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs --minify'}})+'\n');git(cwd,'add','package.json');
   assert.ok(!verify({cwd,mode:'staged'}).findings.some(x=>x.code==='RUNNER_CONFIG_CHANGED'));
   git(cwd,'commit','-qm','build option');
-  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test --experimental-test-coverage',build:'node build.mjs --minify'}},null,2)+'\n');git(cwd,'add','package.json');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test --experimental-test-coverage',build:'node build.mjs --minify'}})+'\n');git(cwd,'add','package.json');
   assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='RUNNER_CONFIG_CHANGED'));
 });
 test('Stryker smoke scripts are not mistaken for runner configuration',t=>{

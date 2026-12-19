@@ -42,7 +42,13 @@ test('the page does not claim shipped features the repo says are unestablished',
   const html = read('index.html');
   assert.match(html, /Early alpha/);
   assert.match(html, /Not published to npm/);
+  assert.match(html, /0\.1\.0-alpha\.9 is a published early advisory prerelease/);
+  assert.match(html, /Seven Lumi PRs reported/);
+  assert.match(html, /no incremental defect confirmed/i);
   assert.doesNotMatch(html, /sandbox(ed)? (execution|runner)/i);
+  const landing = readFileSync(new URL('../landing/src/pages/index.astro', import.meta.url), 'utf8');
+  assert.match(landing, /v0\.1\.0-alpha\.9 is a published early advisory prerelease/);
+  assert.match(landing, /No independent adoption or comparative latency result is established. Human review time is unmeasured./);
 });
 
 test('unknown template variables fail loudly', () => {

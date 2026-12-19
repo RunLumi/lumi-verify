@@ -5,5 +5,7 @@ const inheritedGitEnvironment=/^GIT_(?:DIR|WORK_TREE|INDEX_FILE|COMMON_DIR|PREFI
 export function git(cwd,...args){
   const env={...process.env};
   for(const name of Object.keys(env))if(inheritedGitEnvironment.test(name))delete env[name];
-  return execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe'],env}).trim();
+  return execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe'],env});
 }
+
+export const gitText=(cwd,...args)=>git(cwd,...args).trim();

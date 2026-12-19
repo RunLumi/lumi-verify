@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {plan,classifyPath} from '../src/plan.mjs';
 import {runGate} from '../src/gate.mjs';
-import {git} from '../integration-tests/git-fixture.mjs';
+import {gitText as git} from '../integration-tests/git-fixture.mjs';
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'lumi-daily-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const cwd=join(dir,'repo');git(dir,'init','-q',cwd);

@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {review} from '../src/review.mjs';
 import {agentStop} from '../src/agent-stop.mjs';
 import {assessCoverage,readLcov,sourcePath} from '../src/coverage.mjs';
-import {git} from '../integration-tests/git-fixture.mjs';
+import {gitText as git} from '../integration-tests/git-fixture.mjs';
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'lumi-review-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const cwd=join(dir,'repo');git(dir,'init','-q','-b','main',cwd);

@@ -10,25 +10,22 @@ Local-first, model-independent verification for changes made by humans and codin
 
 Lumi aims to make every change easier to verify, not to replace CI or coding agents. Start with read-only review; enable execution only for trusted code and reviewed policies. The initial focus is developers with existing JS/TS tests and GitHub PRs. [Product strategy](docs/strategy.md) · [Current roadmap and status](ROADMAP.md) · [Pilot guide](docs/pilot.md) · [Benchmark protocol](benchmarks/README.md).
 
-**Release status:** alpha.8 is the last fully green baseline. Alpha.9 was merged with failing native Node integration tests; use the alpha.8 reviewed commit for stable dogfooding until the corrective PR passes. See ROADMAP for exact evidence.
+**Release status:** alpha.9 passed all six OS/Node CI combinations, actual local package installation and uninstall, real Go and Stryker tests and the advisory dogfood workflow. [Validated PR #4](https://github.com/RunLumi/lumi-verify/pull/4). Early alpha: no npm publication, actual Claude/Codex host validation or external adoption claim.
 
 ## Try from source
 
 Node.js 22+ and Git, with an existing commit. No runtime dependencies or account.
 
+Try the reviewed CLI without installing a package or modifying your project:
+
 ```sh
 git clone https://github.com/RunLumi/lumi-verify.git
 cd lumi-verify
-npm test
+git checkout --detach d011008158decffa87716b5fcce8af7aae774742
 npm run demo
-npm run smoke:install
-npm link
-cd /path/to/your/repository
-lumi-verify
-lumi-verify plan --mode staged
-lumi-verify review
-lumi-verify init --git
 ```
+
+In your own Git repository, run `node /absolute/path/to/lumi-verify/bin/lumi-verify.mjs` (quote paths containing spaces). Add `review` for branch-aware suggestions. To install on your PATH, explicitly run `npm link` in the reviewed Lumi checkout. Hooks are optional: `lumi-verify init --git`, and remove with `lumi-verify uninstall --git` before `npm unlink --global lumi-verify`. Maintainers run `npm test` and `npm run smoke:install` before release. No npm registry publication yet.
 
 The maintainers' `npm run smoke:install` exercises a real local tarball install, CLI invocation, Git hooks, native test failure/repair, agent-config round trip and uninstall in a temporary fixture. It does not publish to npm or verify real Claude/Codex host behavior. See ROADMAP for CI status.
 
@@ -52,7 +49,7 @@ Commands execute only at a clean checkout of the requested head; no dependency i
 
 Advisory does not override a failed executed check. Diff-only scans never claim behavioral verification. JSON binds to inspected diff and policy digests, omits raw command output, and lists missing evidence. Working mode excludes untracked contents.
 
-## Discover and run your existing tests (alpha.9 experimental)
+## Discover and run your existing tests
 
 ```sh
 lumi-verify doctor
@@ -143,6 +140,10 @@ lumi-verify property-run --base origin/main --policy /trusted/properties.json --
 ```
 
 Declare bounded integer input domains and independently reviewed invariants. The runner receives JSON inputs; Lumi checks typed JSON output, generates reproducible boundary and seeded cases, shrinks logical failures, and confirms a counterexample with a second execution. Replay with `--replay '<JSON>'`. Exhaustive finite-domain mode refuses domains larger than the configured case budget. No mathematical proof or universal correctness is claimed. See [property checking](docs/property-testing.md) and [example](examples/property-policy.json).
+
+## Repository agent instructions
+
+[`AGENTS.md`](AGENTS.md) is the single source of repository instructions; `CLAUDE.md` is a relative symlink to it. Windows Git checkouts without symlink support may materialize a target-name file; read AGENTS.md directly. This is not a native agent compatibility claim.
 
 ## Direction
 

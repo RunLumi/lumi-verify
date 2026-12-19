@@ -8,16 +8,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout proposed changes without credentials
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+          path: target
+      - name: Checkout reviewed verifier independently
+        uses: actions/checkout@v4
+        with:
+          ref: d011008158decffa87716b5fcce8af7aae774742
+          persist-credentials: false
+          path: verifier
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Reviewed alpha.8 merge; intentionally not the code under review.
-      - uses: RunLumi/lumi-verify@d5d266b7f94efc6ac7e457261cff2076e963d8e9
+      - name: Capture revision-bound advisory evidence
+        shell: bash
+        env:
+          LUMI_BASE: ${{ github.event.pull_request.base.sha }}
+          LUMI_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          report_dir=$(mktemp -d "$RUNNER_TEMP/lumi-dogfood.XXXXXX")
+          printf 'LUMI_REPORT_DIR=%s\n' "$report_dir" >> "$GITHUB_ENV"
+          cd -- "$GITHUB_WORKSPACE/target"
+          cli="$GITHUB_WORKSPACE/verifier/bin/lumi-verify.mjs"
+          node "$cli" pr-report --base "$LUMI_BASE" --head "$LUMI_HEAD" --json > "$report_dir/report.json"
+          node "$cli" pr-report --base "$LUMI_BASE" --head "$LUMI_HEAD" > "$report_dir/report.md"
+          cat "$report_dir/report.md" >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; const r=JSON.parse(readFileSync(process.argv[1],"utf8")); if(r.kind!=="pr-review"||r.verdict!=="inconclusive"||r.input.head!==process.env.LUMI_HEAD||r.input.baseTarget!==process.env.LUMI_BASE)throw Error("Unexpected report identity"); const counts=[r.plan.summary.changed,r.plan.summary.highPriority,r.plan.findings.length]; if(!counts.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error("Invalid counts"); console.log(JSON.stringify({kind:"dogfood-observation",base:r.input.baseTarget,head:r.input.head,changedPaths:counts[0],highPriorityPaths:counts[1],reviewSignals:counts[2],adjudicated:false}));' "$report_dir/report.json"
+      - name: Retain report for maintainer adjudication
+        uses: actions/upload-artifact@v4
         with:
-          base: ${{ github.event.pull_request.base.sha }}
-          head: ${{ github.event.pull_request.head.sha }}
+          name: lumi-dogfood-pr-${{ github.event.number }}-${{ github.run_attempt }}
+          path: ${{ env.LUMI_REPORT_DIR }}
+          retention-days: 14
+          if-no-files-found: error

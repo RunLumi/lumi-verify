@@ -15,6 +15,8 @@ Make it substantially easier for developers to know whether a software change is
 - [SECURITY](SECURITY.md) and [architecture](docs/architecture.md): trust boundaries.
 - [Development history](docs/development-history.md): historical implementation and CI, not current backlog.
 
+`AGENTS.md` is the canonical repository instruction source. `CLAUDE.md` is a relative Git symlink to it (mode 120000); do not maintain a divergent copy. On Windows without symlink checkout support, read AGENTS.md directly.
+
 The code and current CI establish what exists. ROADMAP establishes the next priority. Strategy explains why. If these conflict, reconcile them explicitly; do not invent support or measurements.
 
 ## When asked to continue
@@ -23,7 +25,7 @@ The code and current CI establish what exists. ROADMAP establishes the next prio
 2. Choose the first unmet release gate in ROADMAP. State the user problem, the smallest useful deliverable, its measurable acceptance criteria and the evidence that would falsify it. If there is a failing CI job, reproduce and fix it before adding unrelated features. Do not rewrite strategy or create another planning document just because asked to continue; advance the first incomplete executable task and update the existing record.
 3. Implement a thin end-to-end slice. Use mature engines and existing code; avoid speculative abstractions, new frameworks and broad rewrites. Prefer making one real workflow excellent over adding ten shallow integrations.
 4. Run relevant tests, the full regression suite, the demo and package smoke tests where available. Test a positive control, a negative control and relevant adversarial/unknown cases. For integrations, exercise the actual runner/runtime; mocks are not compatibility evidence.
-5. Record the actual outcome, scope, version, commands, test artifacts, latency where measured, and remaining blockers in ROADMAP or the linked pilot/benchmark record. Update user-facing docs and examples in the same change. A passing fixture is not a customer outcome.
+5. Record the actual outcome, scope, version, commands, test artifacts, latency where measured, and remaining blockers in ROADMAP or the linked pilot/benchmark record. Update user-facing docs and examples in the same change. A passing fixture is not a customer outcome. Retain the pinned dogfood report, classify its actual signals against existing CI and human review, and count each distinct PR once. Do not count unreviewed suggestions or repeated runs as incremental defects.
 6. Submit a small reviewable PR with clear reproduction steps. Check actual CI, not just whether it was queued. Merge only within maintainer authorization and when the applicable release gates are satisfied; do not bypass protection or claim success prematurely. If blocked, leave a coherent branch/PR and identify the exact next action.
 7. Repeat only while the current task can be completed safely. Never promise background work, invent test results or call a milestone complete because files were written.
 

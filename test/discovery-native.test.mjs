@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {discover} from '../src/discover.mjs';
 import {testRun} from '../src/test-run.mjs';
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {gitText as git} from '../integration-tests/git-fixture.mjs';
 function fixture(t,body='import test from "node:test";import assert from "node:assert/strict";test("works",()=>assert.equal(2+2,4));\n',scripts={test:'node --test'}){
   const dir=mkdtempSync(join(tmpdir(),'lumi-native-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const cwd=join(dir,'repo');git(dir,'init','-q',cwd);git(cwd,'config','user.name','Lumi');git(cwd,'config','user.email','test@example.invalid');git(cwd,'config','commit.gpgsign','false');git(cwd,'config','core.autocrlf','false');

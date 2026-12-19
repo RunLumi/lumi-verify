@@ -2,7 +2,7 @@
 
 This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS](AGENTS.md) and [pilot](docs/pilot.md). Old iteration notes are archived in [development history](docs/development-history.md).
 
-## Current baseline — 2026-12-14
+## Current baseline — 2026-12-19
 
 | Area | State | Evidence / limitation |
 | --- | --- | --- |
@@ -12,8 +12,9 @@ This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS
 | Alpha.9 native discovery/execution | Validated and merged | [PR #4](https://github.com/RunLumi/lumi-verify/pull/4), merge d0110081; all six [unit and packaged-install jobs](https://github.com/RunLumi/lumi-verify/actions/runs/49142316902), [Go](https://github.com/RunLumi/lumi-verify/actions/runs/49142316957), [Stryker](https://github.com/RunLumi/lumi-verify/actions/runs/49142316888) and [dogfood](https://github.com/RunLumi/lumi-verify/actions/runs/49142316881) passed. Registry and native agent-host validation remain separate. |
 | Claude/Codex hooks | Implemented installer/protocol | Real host-runtime smoke tests still needed |
 | OpenCode | Git fallback | Native plugin not validated |
-| Registry, production protected CI, automatic test proposals, solver proofs | Not established | Do not advertise as shipped |
-| Real-world adoption and defect detection | Unknown | One distinct real PR with successful advisory reporting, no adjudicated pilot records or external users. Synthetic installation observations are not representative performance benchmarks. |
+| GitHub Marketplace | Published | [Lumi Verify PR plan](https://github.com/marketplace/actions/lumi-verify-pr-plan) and [alpha.9 prerelease](https://github.com/RunLumi/lumi-verify/releases/tag/v0.1.0-alpha.9) verified at commit `c5060f0`. |
+| npm registry, production protected CI, automatic test proposals, solver proofs | Not established | Do not advertise as shipped |
+| Real-world adoption and defect detection | Unknown | Five distinct Lumi PRs with successful advisory reporting. Three reports reviewed retrospectively, zero confirmed incremental defects and no external users. PR #8 was agent-authored. See the [pilot ledger](docs/pilot-log.md). Synthetic installation observations are not representative performance benchmarks. |
 
 ## Execute in this order
 
@@ -35,7 +36,7 @@ Time windows are planning targets from the start of each stage, not guaranteed d
 
 M0 passed and PR #4 merged. M1 is active. Preserve the validated baseline. M2 can proceed in parallel where concrete first-run blockers prevent actual pilot use; do not wait for a full benchmark before talking to users.
 
-1. Retain dogfood evidence as reviewable artifacts, with a separately pinned verifier. The old workflow only wrote a job summary; the connector exposed no downloadable report. Adjudicate the next distinct real PR, record actual human time and findings, and deduplicate reruns.
+1. Retain dogfood evidence as reviewable artifacts with a separately pinned verifier. Retrieval and identity checks succeeded for PRs #6 and #7. Review the next distinct real PR before merge, capture actual human time and findings, and deduplicate reruns.
 2. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
 3. With owner authorization, select at most two more active repositories with existing tests. Observe at least ten distinct real PRs; compare baseline and Lumi results. Do not create artificial PRs to inflate adoption metrics.
 4. Freeze and reproduce the first real historical benchmark case in parallel where feasible; do not claim detection before executing and reviewing evidence.
@@ -59,3 +60,5 @@ For each completed or blocked task, append a short entry here (or link a committ
 2026-12-14 — PR #4 corrective revision 698a23a: [native Go](https://github.com/RunLumi/lumi-verify/actions/runs/49141953353), [real Stryker](https://github.com/RunLumi/lumi-verify/actions/runs/49141953290) and [pinned dogfood](https://github.com/RunLumi/lumi-verify/actions/runs/49141953351) passed. Four Linux/macOS jobs in [unit CI](https://github.com/RunLumi/lumi-verify/actions/runs/49141953315) passed; two Windows jobs were in progress at inspection. Added the packaged install smoke to CI; new full matrix must pass. [Pilot log](docs/pilot-log.md) records the first dogfood run without claiming adjudicated findings. Next: validate smoke and CI, fix failures, then gather real user evidence.
 
 2026-12-14 — M0 satisfied: exact PR #4 head 34e0460 passed all four workflows and six installation/OS/Node jobs. Merged d0110081. Linux Node 22 log: 87 tests, 87 passed, zero skipped/failed. Four synthetic timing observations: local package install 293–671 ms and first review 166–478 ms. No real-user or p95 claim. Windows smoke passed; detailed timing logs unavailable at inspection. M1 active. See [pilot log](docs/pilot-log.md).
+
+2026-12-19 — M1 evidence and noise fixes, code commits `eb04b4f843a5f0ac121f8f404cf6515590ae7cf5`, `ad15415a472306abefe537eda820401c7a28af61`, `7d6f02d207cc04d71ef92015737d6544e12c5aeb` and `9c7c4c5c8302af418dc1fbd86904b81a752a64de`: reviewed retained reports for PRs #6–#8. Five distinct Lumi PRs have successful advisory runs; three reports were reviewed retrospectively. Two false signals in #8 prompted the latest classifier fixes. No confirmed incremental defect, measured human effort or external user is recorded. Local Node 22 tests passed (99/99) with inherited Git hook variables set. Demo positive/negative controls completed. Packed install/uninstall smoke passed on macOS with Node 22.14.0. Latest synthetic timings were 637 ms to install, 496 ms for first review, 925/874 ms for failing/passing native checks and 219 ms to uninstall. Hosted [six-platform CI](https://github.com/RunLumi/lumi-verify/actions/runs/50517303871), [dogfood](https://github.com/RunLumi/lumi-verify/actions/runs/50517303940), [Go](https://github.com/RunLumi/lumi-verify/actions/runs/50517300169) and [Stryker](https://github.com/RunLumi/lumi-verify/actions/runs/50517300180) passed on head `9c7c4c5`. The earlier six-job failure on `2d9e6d5` came from a fixture helper trimming the raw Git output newline; the later head preserved raw output and all jobs passed. Next: complete review of PR #8, then capture actual developer/reviewer time on the next distinct real PR.

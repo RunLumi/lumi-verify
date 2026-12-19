@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {prReport,formatPrReport} from '../src/pr-report.mjs';
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {gitText as git} from '../integration-tests/git-fixture.mjs';
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'lumi-pr-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const cwd=join(dir,'repo');git(dir,'init','-q','-b','main',cwd);

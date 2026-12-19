@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {plan,classifyPath} from '../src/plan.mjs';
 import {runGate} from '../src/gate.mjs';
-const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+import {gitText as git} from '../integration-tests/git-fixture.mjs';
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'lumi-daily-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const cwd=join(dir,'repo');git(dir,'init','-q',cwd);
@@ -41,6 +41,13 @@ test('range plan reads tests from requested revision',t=>{
 test('policy classification takes priority over documentation',()=>{
   assert.equal(classifyPath('AGENTS.md').priority,'high');assert.equal(classifyPath('.github/workflows/test.yml').kind,'policy');
   assert.equal(classifyPath('src/payment.test.ts').kind,'test');assert.equal(classifyPath('README.md').priority,'low');
+});
+test('design-token stylesheets do not look like credential files',()=>{
+  assert.equal(classifyPath('site/lumi-tokens.css').kind,'other');
+  assert.equal(classifyPath('src/auth/tokens.ts').kind,'security');
+});
+test('integration smoke scripts are classified as tests',()=>{
+  assert.equal(classifyPath('integration-tests/agent-contract-smoke.mjs').kind,'test');
 });
 test('plain CLI produces advisory plan',t=>{
   const f=fixture(t),cli=fileURLToPath(new URL('../bin/lumi-verify.mjs',import.meta.url));

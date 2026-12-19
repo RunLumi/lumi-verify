@@ -2,9 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 export const hash = data => createHash('sha256').update(data).digest('hex');
 export function git(cwd,args,encoding='utf8'){
+  const env={...process.env,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'};
+  for(const name of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_PREFIX','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[name];
   return execFileSync('git',['--no-pager','--literal-pathspecs',...args],{
     cwd,encoding,maxBuffer:16*1024*1024,timeout:20000,
-    stdio:['ignore','pipe','pipe'],env:{...process.env,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'}
+    stdio:['ignore','pipe','pipe'],env
   });
 }
 export const rootOf=cwd=>git(cwd,['rev-parse','--show-toplevel']).replace(/\r?\n$/,'');

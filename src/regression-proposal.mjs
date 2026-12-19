@@ -2,7 +2,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync,lstatSync,realpathSync} from 'node:fs';
 import {basename,dirname,extname,resolve} from 'node:path';
 import {release as osRelease} from 'node:os';
-import {hash,rootOf,commit,clean} from './git.mjs';
+import {hash,rootOf,commit,clean,git as gitExec} from './git.mjs';
 import {inside} from './trust-path.mjs';
 import {VERSION} from './verify.mjs';
 
@@ -79,6 +79,11 @@ export function regressionProposal({baseDir,fixedDir,base,fixed,proposalPath,tim
   const baseRoot=realpathSync.native(rootOf(baseDir)),fixedRoot=realpathSync.native(rootOf(fixedDir));
   if(baseRoot===fixedRoot)throw Error('Use distinct clean workspaces for the defective and fixed revisions');
   const baseSha=commit(baseRoot,base),fixedSha=commit(fixedRoot,fixed);
+  if(baseSha===fixedSha)throw Error('Defective and fixed revisions must differ');
+  try{
+    commit(fixedRoot,baseSha);
+    gitExec(fixedRoot,['merge-base','--is-ancestor',baseSha,fixedSha]);
+  }catch{throw Error('The fixed revision must descend from the defective revision in the same Git history');}
   const proposal=readProposal(proposalPath,[baseRoot,fixedRoot]);
   const out={schemaVersion:1,toolVersion:VERSION,kind:'regression-test-proposal',verdict:'inconclusive',
     scope:'One caller-authored Node test, run on two exact revisions. Demonstrated test polarity is not proof of general correctness or an independent merge approval.',
@@ -97,7 +102,6 @@ export function regressionProposal({baseDir,fixedDir,base,fixed,proposalPath,tim
   if(commit(baseRoot,'HEAD')!==baseSha||commit(fixedRoot,'HEAD')!==fixedSha||!clean(baseRoot)||!clean(fixedRoot)){
     out.limitations.push('Both workspaces must be clean at the exact requested commits; no test executed.');return out;
   }
-  if(baseSha===fixedSha)throw Error('Defective and fixed revisions must differ');
   if(!stable()){out.limitations.push('Inputs changed before execution; no test executed.');return out;}
   out.runs.defective=runOne(baseRoot,proposal.testPath,timeoutMs);
   if(!stable()){

@@ -18,7 +18,11 @@ function fixture(t,{testBody}={}){
     git(root,'add','.');git(root,'commit','-qm','fixture');return {root,sha:git(root,'rev-parse','HEAD')};
   };
   const defective=makeRepo('defective','export function normalize(value){return value||10;}\n');
-  const fixed=makeRepo('fixed','export function normalize(value){return value??10;}\n');
+  const fixedRoot=join(dir,'fixed');git(dir,'clone',defective.root,fixedRoot);
+  git(fixedRoot,'config','user.name','Lumi');git(fixedRoot,'config','user.email','test@example.invalid');git(fixedRoot,'config','commit.gpgsign','false');
+  writeFileSync(join(fixedRoot,'src','value.mjs'),'export function normalize(value){return value??10;}\n');
+  git(fixedRoot,'add','.');git(fixedRoot,'commit','-qm','fix');
+  const fixed={root:fixedRoot,sha:git(fixedRoot,'rev-parse','HEAD')};
   const proposalDir=join(dir,'proposal');mkdirSync(proposalDir);
   const testPath=join(proposalDir,'case.test.mjs'),manifestPath=join(proposalDir,'proposal.json');
   const body=testBody??'import test from "node:test";import assert from "node:assert/strict";import {join} from "node:path";import {pathToFileURL} from "node:url";const {normalize}=await import(pathToFileURL(join(process.env.LUMI_PROPOSAL_ROOT,"src/value.mjs")));test("preserve explicit zero",()=>assert.equal(normalize(0),0));\n';
@@ -67,6 +71,15 @@ test('dirty or mismatched workspaces do not execute the proposal test',t=>{
   writeFileSync(join(f.defective.root,'src','value.mjs'),'export function normalize(value){return value||11;}\n');
   git(f.defective.root,'add','.');git(f.defective.root,'commit','-qm','move checkout');
   const mismatch=f.run();assert.equal(mismatch.verdict,'inconclusive');assert.equal(mismatch.runs.defective,null);
+});
+
+test('fixed revision must descend from the defective revision',t=>{
+  const f=fixture(t),unrelated=join(f.dir,'unrelated');git(f.dir,'init','-q',unrelated);
+  git(unrelated,'config','user.name','Lumi');git(unrelated,'config','user.email','test@example.invalid');
+  mkdirSync(join(unrelated,'src'));writeFileSync(join(unrelated,'src','value.mjs'),'export function normalize(value){return value??10;}\n');
+  git(unrelated,'add','.');git(unrelated,'commit','-qm','unrelated');
+  assert.throws(()=>regressionProposal({baseDir:f.defective.root,fixedDir:unrelated,base:f.defective.sha,
+    fixed:git(unrelated,'rev-parse','HEAD'),proposalPath:f.manifestPath,trustProject:true}),/same Git history/);
 });
 
 test('a test that passes on both revisions is not demonstrated',t=>{

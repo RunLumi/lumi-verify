@@ -119,7 +119,7 @@ lumi-verify regression-test \
   --trust-project --json
 ```
 
-The command runs exactly one built-in Node test on each clean, exact revision. `proposal-demonstrated` means it failed on the defective revision and passed on the fixed revision with complete TAP counts. Skips, todos, zero or multiple tests, runner errors, timeouts, changed inputs, and other pass/fail patterns remain inconclusive or not demonstrated. It does not edit or stage the proposal. The manifest records a requirement source and reviewer, but Lumi does not authenticate either or verify independence. The result is not a benchmark score or proof of correctness. The test and target code execute after explicit trust. Lumi is not a sandbox, so use a secret-free restricted worker for untrusted code. The command does not install dependencies or generate the test.
+The command runs exactly one built-in Node test on each clean, exact revision. The fixed commit must descend from the defective commit in the same Git history; use full-history clones or worktrees. `proposal-demonstrated` means the test failed on the defective revision and passed on the fixed revision with complete TAP counts. Skips, todos, zero or multiple tests, runner errors, timeouts, changed inputs, and other pass/fail patterns remain inconclusive or not demonstrated. It does not edit or stage the proposal. The manifest records a requirement source and reviewer, but Lumi does not authenticate either or verify independence. The result is not a benchmark score or proof of correctness. The test and target code execute after explicit trust. Lumi is not a sandbox, so use a secret-free restricted worker for untrusted code. The command does not install dependencies or generate the test.
 
 ## Coding-agent feedback
 

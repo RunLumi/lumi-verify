@@ -1,6 +1,7 @@
 import {filePatch,hunkLines} from './git.mjs';
 const protectedPath=/^(?:\.github\/(?:workflows|actions)\/|\.claude\/|\.codex\/|\.opencode\/|\.githooks\/|\.husky\/|\.lumi(?:-verify)?(?:\/|\.|$)|lumi-verify\.|(?:AGENTS|CLAUDE)\.md$)/i;
-const runnerConfig=/(?:^|\/)(?:vitest\.config\.[^/]+|jest\.config\.[^/]+|playwright\.config\.[^/]+|pytest\.ini|pyproject\.toml|package\.json|stryker[^/]*\.(?:json|js|mjs|ts))$/i;
+const runnerConfig=/(?:^|\/)(?:vitest\.config\.[^/]+|jest\.config\.[^/]+|playwright\.config\.[^/]+|pytest\.ini|pyproject\.toml|stryker[^/]*\.(?:json|js|mjs|ts))$/i;
+const packageTestScript=/["'](?:pretest|posttest|test(?::[^"']*)?)["']\s*:/i;
 const testPath=/(?:^|\/)(?:tests?|__tests__|specs?)\/|(?:[._-](?:spec|test)\.[^/]+|(?:^|\/)test_[^/]+\.py|_test\.go)$/i;
 const skip=/\b(?:it|test|describe|suite)\s*\.\s*(?:skip|only|todo)\b|(?:@pytest\.mark\.(?:skip|xfail)|\b(?:pytest\.skip|t\.Skip(?:f|Now)?|XCTSkip|unittest\.skip)\s*\()/;
 const assertion=/\b(?:expect|assert(?:Equal|True|False|That|Raises|_equal)?|require\.[A-Z]\w*|assert\.[A-Z]\w*|XCTAssert\w*)\s*\(|^\s*assert\s+/;
@@ -12,6 +13,10 @@ export function inspect(cwd,snap){
   for(const {path,status} of snap.changes){
     if(protectedPath.test(path))add('POLICY_CHANGED',path,'Verification configuration changed; obtain independent approval.');
     if(runnerConfig.test(path))add('RUNNER_CONFIG_CHANGED',path,'Check that test scope and runner commands are preserved.');
+    else if(/(?:^|\/)package\.json$/i.test(path)){
+      const {added,removed}=hunkLines(filePatch(cwd,snap,path));
+      if([...added,...removed].some(line=>packageTestScript.test(line.text)))add('RUNNER_CONFIG_CHANGED',path,'Check that test scope and runner commands are preserved.');
+    }
     if(!testPath.test(path))continue;
     if(status==='D'){add('TEST_FILE_DELETED',path,'Confirm equivalent coverage remains.');continue;}
     const patch=filePatch(cwd,snap,path);

@@ -34,6 +34,15 @@ test('protected policy edit detected',t=>{
   const cwd=repo(t);mkdirSync(join(cwd,'.github','workflows'),{recursive:true});writeFileSync(join(cwd,'.github','workflows','ci.yml'),'name: weakened\n');git(cwd,'add','.');
   assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='POLICY_CHANGED'));
 });
+test('package manifest warns only when test scripts change',t=>{
+  const cwd=repo(t),manifest=join(cwd,'package.json');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs'}},null,2)+'\n');git(cwd,'add','.');git(cwd,'commit','-qm','package manifest');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test',build:'node build.mjs --minify'}},null,2)+'\n');git(cwd,'add','package.json');
+  assert.ok(!verify({cwd,mode:'staged'}).findings.some(x=>x.code==='RUNNER_CONFIG_CHANGED'));
+  git(cwd,'commit','-qm','build option');
+  writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test --experimental-test-coverage',build:'node build.mjs --minify'}},null,2)+'\n');git(cwd,'add','package.json');
+  assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='RUNNER_CONFIG_CHANGED'));
+});
 test('range passes only actual configured checks',t=>{
   const cwd=repo(t),base=git(cwd,'rev-parse','HEAD');writeFileSync(join(cwd,'math.js'),'export const sum = (a,b) => a+b;\n');git(cwd,'add','.');git(cwd,'commit','-qm','head');
   const r=verify({cwd,mode:'range',base,policyPath:policy(t,[process.execPath,'-e','process.exit(0)'])});

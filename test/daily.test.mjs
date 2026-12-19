@@ -42,6 +42,10 @@ test('policy classification takes priority over documentation',()=>{
   assert.equal(classifyPath('AGENTS.md').priority,'high');assert.equal(classifyPath('.github/workflows/test.yml').kind,'policy');
   assert.equal(classifyPath('src/payment.test.ts').kind,'test');assert.equal(classifyPath('README.md').priority,'low');
 });
+test('design-token stylesheets do not look like credential files',()=>{
+  assert.equal(classifyPath('site/lumi-tokens.css').kind,'other');
+  assert.equal(classifyPath('src/auth/tokens.ts').kind,'security');
+});
 test('plain CLI produces advisory plan',t=>{
   const f=fixture(t),cli=fileURLToPath(new URL('../bin/lumi-verify.mjs',import.meta.url));
   const stdout=execFileSync(process.execPath,[cli],{cwd:f.cwd,encoding:'utf8'});assert.match(stdout,/WHAT TO VERIFY/);assert.match(stdout,/payment/);assert.match(stdout,/no project tests executed/i);

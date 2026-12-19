@@ -17,7 +17,8 @@ const rules=[
   ['source','standard',/\.(?:[cm]?[jt]sx?|py|go|rs|java|kt|kts|swift|cs|cpp|cc|c|h|hpp|rb|php|scala|sh|ps1|lua|dart|vue|svelte|sql)$/i,'Run affected tests and exercise changed branches and failure paths.']
 ];
 export function classifyPath(path){
-  const r=rules.find(x=>x[2].test(path));
+  const designTokenStylesheet=/(?:^|[\\/_-])tokens\.css$/i.test(path);
+  const r=rules.find(x=>x[2].test(path)&&!(x[0]==='security'&&designTokenStylesheet));
   return r?{kind:r[0],priority:r[1],recommendation:r[3]}:{kind:'other',priority:'unknown',recommendation:'Review manually; no supported classification.'};
 }
 const stem=p=>posix.basename(p).replace(/\.[^.]+$/,'').replace(/(?:[._-](?:test|spec))$/i,'').replace(/^test_/i,'').toLowerCase();

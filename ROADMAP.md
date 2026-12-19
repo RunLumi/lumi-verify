@@ -2,7 +2,7 @@
 
 This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS](AGENTS.md) and [pilot](docs/pilot.md). Old iteration notes are archived in [development history](docs/development-history.md).
 
-## Current baseline — 2026-12-14
+## Current baseline — 2026-12-19
 
 | Area | State | Evidence / limitation |
 | --- | --- | --- |
@@ -12,8 +12,9 @@ This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS
 | Alpha.9 native discovery/execution | Validated and merged | [PR #4](https://github.com/RunLumi/lumi-verify/pull/4), merge d0110081; all six [unit and packaged-install jobs](https://github.com/RunLumi/lumi-verify/actions/runs/49142316902), [Go](https://github.com/RunLumi/lumi-verify/actions/runs/49142316957), [Stryker](https://github.com/RunLumi/lumi-verify/actions/runs/49142316888) and [dogfood](https://github.com/RunLumi/lumi-verify/actions/runs/49142316881) passed. Registry and native agent-host validation remain separate. |
 | Claude/Codex hooks | Implemented installer/protocol | Real host-runtime smoke tests still needed |
 | OpenCode | Git fallback | Native plugin not validated |
-| Registry, production protected CI, automatic test proposals, solver proofs | Not established | Do not advertise as shipped |
-| Real-world adoption and defect detection | Unknown | One distinct real PR with successful advisory reporting, no adjudicated pilot records or external users. Synthetic installation observations are not representative performance benchmarks. |
+| GitHub Marketplace | Published | [Lumi Verify PR plan](https://github.com/marketplace/actions/lumi-verify-pr-plan) and [alpha.9 prerelease](https://github.com/RunLumi/lumi-verify/releases/tag/v0.1.0-alpha.9) verified at commit `c5060f0`. |
+| npm registry, production protected CI, automatic test proposals, solver proofs | Not established | Do not advertise as shipped |
+| Real-world adoption and defect detection | Unknown | Four distinct real PRs with successful advisory reporting. Two reports reviewed retrospectively, zero confirmed incremental defects and no external users. See the [pilot ledger](docs/pilot-log.md). Synthetic installation observations are not representative performance benchmarks. |
 
 ## Execute in this order
 
@@ -35,7 +36,7 @@ Time windows are planning targets from the start of each stage, not guaranteed d
 
 M0 passed and PR #4 merged. M1 is active. Preserve the validated baseline. M2 can proceed in parallel where concrete first-run blockers prevent actual pilot use; do not wait for a full benchmark before talking to users.
 
-1. Retain dogfood evidence as reviewable artifacts, with a separately pinned verifier. The old workflow only wrote a job summary; the connector exposed no downloadable report. Adjudicate the next distinct real PR, record actual human time and findings, and deduplicate reruns.
+1. Retain dogfood evidence as reviewable artifacts with a separately pinned verifier. Retrieval and identity checks succeeded for PRs #6 and #7. Review the next distinct real PR before merge, capture actual human time and findings, and deduplicate reruns.
 2. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
 3. With owner authorization, select at most two more active repositories with existing tests. Observe at least ten distinct real PRs; compare baseline and Lumi results. Do not create artificial PRs to inflate adoption metrics.
 4. Freeze and reproduce the first real historical benchmark case in parallel where feasible; do not claim detection before executing and reviewing evidence.

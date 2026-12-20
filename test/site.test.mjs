@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {runInNewContext} from 'node:vm';
 import {buildSite, BASE, headersFile, render} from '../site/build.mjs';
 
 const out = mkdtempSync(join(tmpdir(), 'lumi-verify-site-'));
@@ -11,7 +12,7 @@ buildSite(out);
 const read = name => readFileSync(join(out, name), 'utf8');
 
 test('emits the expected files', () => {
-  assert.deepEqual(readdirSync(out).sort(), ['404.html', '_headers', 'favicon.svg', 'fonts', 'index.html', 'lumi-logo.svg', 'lumi-tokens.css', 'style.css']);
+  assert.deepEqual(readdirSync(out).sort(), ['404.html', '_headers', 'favicon.svg', 'fonts', 'index.html', 'landing-analytics.js', 'lumi-logo.svg', 'lumi-tokens.css', 'style.css']);
 });
 
 test('index is canonical for /verify/ and leaves no placeholders', () => {
@@ -30,11 +31,60 @@ test('every root-relative reference sits under the /verify/ base', () => {
   }
 });
 
-test('the CSP allows no inline code, so no inline styles or scripts', () => {
-  assert.match(headersFile(), /default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'/);
+test('every rendered page loads the shared analytics script and shows its disclosure inside main', () => {
   for (const page of ['index.html', '404.html']) {
     const html = read(page);
-    assert.doesNotMatch(html, /<script|\sstyle=|<style/i);
+    assert.match(html, /<script defer src="\/verify\/landing-analytics\.js"><\/script>/);
+    assert.match(html, /<main[\s\S]*class="(?:wrap )?analytics-disclosure"[\s\S]*<\/main>/);
+  }
+  const analytics = read('landing-analytics.js');
+  assert.match(analytics, /G-V8Y0WNBFML/);
+  assert.match(analytics, /location\.pathname/);
+  assert.doesNotMatch(analytics, /location\.search/);
+});
+
+test('analytics sends path-only locations and referrers only on allowed hosts', () => {
+  const analytics = read('landing-analytics.js');
+  const run = ({hostname = 'runlumi.app', origin = 'https://runlumi.app', pathname = '/verify/', referrer = ''} = {}) => {
+    const window = {};
+    const appended = [];
+    const document = {
+      referrer,
+      createElement: type => ({type}),
+      head: {appendChild: script => appended.push(script)}
+    };
+    runInNewContext(analytics, {location: {hostname, origin, pathname, search: '?token=private', hash: '#fragment'}, window, document, URL});
+    const call = window.dataLayer?.find(args => args[0] === 'config');
+    return {config: call?.[2], appended, window};
+  };
+
+  const sameOrigin = run({pathname: '/verify/guide', referrer: 'https://runlumi.app/start?token=private#fragment'});
+  assert.equal(sameOrigin.config.page_location, 'https://runlumi.app/verify/guide');
+  assert.equal(sameOrigin.config.page_referrer, 'https://runlumi.app/start');
+  assert.equal(sameOrigin.appended.length, 1);
+  assert.equal(sameOrigin.appended[0].src, 'https://www.googletagmanager.com/gtag/js?id=G-V8Y0WNBFML');
+
+  const external = run({referrer: 'https://docs.example/guide?token=private#fragment'});
+  assert.equal(external.config.page_referrer, 'https://docs.example/');
+
+  const invalid = run({referrer: 'not a URL'});
+  assert.equal(invalid.config.page_referrer, '');
+
+  const blocked = run({hostname: 'staging.runlumi.app'});
+  assert.equal(blocked.config, undefined);
+  assert.equal(blocked.appended.length, 0);
+  assert.equal(blocked.window.dataLayer, undefined);
+});
+
+test('the CSP allows only the external analytics script, with no inline styles or scripts', () => {
+  assert.match(headersFile(), /default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'/);
+  assert.match(headersFile(), /script-src 'self' https:\/\/www\.googletagmanager\.com/);
+  assert.match(headersFile(), /connect-src https:\/\/www\.google-analytics\.com/);
+  for (const page of ['index.html', '404.html']) {
+    const html = read(page);
+    const scripts = [...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((match) => match[0]);
+    assert.deepEqual(scripts, ['<script defer src="/verify/landing-analytics.js"></script>']);
+    assert.doesNotMatch(html, /\sstyle=|<style/i);
   }
 });
 

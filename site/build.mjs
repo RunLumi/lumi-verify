@@ -33,6 +33,7 @@ export function buildSite(outDir = resolve(here, '..', 'dist')) {
     writeFileSync(join(outDir, page), render(readFileSync(join(here, page), 'utf8'), vars));
   }
   for (const asset of ['style.css', 'lumi-tokens.css', 'lumi-logo.svg', 'favicon.svg']) copyFileSync(join(here, asset), join(outDir, asset));
+  copyFileSync(join(here, '..', 'landing', 'public', 'landing-analytics.js'), join(outDir, 'landing-analytics.js'));
   cpSync(join(here, 'fonts'), join(outDir, 'fonts'), {recursive: true});
   writeFileSync(join(outDir, '_headers'), headersFile());
   return outDir;

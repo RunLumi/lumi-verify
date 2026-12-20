@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{BASE}}lumi-tokens.css">
 <link rel="stylesheet" href="{{BASE}}style.css">
 <meta name="theme-color" content="#f4f0e8">
+<script defer src="{{BASE}}landing-analytics.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -48,7 +49,7 @@
     <p class="kicker">Ground rules</p>
     <h2 id="p-h">A green command is not proof of correctness.</h2>
     <div class="principles">
-      <article><h3>Local first</h3><p>No model, account, API key, telemetry or network access needed. Nothing leaves your machine.</p></article>
+      <article><h3>Local first</h3><p>The verifier runs checks locally and needs no model, account, API key or network access. Website visit measurement is separate.</p></article>
       <article><h3>Evidence, not opinion</h3><p>JSON results bind to the inspected diff and policy digests, and list the evidence that is missing.</p></article>
       <article><h3>Advisory by default</h3><p>Start read-only. Execution needs explicit trust, and only for code and policies you have reviewed.</p></article>
       <article><h3>Honest about scope</h3><p>Heuristics suggest where to look; they never assert a defect. Diff-only scans never claim behavioural verification.</p></article>
@@ -124,6 +125,7 @@ lumi-verify init --git</code></pre>
     </dl>
   </div>
 </section>
+<p class="wrap analytics-disclosure">This site uses Google Analytics on every page to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>
 </main>
 <footer>
   <div class="wrap">

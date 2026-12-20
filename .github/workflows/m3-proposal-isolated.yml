@@ -39,6 +39,8 @@ jobs:
           rm -rf "$root"
           mkdir -p "$root"
           git clone --quiet https://github.com/sindresorhus/p-limit.git "$root/p-limit"
+          git -C "$root/p-limit" fetch --quiet --no-tags origin refs/pull/109/head:refs/benchmarks/pl001/fixed
+          test "$(git -C "$root/p-limit" rev-parse refs/benchmarks/pl001/fixed)" = "$PL001_FIXED"
           git -C "$root/p-limit" worktree add --detach "$root/p-limit-defective" "$PL001_BASE"
           git -C "$root/p-limit" worktree add --detach "$root/p-limit-fixed" "$PL001_FIXED"
           for project in "$root/p-limit-defective" "$root/p-limit-fixed"; do

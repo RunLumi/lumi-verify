@@ -34,6 +34,12 @@ A heuristic review signal is not a reproduced defect. A runner exit zero is not 
 
 Progressive verification: cheap edit/Stop/commit review; exact push/PR range; explicitly trusted tests; deeper independent acceptance/mutation/properties when justified by risk and budget. Policy and evidence belong to a separate trust boundary for enforcement. Local same-user commands are not isolated, may manipulate output or state, and cannot establish attestation.
 
+## What an agent may conclude
+
+Apply the [Rattle example](landscape.md#rattle) when mapping evidence to a claim. A requirement describes what should happen. The runner observes what happened on particular inputs. A reviewer determines whether the observation answers the requirement.
+
+For `regression-test`, inspect the manifest and test digests, both revisions and both run states. A `proposal-demonstrated` result establishes the observed failure followed by a pass. A missing dependency inside a test can produce the same pattern. Check the original failure against the expected discrepancy before crediting a defect. If only an output digest survives, request a trusted replay and leave the cause unresolved. Keep raw logs out of default agent feedback.
+
 ## Future adapter contract
 
 Before adding a runner, show a pilot need. Document capability detection, configuration compatibility, pinned version, resource budget, input identity, output parsing and unsupported states. Include real positive and negative controls, fixtures for malformed/empty output and timeout, and a replay command. Preserve existing developer tooling. Keep the core optional-dependency architecture; reuse native test frameworks, Stryker and mature property/solver tools. Formal verification requires actual checker evidence and an explicit specification, assumptions, bounds and applicable language. Timeout or solver unknown is not a proof.

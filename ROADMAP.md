@@ -42,6 +42,10 @@ M0 and M2 passed. M1 is the first unmet gate; keep report-only dogfood active an
 4. Freeze external defect labels and matched clean controls before scored comparisons. The proposal workflow's LV-H01 demonstration is first-party and ordinary CI caught that defect; it is not an M3 score.
 
 
+### Applying the Rattle model
+
+Use the [Rattle design notes](docs/landscape.md#rattle) within the existing gates. In M1, record whether a reviewer could act on the stated expectation and what the review cost. In M3, keep the expectation fixed across both revisions and record why the original failure matches it. In M7, document the precise property, checked representation and trusted translation steps before reporting a proof. The milestone order and thresholds stay the same.
+
 ## Release rubric
 
 - Actual user path works from a clean install and can be reversed without clobbering files or permissions.

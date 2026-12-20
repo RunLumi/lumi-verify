@@ -36,6 +36,12 @@ The hosted isolated workflow [50601864850](https://github.com/RunLumi/lumi-verif
 
 This is a safe mechanics result, not a benchmark score or M1 catch. The baseline docs do not promise detached `limit.map()` calls, no independent contract review exists, and no matched clean control or alternative baseline has run. Keep PL-002 provisional and outside the eligible denominator.
 
+## HO-010 — Hono SSG must recreate removed output directories (held-out candidate)
+
+This MIT case is based on Hono [PR #5381](https://github.com/honojs/hono/pull/5381), merged as `7852e0a1e07f1d686f78f91589c7f9b573ca8bae`. The defective base is `edd138ee3049749190de3dcd7e32d7bcbf224e41`; the fixed PR head is `bcf5a8d596b17c04f4fdfd7f6f8212cf00b029f0`. The PR author reports that `toSSG` passed once, then failed with `ENOENT` after its output directory was removed and the same process ran it again. The patch scopes the directory cache to one `toSSG` call and adds a repeated-run test. Hono maintainer `yusukebe` approved the fix; the PR’s available CI checks succeeded.
+
+The caller-authored proposal in `benchmarks/cases/ho010/` uses real `node:fs/promises`: run `toSSG`, remove its output, run it again, and require the nested route file to be recreated. The first run is a setup control. This is a held-out candidate, not a scored case; the safe replay, alternative baseline, matched clean PR and frozen-cohort checks remain pending.
+
 ## HO-008 — Hono SSG output path follows an outside symlink (held-out candidate)
 
 This MIT case is based on Hono [PR #5757](https://github.com/honojs/hono/pull/5757), merged as `958f00c0e328142117b438905275e9d4e23b0892`. The defective base is `e15d4f63d2335a62be249f9e5c315047ff5ac5dc`; the fix head is `68c98e257100209110ae07cd84b7ef631fc462f9`. Eighteen PR checks succeeded and two were skipped.

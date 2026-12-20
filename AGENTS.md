@@ -1,5 +1,13 @@
 # Lumi Verify — engineering operating contract
 
+## First review in this checkout
+
+After reading the project instructions, run `git status --short --branch` and
+`node bin/lumi-verify.mjs review --json`. Check the base ref and inspect untracked
+files separately. Report the behavior at risk, the smallest useful test and any
+missing evidence. For users integrating Lumi elsewhere, follow the
+[project quickstart](README.md#first-review) and [agent prompt](README.md#agent-prompt).
+
 ## Mission
 
 Make it substantially easier for developers to know whether a software change is ready. Catch real defects missed by ordinary CI, give actionable and reproducible evidence, and reduce human verification effort. Be the preferred verification layer for human and AI-generated changes. Universal adoption is an ambition, not a claim.

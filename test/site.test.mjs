@@ -119,3 +119,17 @@ test('uses the canonical Lumi colour contract and stays light only', () => {
   assert.doesNotMatch(read('style.css'), /prefers-color-scheme|#[0-9a-f]{6}\b/i);
   assert.ok(read('index.html').includes('lumi-logo.svg'));
 });
+
+test('both quickstarts match the read-only README workflow', () => {
+  const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  const normalize = text => text.replaceAll('\r\n', '\n');
+  const guide = normalize(source('README.md'));
+  const commands = guide.split('## First review\n')[1].split('```sh\n')[1].split('\n```')[0];
+  assert.match(commands, /checkout --detach [a-f0-9]{40}\nnode ..\/lumi-verify\/bin\/lumi-verify.mjs review$/);
+  for (const page of [read('index.html'), source('landing/src/pages/index.astro')].map(normalize)) {
+    assert.ok(page.includes('<code>' + commands + '</code>'));
+    assert.match(page, /id="agents"/);
+    assert.ok(page.includes('node ../lumi-verify/bin/lumi-verify.mjs review --json'));
+    assert.doesNotMatch(page.split('id="try"')[1].split('<\/section>')[0], /npm link|init --/);
+  }
+});

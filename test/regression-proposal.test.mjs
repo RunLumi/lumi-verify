@@ -41,8 +41,8 @@ test('one external Node test must fail on the defective revision and pass on the
   assert.equal(r.input.defective,f.defective.sha);assert.equal(r.input.fixed,f.fixed.sha);
   assert.equal(r.proposal.requirementReviewer,'Independent contract reviewer');
   assert.equal(JSON.stringify(r).includes('ok 1 - preserve explicit zero'),false);
-  assert.equal(execFileSync('git',['status','--porcelain'],{cwd:f.defective.root,encoding:'utf8'}),'');
-  assert.equal(execFileSync('git',['status','--porcelain'],{cwd:f.fixed.root,encoding:'utf8'}),'');
+  assert.equal(git(f.defective.root,'status','--porcelain'),'');
+  assert.equal(git(f.fixed.root,'status','--porcelain'),'');
 });
 
 test('explicit trust is required before the proposal test can run',t=>{

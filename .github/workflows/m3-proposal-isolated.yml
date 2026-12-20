@@ -102,7 +102,7 @@ jobs:
           import json
           import sys
           from pathlib import Path
-          
+
           values = sys.argv[1:]
           cases = [("PL-001", *values[:3]), ("PL-002", *values[3:])]
           for name, result_path, base, fixed in cases:

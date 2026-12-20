@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "hono-ssg-recreates-output-directories",
+  "requirement": "Each independent toSSG call must create its output directories; removing the previous output tree must not make a later run fail to write nested routes.",
+  "requirementSource": "https://github.com/honojs/hono/pull/5381",
+  "requirementReviewer": "Hono maintainer yusukebe approved PR #5381; separate benchmark review is pending.",
+  "testFile": "case.mjs"
+}

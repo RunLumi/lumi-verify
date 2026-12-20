@@ -81,7 +81,7 @@ jobs:
             --workdir /lumi \
             --entrypoint /bin/sh \
             lumi-m3-proposal-worker \
-            -ec 'echo "worker node: $(node --version)" >&2; echo "worker git: $(git --version)" >&2; exec node /lumi/bin/lumi-verify.mjs regression-test --base-dir "$WORKER_ROOT/p-limit-defective" --fixed-dir "$WORKER_ROOT/p-limit-fixed" --base "$PL001_BASE" --fixed "$PL001_FIXED" --proposal /lumi/benchmarks/cases/pl001/proposal.json --trust-project --json' > "$result"
+            -ec 'echo "worker node: $(node --version)" >&2; echo "worker git: $(git --version)" >&2; git config --global --add safe.directory \"$WORKER_ROOT/p-limit-defective\"; git config --global --add safe.directory \"$WORKER_ROOT/p-limit-fixed\"; exec node /lumi/bin/lumi-verify.mjs regression-test --base-dir "$WORKER_ROOT/p-limit-defective" --fixed-dir "$WORKER_ROOT/p-limit-fixed" --base "$PL001_BASE" --fixed "$PL001_FIXED" --proposal /lumi/benchmarks/cases/pl001/proposal.json --trust-project --json' > "$result"
           python3 - "$result" "$PL001_BASE" "$PL001_FIXED" <<'PY'
           import json
           import sys

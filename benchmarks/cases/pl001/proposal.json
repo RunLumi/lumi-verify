@@ -4,5 +4,5 @@
   "requirement": "With rejectOnClear enabled, a limitedFunction must expose clearQueue(), reject pending calls with AbortError, and allow an already running call to finish.",
   "requirementSource": "p-limit baseline README rejectOnClear contract at df476048d023ff868cd45b35ee47f5fb0ca2b25a; upstream PR #109 reports the missing limitedFunction method.",
   "requirementReviewer": "Codex provisional review; independence not established",
-  "testFile": "case.test.mjs"
+  "testFile": "case.mjs"
 }

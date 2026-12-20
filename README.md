@@ -164,6 +164,6 @@ Declare bounded integer input domains and independently reviewed invariants. The
 
 ## Direction
 
-[Strategy](docs/strategy.md) · [Outcome-gated roadmap](ROADMAP.md) · [Pilot](docs/pilot.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
+[Strategy](docs/strategy.md) · [Outcome-gated roadmap](ROADMAP.md) · [Pilot](docs/pilot.md) · [Architecture](docs/architecture.md) · [What we learn from Rattle](docs/landscape.md#rattle) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
 
 Proof-carrying changes: independently trusted requirements, test quality, behavioral counterexamples and selective machine-checked properties tied to a revision. Reuse mature engines; never claim universal correctness.

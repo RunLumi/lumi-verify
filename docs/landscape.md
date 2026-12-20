@@ -1,5 +1,25 @@
 # Competitive research
 
+## Rattle
+
+[Anthropic’s Rattle](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) is our primary reference for how developers and agents specify behavior, check it and explain what remains trusted. This review covers the published design at `3237c14`. Upstream describes an unmaintained, unaudited research preview and warns against using it with untrusted code. Lumi has no Rattle runtime dependency.
+
+| Source | What to learn | What it changes in Lumi |
+| --- | --- | --- |
+| [Expression compiler](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/exprc/README.md) | An interpreter defines the expected output. The theorem covers the generated program. The CLI parser has a narrower guarantee. | Use an independently reviewed expectation and identify the precise entry point exercised. |
+| [Threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) | Reviewers still need to check the specification and trust the translation from source to the intermediate representation. | Name the assumptions between a requirement, a test, its runner and the reported verdict. |
+| [Agent skill](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md) | An agent can work on a specific open obligation while keeping the specification fixed. | Give the agent one failing example to replay and preserve the original acceptance criterion through repair. |
+
+### Worked example for a Lumi agent
+
+Consider the [LCOV proposal](../examples/regression-proposal.json). A reporter and checkout share a host. An absolute source path reaches a tracked file through an alias. The expected result is the same repository-relative path as a direct lookup.
+
+Compare both paths against that expectation. Include a path outside the checkout as a negative control. If the host cannot create the alias, record that case as unknown. If the check fails before lookup, diagnose setup before proposing a mapping fix.
+
+A passing lookup supports a claim about path mapping on that host. Coverage freshness, execution of the application tests and behavior on other hosts remain open. The example names a first-party reviewer and ordinary CI already caught the issue. It earns no incremental detection credit.
+
+## Other references
+
 Reference candidates from discovery, not independently benchmarked; verify current documentation and licenses before reuse. No upstream source copied.
 
 | Project | What to evaluate |

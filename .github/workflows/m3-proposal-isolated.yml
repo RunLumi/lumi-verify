@@ -88,17 +88,17 @@ jobs:
           result_path, base, fixed = sys.argv[1:]
           result = json.loads(Path(result_path).read_text(encoding="utf-8"))
           if result.get("verdict") != "proposal-demonstrated":
-          raise SystemExit("PL-001 did not demonstrate the expected fail/fix polarity")
+              raise SystemExit("PL-001 did not demonstrate the expected fail/fix polarity")
           if result.get("input", {}).get("defective") != base or result.get("input", {}).get("fixed") != fixed:
-          raise SystemExit("PL-001 result is bound to unexpected revisions")
+              raise SystemExit("PL-001 result is bound to unexpected revisions")
           defective = result.get("runs", {}).get("defective", {})
           fixed_run = result.get("runs", {}).get("fixed", {})
           if defective.get("state") != "test-failed" or fixed_run.get("state") != "test-passed":
-          raise SystemExit("PL-001 result has unexpected test states")
+              raise SystemExit("PL-001 result has unexpected test states")
           for run in (defective, fixed_run):
-          counts = run.get("counts", {})
-          if counts.get("tests") != 1 or counts.get("skipped") or counts.get("todo") or counts.get("cancelled"):
-          raise SystemExit("PL-001 result lacks one complete unskipped test")
+              counts = run.get("counts", {})
+              if counts.get("tests") != 1 or counts.get("skipped") or counts.get("todo") or counts.get("cancelled"):
+                  raise SystemExit("PL-001 result lacks one complete unskipped test")
           print("isolated PL-001 demonstrated on " + result["input"]["nodeVersion"])
           PY
           cat "$RESULT_PATH"

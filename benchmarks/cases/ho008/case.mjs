@@ -5,7 +5,7 @@ import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 
-const loader='/lumi-ho008-tools/tsx/dist/loader.mjs';
+const loader='/lumi-ho008-tools/node_modules/tsx/dist/loader.mjs';
 const base='e15d4f63d2335a62be249f9e5c315047ff5ac5dc';
 const fixed='68c98e257100209110ae07cd84b7ef631fc462f9';
 const behaviorTest=`import assert from 'node:assert/strict';

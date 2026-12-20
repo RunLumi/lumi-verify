@@ -103,7 +103,7 @@ jobs:
               --env DEFECTIVE_DIR="$defective_dir" \
               --env FIXED_DIR="$fixed_dir" \
               --env PROPOSAL_PATH="/lumi/$proposal" \
-              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ho008/tooling/node_modules,dst=/lumi-ho008-tools,readonly" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ho008/tooling,dst=/lumi-ho008-tools,readonly" \
               --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
               --mount "type=bind,src=$root,dst=$root,readonly" \
               --workdir /lumi \
@@ -163,7 +163,7 @@ jobs:
               --env GIT_OPTIONAL_LOCKS=0 \
               --env LUMI_PROPOSAL_ROOT="$root/$project" \
               --env LUMI_HO008_DIAGNOSTIC=1 \
-              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ho008/tooling/node_modules,dst=/lumi-ho008-tools,readonly" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ho008/tooling,dst=/lumi-ho008-tools,readonly" \
               --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
               --mount "type=bind,src=$root,dst=$root,readonly" \
               --workdir /lumi \

@@ -68,3 +68,7 @@ Every release-facing change must satisfy the applicable gates in ROADMAP. Run `n
 One user-visible improvement or one material uncertainty removed per iteration. Prioritize, in order: trust/correctness, first-run usefulness, real incremental defect detection, low noise and developer effort, reliable integrations, breadth. No new P2 feature while P0 adoption or evidence gates are unmet without an explicit documented rationale.
 
 The desired outcome is retained users and demonstrably better engineering decisions, not PR count, test count, stars, or feature count.
+
+## Mobile app and game portfolio rule: clever return nudges
+
+Every RunLumi **mobile app and game** is required to ship **very clever, smart, authentic — and, where fitting, unconventional — local return nudges** that invite users back naturally every few days (grounded in real local state, opt-in, capped, respecting quiet hours, zero AI slop or guilt). This repo is a developer CLI, not a mobile app or game; apply this rule when verifying mobile products or writing checks for them.

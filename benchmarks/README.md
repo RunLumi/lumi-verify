@@ -34,7 +34,7 @@ Report raw numerator/denominator and uncertainty (e.g. Wilson confidence interva
 
 ## Restricted proposal smoke status
 
-PL-001 is a training case. Its caller-authored test and manifest are stored under `benchmarks/cases/pl001/`; `benchmarks/sandbox/Dockerfile` defines a pinned Node worker image. The earlier workstation run is disqualified because it lacked a separate secret-free restricted worker. No safe result is admitted yet. External candidate code must remain unexecuted until the no-network, read-only worker workflow is available and verified.
+PL-001 is a training case. Its caller-authored test and manifest are stored under `benchmarks/cases/pl001/`; `benchmarks/sandbox/Dockerfile` defines a pinned Node worker image. The earlier workstation run is disqualified because it lacked a separate secret-free restricted worker. The hosted [PL-001 isolated workflow run](https://github.com/RunLumi/lumi-verify/actions/runs/50568426521) completed successfully: one caller-authored test failed on the defective revision and passed on the fix in the no-network container. The [result artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50568426521/artifacts/17341523816) preserves the digested output. This is a safe mechanics check only; no benchmark score, independent contract label, matched clean control or alternative baseline is claimed.
 
 ## Result record
 

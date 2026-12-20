@@ -50,6 +50,14 @@ The [result artifact](https://github.com/RunLumi/lumi-verify/actions/runs/506141
 
 This is a safe proposal mechanics result, not a benchmark score or M1 catch. The Hono maintainer approved the fix, but independent benchmark adjudication, a matched clean PR, an alternative baseline, and a frozen cohort are still missing. Keep HO-008 outside the eligible denominator.
 
+## HO-010 safe paired proposal replay — 2026-12-20 (unscored)
+
+The hosted isolated workflow [50617118637](https://github.com/RunLumi/lumi-verify/actions/runs/50617118637) on Lumi head `f99a99aa5198be2566d8e7521f714e22e86da549` used exact Hono base `edd138ee3049749190de3dcd7e32d7bcbf224e41` and PR #5381 head `bcf5a8d596b17c04f4fdfd7f6f8212cf00b029f0`. On Node 22.14.0/Linux x64, one caller-authored test called `toSSG` twice in the same process with real `node:fs/promises`, removing the first output tree between runs. It failed on the defective revision (exit 1, one failure, 394 ms) and passed on the fix (exit 0, one pass, 390 ms), with no skips/todos/cancellations. The diagnostic repeat showed the second baseline write failed with `ENOENT`; the fixed run wrote the nested route again.
+
+Artifact `17362307073` has ZIP SHA-256 `be384b36ac65452272f88bbbd5b35de0592d8b5f29354ede8b27abf68d2b8ba8`; manifest SHA-256 `9583e8a9ec82211debcfecb94884cacc9124728be4796ff0f5b247333afdbb1a`; test SHA-256 `37aa3c810d93c438cb7784e418b819daf32b8bd6f9be612ef13b90be3714cc48`.
+
+This is a safe proposal mechanics result, not a benchmark score or M1 catch. Hono member `yusukebe` approved the fix; separate benchmark adjudication, matched clean controls, a competent alternative, and a frozen cohort remain missing. Keep HO-010 outside the eligible denominator.
+
 ## Result record
 
 Commit permissioned evidence or a reproducible reference: case ID, cohort/label, revisions, ground truth, setup, exact commands, versions, baseline outcome, Lumi outcome, alternative outcome, reviewer decision, elapsed time/cost, report hash/artifact, limitations and reproduction. Keep sensitive data private. See [pilot](../docs/pilot.md) for real-PR observational metrics, which are distinct from curated benchmark results.

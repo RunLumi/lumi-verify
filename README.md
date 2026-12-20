@@ -126,6 +126,18 @@ The command runs exactly one built-in Node test on each clean, exact revision. T
 
 Install a project-level Stop hook explicitly: `lumi-verify init --claude --dry-run`, then `lumi-verify init --claude`; or use `lumi-verify init --codex`. Both merge into existing JSON without replacing other settings or hooks; `uninstall` removes only the exact Lumi group. Claude writes `.claude/settings.json` (shared project); Codex writes `.codex/hooks.json` and still requires review/trust via `/hooks`. Use `--repair` to opt into bounded review feedback. Inspect changes before committing. No user-global or managed settings are touched. Manual examples remain under `integrations/`. `lumi-verify agent-stop` emits protocol JSON; optional `--repair` requests one additional review turn for heuristic integrity findings and respects the runtime's `stop_hook_active` flag. It does not run repository commands, read transcripts, or expose file paths in feedback. Native Claude Code/Codex runtime tests are still pending. Use Git hooks for OpenCode today.
 
+### Compile corrections into guardrails
+
+From a source checkout, run `lumi-verify init --skill --dry-run` in the project, then
+`lumi-verify init --skill` to install the optional authoring skill into existing
+`.claude/` and `.agents/` directories. Use `--target claude`, `--target codex` or
+`--target all` to select and create destinations explicitly. With no detected
+directory, specify a target. Run `lumi-verify uninstall --skill` with the same
+options to remove only unchanged copies of the bundled template.
+
+The skill turns corrections into types, lint rules or [behavioral drafts for human review](docs/guardrail-authoring.md).
+It installs no hooks and grants no execution permissions.
+
 ## Inspect mutation evidence
 
 ```sh

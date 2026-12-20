@@ -81,6 +81,10 @@ try{
     assert.deepEqual(installed.permissions,before.permissions);
     lumi(['uninstall','--'+agent]);assert.deepEqual(JSON.parse(readFileSync(path)),before);
   }
+  const skill=join(cwd,'.agents','skills','lumi-guardrail','SKILL.md');
+  lumi(['init','--skill','--target','codex']);
+  assert.deepEqual(readFileSync(skill),readFileSync(join(source,'integrations','skills','lumi-guardrail','SKILL.md')));
+  lumi(['uninstall','--skill','--target','codex']);assert.equal(existsSync(skill),false);
   timed('uninstallMs',()=>npm(['uninstall','--save-dev','--package-lock=false','--ignore-scripts','--offline','--no-audit','--no-fund','lumi-verify']));
   assert.equal(existsSync(join(cwd,'node_modules','lumi-verify')),false);
   assert.equal(existsSync(join(cwd,'node_modules','.bin',process.platform==='win32'?'lumi-verify.cmd':'lumi-verify')),false);

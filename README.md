@@ -91,6 +91,7 @@ The gate is not a sandbox; use the documented protected trust boundary.
 
 - Staged, tracked working-tree and explicit Git range inspection.
 - Heuristic review signals: deleted tests, added skips/focus, obvious tautologies, reduced assertion-like lines, policy or runner changes.
+- In `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` tests, marker text inside strings, comments, common regex literals and template text is ignored; executable template interpolations remain visible. This is lexical filtering, not a JavaScript parser; JSX/TSX and other languages retain line-based heuristic scanning.
 - Opt-in trusted command execution with time/output bounds and detected checkout-change invalidation.
 - Versioned JSON evidence, terminal report, non-destructive Git hook installer.
 - Experimental Claude Code and Codex hook integrations. Configuration preservation is covered by the install smoke; native host behavior has not been validated.
@@ -104,6 +105,22 @@ lumi-verify compare --base-dir ../base --head-dir ../head --base BASE_SHA --head
 ```
 
 A base pass/head fail is a regression candidate, not proof of a defect. Both fail means both failed, not that the failure is identical. Test suites and dependencies may differ; use independently maintained acceptance tests for meaningful comparisons. Changes to workspace or policy invalidate evidence. This is not execution isolation; never run untrusted PR code with secrets.
+
+## Experimental: validate a regression-test proposal (Node)
+
+This command is available only from a source checkout; the `v0.1.0-alpha.9` tag does not include it. Write one focused Node test from an independently reviewed requirement, and keep both the proposal file and test outside the defective and fixed checkouts. The manifest points to a sibling `.mjs` test file; that file can import the target revision through `LUMI_PROPOSAL_ROOT`. Start from [the manifest](examples/regression-proposal.json) and [test template](examples/regression-proposal.mjs), then edit them for the actual requirement.
+
+The included example exercises Lumi's own earlier LCOV path fix, which ordinary CI caught. It demonstrates the command mechanics, not independent benchmark detection.
+
+```sh
+lumi-verify regression-test \
+  --base-dir ../buggy --fixed-dir ../fixed \
+  --base BUGGY_SHA --fixed FIXED_SHA \
+  --proposal /trusted/proposals/case.json \
+  --trust-project --json
+```
+
+The command runs exactly one built-in Node test on each clean, exact revision. The fixed commit must descend from the defective commit in the same Git history; use full-history clones or worktrees. `proposal-demonstrated` means the test failed on the defective revision and passed on the fixed revision with complete TAP counts. Skips, todos, zero or multiple tests, runner errors, timeouts, changed inputs, and other pass/fail patterns remain inconclusive or not demonstrated. It does not edit or stage the proposal. The manifest records a requirement source and reviewer, but Lumi does not authenticate either or verify independence. The result is not a benchmark score or proof of correctness. The test and target code execute after explicit trust. Lumi is not a sandbox, so use a secret-free restricted worker for untrusted code. The command does not install dependencies or generate the test.
 
 ## Coding-agent feedback
 
@@ -147,6 +164,6 @@ Declare bounded integer input domains and independently reviewed invariants. The
 
 ## Direction
 
-[Strategy](docs/strategy.md) · [Outcome-gated roadmap](ROADMAP.md) · [Pilot](docs/pilot.md) · [Architecture](docs/architecture.md) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
+[Strategy](docs/strategy.md) · [Outcome-gated roadmap](ROADMAP.md) · [Pilot](docs/pilot.md) · [Architecture](docs/architecture.md) · [What we learn from Rattle](docs/landscape.md#rattle) · [Landscape](docs/landscape.md) · [Benchmark protocol](benchmarks/README.md) · [Contributing](CONTRIBUTING.md)
 
 Proof-carrying changes: independently trusted requirements, test quality, behavioral counterexamples and selective machine-checked properties tied to a revision. Reuse mature engines; never claim universal correctness.

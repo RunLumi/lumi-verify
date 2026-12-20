@@ -29,6 +29,14 @@ The execution path is discovery -> user trust -> existing tests -> stronger targ
 
 The product should be simple enough to recommend in one sentence and demonstrate in 60 seconds. Prioritize a complete install/review/run/repair/uninstall path over adding languages. Today automatic native execution is limited to exact built-in Node test scripts and Go; mainstream custom JS/TS runners such as Vitest or Jest are not automatically supported. Use reviewed command policies for unsupported scripts. Pilot actual frameworks before choosing the next adapter. The external alpha trial and real-defect benchmark can overlap once the first-run release gate passes. Target one command to try from a reviewed release or package, one explicit command to install an agent integration, and one command to remove it. Until package availability is verified, document the existing source-install path instead. Human output is concise; stable JSON is the machine interface. Default behavior does not collect or upload telemetry.
 
+### How Rattle shapes the product
+
+[Anthropic’s Rattle](landscape.md#rattle) is our primary learning model. The idea to test in existing JS/TS projects is whether a developer can give an agent a precise behavior to preserve and review the result without reconstructing the entire session.
+
+For the next pilot PR, start with one requirement the reviewer cares about. Use plain language and the existing test runner. Give the agent the observed discrepancy, the command to replay it and the assumptions that could change the result. After repair, repeat the same check and show what remains unknown. Keep first use read-only.
+
+Writing a contract adds work and a weak contract can reward the wrong fix. Compare total author and reviewer minutes, including setup, against ordinary CI plus an agent. Record changed decisions and confirmed extra catches. If neither effort nor detection improves, simplify the handoff before adding a checker. Keep formal verification conditional on a concrete pilot need under M7.
+
 ## 3. Why this can win — and why it may not
 
 The strongest counterargument is that frontier coding agents, existing CI and dedicated review/mutation tools can already generate tests, orchestrate workflows, and improve rapidly. A collection of prompts, wrappers or generic checklists is easy to copy. Even independent verification is not automatically a moat.

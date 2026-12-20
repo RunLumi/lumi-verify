@@ -27,6 +27,41 @@ test('PR report uses merge base, excludes unrelated base changes and shows test 
   assert.ok(r.plan.findings.some(x=>x.code==='TEST_FOCUS_OR_SKIP'));assert.equal(r.verdict,'inconclusive');
   assert.match(formatPrReport(r),/Advisory only/);
 });
+test('PR integrity ignores skip-marker text in JavaScript strings, comments, templates and regexes',t=>{
+  const f=fixture(t),path=join(f.cwd,'payment.test.mjs');
+  writeFileSync(join(f.cwd,'payment.test.js'),'test("case",()=>{});\n');
+  writeFileSync(path,[
+    `const single='test.skip("single",()=>{})';`,
+    `const double="it.only('double')";`,
+    `const pattern=/test.skip\\(/;`,
+    `if(true) /test.skip\\(/.test('value');`,
+    `// test.skip('comment',()=>{})`,
+    `/* describe.only('comment',()=>{}) */`,
+    "const template=`literal test.skip('template')`;"
+  ].join('\n')+'\n');
+  git(f.cwd,'add','.');git(f.cwd,'commit','-qm','add marker strings');
+  const head=git(f.cwd,'rev-parse','HEAD');
+  const r=prReport({cwd:f.cwd,base:f.base,head});
+  assert.ok(!r.plan.findings.some(x=>x.code==='TEST_FOCUS_OR_SKIP'));
+});
+test('PR integrity sees executable skip calls inside template interpolation',t=>{
+  const f=fixture(t),path=join(f.cwd,'payment.test.mjs');
+  writeFileSync(join(f.cwd,'payment.test.js'),'test("case",()=>{});\n');
+  writeFileSync(path,'const marker=`text ${test.skip("real",()=>{})}`;\n');
+  git(f.cwd,'add','.');git(f.cwd,'commit','-qm','add executable template marker');
+  const head=git(f.cwd,'rev-parse','HEAD');
+  const r=prReport({cwd:f.cwd,base:f.base,head});
+  const finding=r.plan.findings.find(x=>x.code==='TEST_FOCUS_OR_SKIP');
+  assert.deepEqual(finding?.lines,[{side:'head',line:1}]);
+});
+test('PR integrity keeps Python skip markers visible',t=>{
+  const f=fixture(t),path=join(f.cwd,'test_skip.py');
+  writeFileSync(path,'@pytest.mark.skip\ndef test_case():\n    pass\n');
+  git(f.cwd,'add','.');git(f.cwd,'commit','-qm','add Python skip marker');
+  const head=git(f.cwd,'rev-parse','HEAD');
+  const r=prReport({cwd:f.cwd,base:f.base,head});
+  assert.ok(r.plan.findings.some(x=>x.code==='TEST_FOCUS_OR_SKIP'));
+});
 test('PR report adds imported coverage without changing advisory verdict',t=>{
   const f=fixture(t),reportPath=join(f.dir,'coverage.lcov');
   writeFileSync(reportPath,'SF:payment.js\nDA:1,0\nend_of_record\n');

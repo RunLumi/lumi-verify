@@ -71,6 +71,7 @@ jobs:
       - name: Build pinned isolated worker image
         run: docker build --pull --tag lumi-m3-proposal-worker --file benchmarks/sandbox/Dockerfile benchmarks/sandbox
       - name: Run proposals in restricted no-network containers
+        id: proposals
         shell: bash
         run: |
           set -euo pipefail
@@ -137,6 +138,41 @@ jobs:
                       raise SystemExit(name + " result lacks one complete unskipped test")
               print("isolated " + name + " demonstrated on " + result["input"]["nodeVersion"])
           PY
+      - name: Diagnose HO-008 inner runner output after an isolated failure
+        if: failure() && steps.proposals.outcome == 'failure'
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/lumi-m3-sandbox"
+          debug_case() {
+            local project="$1"
+            docker run --rm \
+              --network none \
+              --read-only \
+              --tmpfs /tmp/lumi-worker-tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777 \
+              --pids-limit 64 \
+              --memory 512m \
+              --cpus 1 \
+              --cap-drop ALL \
+              --security-opt no-new-privileges=true \
+              --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp/lumi-worker-tmp \
+              --env TMPDIR=/tmp/lumi-worker-tmp \
+              --env TMP=/tmp/lumi-worker-tmp \
+              --env TEMP=/tmp/lumi-worker-tmp \
+              --env GIT_OPTIONAL_LOCKS=0 \
+              --env LUMI_PROPOSAL_ROOT="$root/$project" \
+              --env LUMI_HO008_DIAGNOSTIC=1 \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ho008/tooling/node_modules,dst=/lumi-ho008-tools,readonly" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
+              --mount "type=bind,src=$root,dst=$root,readonly" \
+              --workdir /lumi \
+              --entrypoint /bin/sh \
+              lumi-m3-proposal-worker \
+              -ec 'exec node --test /lumi/benchmarks/cases/ho008/case.mjs' || true
+          }
+          debug_case hono-ho008-defective
+          debug_case hono-ho008-fixed
       - uses: actions/upload-artifact@v4
         if: always()
         with:

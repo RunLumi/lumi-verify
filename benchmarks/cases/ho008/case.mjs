@@ -90,6 +90,7 @@ test('one Hono SSG regression test',()=>{
     return;
   }
   const output=(child.stdout??'')+'\n'+(child.stderr??'');
+  if(process.env.LUMI_HO008_DIAGNOSTIC==='1')process.stderr.write('HO008_INNER_BEGIN\n'+output+'\nHO008_INNER_END\n');
   const counts={};
   for(const [key,label] of Object.entries({tests:'tests',passed:'pass',failed:'fail',skipped:'skipped',todo:'todo',cancelled:'cancelled'})){
     const found=[...output.matchAll(new RegExp('^# '+label+' ([0-9]+)\\s*$','gm'))];

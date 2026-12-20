@@ -106,6 +106,22 @@ lumi-verify compare --base-dir ../base --head-dir ../head --base BASE_SHA --head
 
 A base pass/head fail is a regression candidate, not proof of a defect. Both fail means both failed, not that the failure is identical. Test suites and dependencies may differ; use independently maintained acceptance tests for meaningful comparisons. Changes to workspace or policy invalidate evidence. This is not execution isolation; never run untrusted PR code with secrets.
 
+## Experimental: validate a regression-test proposal (Node)
+
+This command is available only from a source checkout; the `v0.1.0-alpha.9` tag does not include it. Write one focused Node test from an independently reviewed requirement, and keep both the proposal file and test outside the defective and fixed checkouts. The manifest points to a sibling `.mjs` test file; that file can import the target revision through `LUMI_PROPOSAL_ROOT`. Start from [the manifest](examples/regression-proposal.json) and [test template](examples/regression-proposal.mjs), then edit them for the actual requirement.
+
+The included example exercises Lumi's own earlier LCOV path fix, which ordinary CI caught. It demonstrates the command mechanics, not independent benchmark detection.
+
+```sh
+lumi-verify regression-test \
+  --base-dir ../buggy --fixed-dir ../fixed \
+  --base BUGGY_SHA --fixed FIXED_SHA \
+  --proposal /trusted/proposals/case.json \
+  --trust-project --json
+```
+
+The command runs exactly one built-in Node test on each clean, exact revision. The fixed commit must descend from the defective commit in the same Git history; use full-history clones or worktrees. `proposal-demonstrated` means the test failed on the defective revision and passed on the fixed revision with complete TAP counts. Skips, todos, zero or multiple tests, runner errors, timeouts, changed inputs, and other pass/fail patterns remain inconclusive or not demonstrated. It does not edit or stage the proposal. The manifest records a requirement source and reviewer, but Lumi does not authenticate either or verify independence. The result is not a benchmark score or proof of correctness. The test and target code execute after explicit trust. Lumi is not a sandbox, so use a secret-free restricted worker for untrusted code. The command does not install dependencies or generate the test.
+
 ## Coding-agent feedback
 
 Install a project-level Stop hook explicitly: `lumi-verify init --claude --dry-run`, then `lumi-verify init --claude`; or use `lumi-verify init --codex`. Both merge into existing JSON without replacing other settings or hooks; `uninstall` removes only the exact Lumi group. Claude writes `.claude/settings.json` (shared project); Codex writes `.codex/hooks.json` and still requires review/trust via `/hooks`. Use `--repair` to opt into bounded review feedback. Inspect changes before committing. No user-global or managed settings are touched. Manual examples remain under `integrations/`. `lumi-verify agent-stop` emits protocol JSON; optional `--repair` requests one additional review turn for heuristic integrity findings and respects the runtime's `stop_hook_active` flag. It does not run repository commands, read transcripts, or expose file paths in feedback. Native Claude Code/Codex runtime tests are still pending. Use Git hooks for OpenCode today.

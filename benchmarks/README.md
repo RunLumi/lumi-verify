@@ -42,6 +42,14 @@ The hosted isolated workflow [50601864850](https://github.com/RunLumi/lumi-verif
 
 This is a safe mechanics result, not a benchmark score or M1 catch. The baseline docs do not promise detached `limit.map()` calls, no independent contract review exists, and no matched clean control or alternative baseline has run. Keep PL-002 provisional and outside the eligible denominator.
 
+## HO-008 safe paired proposal replay — 2026-12-20 (unscored)
+
+The hosted isolated workflow [50614130461](https://github.com/RunLumi/lumi-verify/actions/runs/50614130461) on Lumi head `d5d43edd9e3d96dcb484e259aa2d8e7b0bddc8d9` used exact Hono revisions `e15d4f63d2335a62be249f9e5c315047ff5ac5dc` and `68c98e257100209110ae07cd84b7ef631fc462f9`. On Node 22.14.0/Linux x64 and Git 2.39.5, the pinned worker image `sha256:2526d4822898825a6f4169e8625f635b9d49c00798dc6d3dfb6474ed289006be` ran one caller-authored Node test. It failed on the defective revision (exit 1, one failure, 310 ms) and passed on the fix (exit 0, one pass, 304 ms), with no skips/todos/cancellations. The test first checked a valid in-tree symlink, then verified the outside symlink wrote no file after rejection. The raw diagnostic repeat in the action log showed `outsideWritten=true` on the baseline and `HO008_EXPECTATION_OK` on the fixed revision.
+
+The [result artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50614130461/artifacts/17360987335) has ZIP SHA-256 `50797aa8f40bb6efbab9262d76251da0db4647b78aefad729018c35ea0f2cebf`; manifest SHA-256 `578f60a60ad1ae1a667fc5d0708139e9ef4dbfbfc979d16aa30df3793b4e0984`; test SHA-256 `0bcf2b6c49fd7bf07a2be4ea114d2f9c14d7420ca7777694dcbaa622bb87cf9e`.
+
+This is a safe proposal mechanics result, not a benchmark score or M1 catch. The Hono maintainer approved the fix, but independent benchmark adjudication, a matched clean PR, an alternative baseline, and a frozen cohort are still missing. Keep HO-008 outside the eligible denominator.
+
 ## Result record
 
 Commit permissioned evidence or a reproducible reference: case ID, cohort/label, revisions, ground truth, setup, exact commands, versions, baseline outcome, Lumi outcome, alternative outcome, reviewer decision, elapsed time/cost, report hash/artifact, limitations and reproduction. Keep sensitive data private. See [pilot](../docs/pilot.md) for real-PR observational metrics, which are distinct from curated benchmark results.

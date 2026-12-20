@@ -113,6 +113,7 @@ jobs:
           run_case "$PL001_BASE" "$PL001_FIXED" p-limit-defective p-limit-fixed benchmarks/cases/pl001/proposal.json "$pl001_result"
           run_case "$PL002_BASE" "$PL002_FIXED" p-limit-pl002-defective p-limit-pl002-fixed benchmarks/cases/pl002/proposal.json "$pl002_result"
           run_case "$HO008_BASE" "$HO008_FIXED" hono-ho008-defective hono-ho008-fixed benchmarks/cases/ho008/proposal.json "$ho008_result"
+          cat "$pl001_result" "$pl002_result" "$ho008_result"
           python3 - "$pl001_result" "$PL001_BASE" "$PL001_FIXED" "$pl002_result" "$PL002_BASE" "$PL002_FIXED" "$ho008_result" "$HO008_BASE" "$HO008_FIXED" <<'PY'
           import json
           import sys
@@ -136,12 +137,13 @@ jobs:
                       raise SystemExit(name + " result lacks one complete unskipped test")
               print("isolated " + name + " demonstrated on " + result["input"]["nodeVersion"])
           PY
-          cat "$pl001_result" "$pl002_result"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: m3-pl001-pl002-isolated-results
           path: |
             ${{ runner.temp }}/lumi-m3-pl001-result.json
             ${{ runner.temp }}/lumi-m3-pl002-result.json
             ${{ runner.temp }}/lumi-m3-ho008-result.json
+          if-no-files-found: ignore
           retention-days: 14

@@ -32,6 +32,10 @@ A true defect detection requires independent adjudication and a reproducible beh
 
 Report raw numerator/denominator and uncertainty (e.g. Wilson confidence intervals for rates); small samples do not establish guarantees. Report per-stack/defect-class and holdout results. Do not count multiple runs of one case as independent defects. Document any exclusions and why they were predefined. Do not publish an overall ranking before comparable real results.
 
+## Restricted proposal smoke status
+
+PL-001 is a training case. Its caller-authored test and manifest are stored under `benchmarks/cases/pl001/`; `benchmarks/sandbox/Dockerfile` defines a pinned Node worker image. The earlier workstation run is disqualified because it lacked a separate secret-free restricted worker. No safe result is admitted yet. External candidate code must remain unexecuted until the no-network, read-only worker workflow is available and verified.
+
 ## Result record
 
 Commit permissioned evidence or a reproducible reference: case ID, cohort/label, revisions, ground truth, setup, exact commands, versions, baseline outcome, Lumi outcome, alternative outcome, reviewer decision, elapsed time/cost, report hash/artifact, limitations and reproduction. Keep sensitive data private. See [pilot](../docs/pilot.md) for real-PR observational metrics, which are distinct from curated benchmark results.

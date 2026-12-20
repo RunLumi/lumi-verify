@@ -9,3 +9,8 @@ These are genuine CI failure/repair leads from this repository, not yet labeled/
 | LV-H03: numeric-overflow fixture emitted wrong input | [Alpha.4 history](../docs/development-history.md), 0bee360; corrected 20aa662 | Inspect fixture and prior CI logs; reproduce malformed subprocess output vs intended raw overflow JSON. This is a test-fixture correctness control, not a production bug unless separate evidence establishes one. |
 
 Start with a pre-registered case record for LV-H01. Record exact commands and environment, whether ordinary CI already detects it, and results from the actual Lumi version under test. Do not count these leads toward the 30 actual defect denominator until eligibility, labels and controls are frozen.
+## PL-001 — p-limit limited-function queue clearing (training case)
+
+This public MIT case is based on [p-limit PR #109](https://github.com/sindresorhus/p-limit/pull/109). Baseline `df476048d023ff868cd45b35ee47f5fb0ca2b25a` passed its ordinary CI; the fixed PR head is `e7ad1d7688b111c7406869971e5e6d61a385007e`. The caller-authored test and manifest are in `benchmarks/cases/pl001/`.
+
+The first workstation run is disqualified: it did not use the required secret-free restricted worker. No safe Lumi result or benchmark score is claimed. The requirement review is provisional and no matched clean control or specialist baseline exists.

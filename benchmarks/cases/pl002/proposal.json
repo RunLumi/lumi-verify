@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "pl002-detached-limit-map",
+  "requirement": "A map function obtained from a p-limit limiter remains callable when detached and schedules mapped calls under the same concurrency limit.",
+  "requirementSource": "https://github.com/sindresorhus/p-limit/pull/108",
+  "requirementReviewer": "Provisional: independent API-contract review pending",
+  "testFile": "case.mjs"
+}

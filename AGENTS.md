@@ -19,6 +19,10 @@ Make it substantially easier for developers to know whether a software change is
 
 The code and current CI establish what exists. ROADMAP establishes the next priority. Strategy explains why. If these conflict, reconcile them explicitly; do not invent support or measurements.
 
+## GitHub workflow
+
+Use `git` for local repository state and the `gh` CLI for GitHub operations, including pull requests, issues, reviews, releases, workflow runs, and check status. Prefer `gh` over GitHub's web interface or connector forms. Before a write, inspect the target branch, exact head SHA, and current PR state; after a write, read back the resulting state with `gh`. Do not leave an interactive form as a handoff when an authorized `gh` command can complete the operation. Respect branch protections and explicit authorization for merges, releases, and messages. Follow a task-specific instruction to use the built-in browser when it explicitly requires browser-only interaction, such as Marketplace publication. If `gh` is unavailable or unauthenticated, report that exact blocker instead of silently switching to the web interface.
+
 ## When asked to continue
 
 1. Inspect the current branch, open PRs, exact Git SHAs, CI results and the roadmap. Resume unfinished work; do not start another parallel feature branch unnecessarily.

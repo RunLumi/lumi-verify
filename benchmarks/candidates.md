@@ -20,3 +20,11 @@ The first workstation run is disqualified: it did not use the required secret-fr
 - Reviewed the exact baseline and PR-head `readme.md` blobs, plus the merged PR diff. At baseline, `limitFunction()` accepts and documents `rejectOnClear`, while `clearQueue()` is only exposed on the separate `pLimit()` result; the wrapper implementation returns a function without a clearing method. The merged fix exposes the internal method, adds the TypeScript return type, documents the wrapper method, and adds a regression test for one running and one pending call.
 - Label: confirmed documented API defect, narrowly scoped to missing `limitedFunction.clearQueue()` and pending-promise rejection under `rejectOnClear: true`. Already-running work is not cancelled. This source review resolves the contract ambiguity; it does not establish an independent human reviewer.
 - The hosted replay remains a mechanics result, not a score or M1 catch. The case still lacks a matched clean control, an alternative baseline, and a frozen cohort.
+
+## PL-002 — p-limit detached `limit.map()` call (provisional training lead)
+
+This public MIT candidate comes from [p-limit PR #108](https://github.com/sindresorhus/p-limit/pull/108). Buggy base: `42599ebbbb1228a5bdab381fcf8f4ac20eb8d551`; fixed PR head: `1183b5d50a21a3b5825bdf111341552d3de35701`.
+
+The PR reports that `const {map} = limit; map(items, mapper)` throws `TypeError: this is not a function` because the method uses dynamic `this`; the fix closes over the limiter generator. Its regression test mixes a detached `map()` call with a direct limited call and checks the shared concurrency bound. PR-head Node 20, 22, and 24 checks passed in [run 29749202211](https://github.com/sindresorhus/p-limit/actions/runs/29749202211).
+
+**Label status: provisional.** The baseline README documents `limit.map(iterable, mapperFunction)` as a method call, but does not promise that a destructured method works. No separate issue or independent contract review is recorded. Exact baseline CI and paired replay remain unverified. Keep this lead out of the eligible defect denominator until the expected behavior and controls are independently confirmed.

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "absolute-lcov-alias",
+  "requirement": "A same-host absolute LCOV source reached through a filesystem alias must map to its repository-relative path.",
+  "requirementSource": "https://github.com/RunLumi/lumi-verify/commit/bb5917c",
+  "requirementReviewer": "RunLumi maintainers (first-party mechanics example; not independent)",
+  "testFile": "regression-proposal.mjs"
+}

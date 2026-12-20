@@ -9,3 +9,22 @@ These are genuine CI failure/repair leads from this repository, not yet labeled/
 | LV-H03: numeric-overflow fixture emitted wrong input | [Alpha.4 history](../docs/development-history.md), 0bee360; corrected 20aa662 | Inspect fixture and prior CI logs; reproduce malformed subprocess output vs intended raw overflow JSON. This is a test-fixture correctness control, not a production bug unless separate evidence establishes one. |
 
 Start with a pre-registered case record for LV-H01. Record exact commands and environment, whether ordinary CI already detects it, and results from the actual Lumi version under test. Do not count these leads toward the 30 actual defect denominator until eligibility, labels and controls are frozen.
+## PL-001 — p-limit limited-function queue clearing (training case)
+
+This public MIT case is based on [p-limit PR #109](https://github.com/sindresorhus/p-limit/pull/109). Baseline `df476048d023ff868cd45b35ee47f5fb0ca2b25a` passed its ordinary CI; the fixed PR head is `e7ad1d7688b111c7406869971e5e6d61a385007e`. The caller-authored test and manifest are in `benchmarks/cases/pl001/`.
+
+The first workstation run is disqualified: it did not use the required secret-free restricted worker. The hosted [isolated workflow run](https://github.com/RunLumi/lumi-verify/actions/runs/50568426521) later ran one test in a no-network container on exact revisions `df476048d023ff868cd45b35ee47f5fb0ca2b25a` and `e7ad1d7688b111c7406869971e5e6d61a385007e`. It failed once on the baseline and passed once on the fix (Node 22.14.0, Linux x64, 94/105 ms). The [artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50568426521/artifacts/17341523816) is retained 14 days. This remains unscored: exact upstream source review now supports the wrapper contract and confirms a real API defect, but reviewer independence is not established; no matched clean control, alternative baseline, or frozen cohort exists.
+
+## PL-001 independent source review — 2026-12-20
+
+- Reviewed the exact baseline and PR-head `readme.md` blobs, plus the merged PR diff. At baseline, `limitFunction()` accepts and documents `rejectOnClear`, while `clearQueue()` is only exposed on the separate `pLimit()` result; the wrapper implementation returns a function without a clearing method. The merged fix exposes the internal method, adds the TypeScript return type, documents the wrapper method, and adds a regression test for one running and one pending call.
+- Label: confirmed documented API defect, narrowly scoped to missing `limitedFunction.clearQueue()` and pending-promise rejection under `rejectOnClear: true`. Already-running work is not cancelled. This source review resolves the contract ambiguity; it does not establish an independent human reviewer.
+- The hosted replay remains a mechanics result, not a score or M1 catch. The case still lacks a matched clean control, an alternative baseline, and a frozen cohort.
+
+## PL-002 — p-limit detached `limit.map()` call (provisional training lead)
+
+This public MIT candidate comes from [p-limit PR #108](https://github.com/sindresorhus/p-limit/pull/108). Buggy base: `42599ebbbb1228a5bdab381fcf8f4ac20eb8d551`; fixed PR head: `1183b5d50a21a3b5825bdf111341552d3de35701`.
+
+The PR reports that `const {map} = limit; map(items, mapper)` throws `TypeError: this is not a function` because the method uses dynamic `this`; the fix closes over the limiter generator. Its regression test mixes a detached `map()` call with a direct limited call and checks the shared concurrency bound. PR-head Node 20, 22, and 24 checks passed in [run 29749202211](https://github.com/sindresorhus/p-limit/actions/runs/29749202211).
+
+**Label status: provisional.** The baseline README documents `limit.map(iterable, mapperFunction)` as a method call, but does not promise that a destructured method works. No separate issue or independent contract review is recorded. Exact baseline CI passed in [run 26170700564](https://github.com/sindresorhus/p-limit/actions/runs/26170700564); a paired replay has not been recorded. Keep this lead out of the eligible defect denominator until the expected behavior and controls are independently confirmed.

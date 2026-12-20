@@ -2,34 +2,45 @@
 
 **Know what to test. Prove what passed.**
 
-Local-first, model-independent verification for changes made by humans and coding agents. Challenge completion claims with reproducible evidence, not more AI opinions.
+Lumi reads your Git diff and suggests what to test. It highlights changes such as a deleted test or a skipped assertion. You can then run trusted checks and see which requirements passed, failed or still need evidence.
 
-> Early alpha. Zero-config planning, branch-aware agent review, changed-line LCOV assessment, independent acceptance and property checks, real Stryker mutation runs and a unified required-stage gate. No automatic test generation, formal proofs, sandbox or deployed protected merge gate yet.
+**Early alpha** · Node.js 22+ and Git · No runtime dependencies, account or model · Source install only
 
-## Start here
+[First review](#first-review) · [Agent prompt](#agent-prompt) · [Guardrail skill](#compile-corrections-into-guardrails) · [GitHub PRs](#put-lumi-in-every-pull-request) · [Security](SECURITY.md)
 
-Lumi aims to make every change easier to verify, not to replace CI or coding agents. Start with read-only review; enable execution only for trusted code and reviewed policies. The initial focus is developers with existing JS/TS tests and GitHub PRs. [Product strategy](docs/strategy.md) · [Current roadmap and status](ROADMAP.md) · [Pilot guide](docs/pilot.md) · [Benchmark protocol](benchmarks/README.md).
+## First review
 
-**Release status:** alpha.9 passed all six OS/Node CI combinations, actual local package installation and uninstall, real Go and Stryker tests and the advisory dogfood workflow. [Validated PR #4](https://github.com/RunLumi/lumi-verify/pull/4). Early alpha: no npm publication, actual Claude/Codex host validation or external adoption claim.
-
-## Try from source
-
-Node.js 22+ and Git, with an existing commit. No runtime dependencies or account.
-
-Try the reviewed CLI without installing a package or modifying your project:
+Start **inside your project** with at least one commit. These commands clone Lumi into a new sibling directory. Use a different path throughout if that directory already exists. Review the pinned source before running it.
 
 ```sh
-git clone https://github.com/RunLumi/lumi-verify.git
-cd lumi-verify
-git checkout --detach d011008158decffa87716b5fcce8af7aae774742
-npm run demo
+git clone https://github.com/RunLumi/lumi-verify.git ../lumi-verify
+git -C ../lumi-verify checkout --detach 4e19b95b4960cf1c848876d28cb25e2165d177e8
+node ../lumi-verify/bin/lumi-verify.mjs review
 ```
 
-In your own Git repository, run `node /absolute/path/to/lumi-verify/bin/lumi-verify.mjs` (quote paths containing spaces). Add `review` for branch-aware suggestions. To install on your PATH, explicitly run `npm link` in the reviewed Lumi checkout. Hooks are optional: `lumi-verify init --git`, and remove with `lumi-verify uninstall --git` before `npm unlink --global lumi-verify`. Maintainers run `npm test` and `npm run smoke:install` before release. No npm registry publication yet.
+Look for **DEVELOPMENT REVIEW**. Pick one high-priority path, inspect its suggested tests and check whether they cover the change. Review reads tracked changes without running project code or installing hooks. Zero signals means no heuristic warning was found. Tests still need to run.
 
-The maintainers' `npm run smoke:install` exercises a real local tarball install, CLI invocation, Git hooks, native test failure/repair, agent-config round trip and uninstall in a temporary fixture. It does not publish to npm or verify real Claude/Codex host behavior. See ROADMAP for CI status.
+| If you see… | Next step |
+| --- | --- |
+| No changed paths | Check `git status --short`. Untracked files are outside the review. For a worked example, run `npm --prefix ../lumi-verify run demo` in a trusted environment. |
+| Missing or unexpected base | Run `git branch -a`, then append `--base origin/main` to the review command using your actual local integration ref. Lumi never fetches. |
+| A possible skipped test | Inspect the diff and verify which cases ran before accepting the change. |
 
-Running Lumi without arguments produces a prioritized, read-only verification plan with likely test filenames, path-based risk suggestions and integrity signals. No project tests are executed. A successful plan is not approval to merge. Use `plan --json` for machine-readable suggestions.
+## Agent prompt
+
+With the sibling checkout above, paste this into your coding agent from the project root.
+
+> Run `node ../lumi-verify/bin/lumi-verify.mjs review --json`. Report the comparison base, committed and working changes, and the highest-risk behavior to test. Suggest one failing case and one valid control. Separate observed results from missing evidence. Stay read-only. Do not install hooks, run project code or change tests or policies.
+
+For a confirmed correction, see the [optional guardrail skill](#compile-corrections-into-guardrails). The pinned source includes the skill and regression proposals. The older alpha.9 release lacks both. Native Claude Code and Codex sessions remain unverified.
+
+## Use the short command
+
+Examples below use `lumi-verify`. Substitute `node ../lumi-verify/bin/lumi-verify.mjs` or run `npm --prefix ../lumi-verify link` once to add the CLI to your global PATH. To undo the link, run `npm unlink --global lumi-verify` after removing any hooks.
+
+## Optional Git hooks and checks
+
+Run `lumi-verify init --git` to install hooks and `lumi-verify uninstall --git` to remove them.
 
 The installer adds advisory pre-commit and pre-push hooks without overwriting existing hooks. `uninstall --git` removes only exact Lumi-owned scripts. Local hooks can be bypassed. New remote refs without a known base report incomplete.
 
@@ -58,7 +69,7 @@ lumi-verify test-run --base origin/main --trust-project
 
 `doctor` inspects committed manifests and suggests existing test commands across Node, Go, Rust, Python, Swift, Maven and Gradle projects, including monorepo directories. No dependencies are installed and no project code is executed. `test-run` initially executes only the exact built-in Node `node --test` script (without lifecycle hooks) and Go's JSON test runner; select `--project PATH` and `--runner node|go` for nested projects. Explicit `--trust-project` is required. It checks the clean revision, captures reported test counts, rejects missing/unknown evidence and invalidates results if the checkout changes. A Node file-level pass is not proof that meaningful assertions ran. Other stacks and custom scripts use a reviewed `gate` policy. Go runs with module proxy and automatic toolchain downloads disabled; missing cached dependencies may fail. Do not run untrusted tests on a credentialed host.
 
-## Review the entire task, not just the dirty diff
+## Review committed and working changes
 
 ```sh
 lumi-verify review --base origin/main --json
@@ -128,15 +139,18 @@ Install a project-level Stop hook explicitly: `lumi-verify init --claude --dry-r
 
 ### Compile corrections into guardrails
 
-From a source checkout, run `lumi-verify init --skill --dry-run` in the project, then
-`lumi-verify init --skill` to install the optional authoring skill into existing
-`.claude/` and `.agents/` directories. Use `--target claude`, `--target codex` or
-`--target all` to select and create destinations explicitly. With no detected
-directory, specify a target. Run `lumi-verify uninstall --skill` with the same
-options to remove only unchanged copies of the bundled template.
+Use the pinned checkout above. From your project, preview the project-local skill for Claude Code or Codex. Choose **one** target.
 
-The skill turns corrections into types, lint rules or [behavioral drafts for human review](docs/guardrail-authoring.md).
-It installs no hooks and grants no execution permissions.
+| Agent | Preview | Installed file |
+| --- | --- | --- |
+| Claude Code | `lumi-verify init --skill --target claude --dry-run` | `.claude/skills/lumi-guardrail/SKILL.md` |
+| Codex | `lumi-verify init --skill --target codex --dry-run` | `.agents/skills/lumi-guardrail/SKILL.md` |
+
+Remove `--dry-run` to install. Use `--target all` for both, or omit the target to detect existing directories. To undo, replace `init` with `uninstall`. Lumi refuses to remove edited copies. The skill adds instructions only and works independently of Stop hooks.
+
+> Use lumi-guardrail for the correction we just confirmed. Find the cheapest check that catches the original mistake and accepts a valid neighbor. Show both results or explain what remains untested. Leave behavioral drafts in `.lumi/drafts/pending-review/` for human review.
+
+See [draft format and independent review](docs/guardrail-authoring.md) before evaluating a proposal.
 
 ## Inspect mutation evidence
 

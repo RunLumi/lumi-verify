@@ -60,3 +60,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-be
 .notfound{padding-block:6rem;max-width:44rem}.notfound p{color:var(--color-soft-slate)}
 @media(max-width:900px){.hero,.try{grid-template-columns:1fr}.principles{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li{grid-template-columns:3rem minmax(0,1fr)}.steps li pre{grid-column:1/-1}}
 @media(max-width:560px){.principles,.split{grid-template-columns:1fr}.top{gap:1rem;flex-wrap:wrap}.status dt{float:none;width:auto}.status dd{margin:0 0 .6rem}}
+
+.try pre{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.try>div{min-width:0}

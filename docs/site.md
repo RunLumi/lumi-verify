@@ -1,22 +1,32 @@
 # Product page (runlumi.app/verify)
 
-A single static page, no JavaScript, no external requests. Source is in `site/`; `npm run site:build` writes it to `dist/` (git-ignored).
+The production page is `landing/src/pages/index.astro`. Static assets live in
+`landing/public/`. The CLI runs without analytics. The website loads the
+[disclosed analytics script](TELEMETRY.md).
 
-- `site/index.html` and `site/404.html` are templates. `{{VERSION}}` comes from `package.json`; the origin, base path and repository URL are constants in `site/build.mjs`.
-- `site/build.mjs` also writes the `_headers` file (strict CSP, no inline code).
-- `wrangler.toml` serves `dist/` as Workers static assets under `base_path = "/verify"` on routes `runlumi.app/verify` and `runlumi.app/verify/*`. These are more specific than the main site's `runlumi.app/*` route.
-- `test/site.test.mjs` checks the output (canonical URL, base-path links, CSP-safe markup, no unestablished claims).
+## Test a page change
 
-## Deploy
-
-Needs a Wrangler release that supports `assets.base_path` (4.148.0 is what the sibling projects pin) and a logged-in Cloudflare account that owns the `runlumi.app` zone.
+Use Node.js 24 as in CI. From the repository root, run
 
 ```sh
+npm ci --prefix landing
+npm run build --prefix landing
 npm run site:build
-wrangler deploy
+npm test
 ```
 
-Then check `https://runlumi.app/verify/`, `https://runlumi.app/verify` (exact path), `https://runlumi.app/verify/nope` (expects the 404 page) and the response headers.
+Astro writes the production build to `landing/dist/`. The separate static
+template in `site/index.html` builds to `dist/` for compatibility tests.
+Keep both pages, their stylesheets and the README first review in sync.
+Check line wrapping at phone widths and follow both hero links.
+
+## Deployment
+
+The [site workflow](../.github/workflows/deploy-site.yml) validates the Astro
+build and runs Wrangler in dry-run mode on pull requests. Production uses
+`wrangler.toml` and the assets in `landing/dist/`. After deployment check
+[the page](https://runlumi.app/verify/), the path without a trailing slash,
+the 404 page and response headers.
 
 ## Design
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lumi Verify — Know what to test. Prove what passed.</title>
-<meta name="description" content="Local-first verification for changes made by humans and coding agents. Reproducible evidence instead of more AI opinions. Early alpha, install from source.">
+<meta name="description" content="Review a Git diff, find tests to run and flag skipped checks. Start locally with Node.js 22+ and Git. Includes a read-only prompt for coding agents.">
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}">
 <link rel="icon" href="{{BASE}}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{BASE}}lumi-tokens.css">
@@ -26,22 +26,50 @@
   <div>
     <p class="alpha">Early alpha · v{{VERSION}}</p>
     <h1 id="h1">Know what to test. <span class="sub">Prove what passed.</span></h1>
-    <p class="lead">Local-first, model-independent verification for changes made by humans and coding agents. It challenges a completion claim with reproducible evidence, not another AI opinion.</p>
+    <p class="lead">Lumi reads your Git diff, flags changes like skipped tests and suggests what to check next. Start with a read-only review. Run trusted tests when you’re ready.</p>
     <div class="actions">
-      <a class="btn primary" href="#try">Try from source</a>
-      <a class="btn ghost" href="{{REPO}}">Read the code</a>
+      <a class="btn primary" href="#try">Review my changes</a>
+      <a class="btn ghost" href="#agents">Use with an agent</a>
     </div>
   </div>
   <aside class="ledger" aria-labelledby="ledger-h">
-    <h2 id="ledger-h">How a verdict reads</h2>
+    <h2 id="ledger-h">How to read check results</h2>
     <ol>
       <li class="c0"><span class="code" aria-hidden="true">0</span><div><b>PASSED</b><span class="d">Configured checks passed, or advisory mode was explicitly chosen.</span></div></li>
       <li class="c1"><span class="code" aria-hidden="true">1</span><div><b>FAILED</b><span class="d">A check that was actually executed failed. Advisory mode never overrides this.</span></div></li>
       <li class="c2"><span class="code" aria-hidden="true">2</span><div><b>INCONCLUSIVE</b><span class="d">Evidence is missing, stale or unverifiable, so a human should review.</span></div></li>
       <li class="c3"><span class="code" aria-hidden="true">3</span><div><b>ERROR</b><span class="d">The tool or its configuration is broken. Nothing was proven.</span></div></li>
     </ol>
-    <p class="rule">No report is never a pass. A failed, unknown or missing stage cannot yield one.</p>
+    <p class="rule">Read the evidence before merging. An advisory exit of 0 can still leave tests unrun.</p>
   </aside>
+</section>
+
+<section class="band tint" id="try" aria-labelledby="t-h">
+  <div class="wrap try">
+    <div>
+      <p class="kicker">First review · Node.js 22+ and Git</p>
+      <h2 id="t-h">Start in your project.</h2>
+      <p>Use a Git repository with at least one commit. Clone Lumi into a new sibling folder and inspect the pinned source before running it.</p>
+      <p class="fine">Not published to npm yet. No global install, hooks or project tests in this step.</p>
+    </div>
+    <div>
+      <pre><code>git clone {{REPO}}.git ../lumi-verify
+git -C ../lumi-verify checkout --detach 4e19b95b4960cf1c848876d28cb25e2165d177e8
+node ../lumi-verify/bin/lumi-verify.mjs review</code></pre>
+      <p>Find <strong>DEVELOPMENT REVIEW</strong> and pick one suggested test to inspect. If the diff is empty, check <code>git status --short</code> and the comparison base. <a href="{{REPO}}#first-review">Troubleshoot your review</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="agents" aria-labelledby="agent-h">
+  <div class="wrap try">
+    <div>
+      <p class="kicker">Claude Code · Codex · Other agents</p>
+      <h2 id="agent-h">Give your agent a review task.</h2>
+      <p>After setup, paste this prompt from your project root. For recurring mistakes, try the optional <a href="{{REPO}}#compile-corrections-into-guardrails">guardrail skill</a>. Drafts require human review.</p>
+    </div>
+    <pre class="prompt"><code>Run node ../lumi-verify/bin/lumi-verify.mjs review --json. Report the comparison base, committed and working changes, and the highest-risk behavior to test. Suggest one failing case and one valid control. Separate observed results from missing evidence. Stay read-only. Do not install hooks, run project code or change tests or policies.</code></pre>
+  </div>
 </section>
 
 <section class="band" aria-labelledby="p-h">
@@ -61,6 +89,7 @@
   <div class="wrap">
     <p class="kicker">The loop</p>
     <h2 id="l-h">Plan, review, run, gate.</h2>
+    <p>Use <code>node ../lumi-verify/bin/lumi-verify.mjs</code> in place of <code>lumi-verify</code> or <a href="{{REPO}}#use-the-short-command">link the CLI</a>. Replace <code>origin/main</code> with your local base. Only run reviewed code and policies in a trusted environment.</p>
     <ol class="steps">
       <li><span class="n" aria-hidden="true">01</span><div><h3>Plan</h3><p>A prioritized, read-only plan: likely test files, path-based risk and integrity signals. No project tests run.</p></div><pre><code>lumi-verify
 lumi-verify plan --mode staged</code></pre></li>
@@ -76,25 +105,7 @@ lumi-verify test-run --base origin/main \
   </div>
 </section>
 
-<section class="band" id="try" aria-labelledby="t-h">
-  <div class="wrap try">
-    <div>
-      <p class="kicker">Install</p>
-      <h2 id="t-h">Try it from source.</h2>
-      <p>Needs Node.js 22+ and Git with at least one commit. No runtime dependencies, no account.</p>
-      <p class="fine">Not published to npm yet. Running <code>lumi-verify</code> with no arguments is read-only, and a plan is never approval to merge.</p>
-    </div>
-    <pre><code><span class="c"># one-time setup</span>
-git clone {{REPO}}.git
-cd lumi-verify
-npm test &amp;&amp; npm link
 
-<span class="c"># then, inside your repository</span>
-cd /path/to/your/repository
-lumi-verify
-lumi-verify init --git</code></pre>
-  </div>
-</section>
 
 <section class="band tint" id="limits" aria-labelledby="s-h">
   <div class="wrap">

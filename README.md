@@ -91,6 +91,7 @@ The gate is not a sandbox; use the documented protected trust boundary.
 
 - Staged, tracked working-tree and explicit Git range inspection.
 - Heuristic review signals: deleted tests, added skips/focus, obvious tautologies, reduced assertion-like lines, policy or runner changes.
+- In `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` tests, marker text inside strings, comments, common regex literals and template text is ignored; executable template interpolations remain visible. This is lexical filtering, not a JavaScript parser; JSX/TSX and other languages retain line-based heuristic scanning.
 - Opt-in trusted command execution with time/output bounds and detected checkout-change invalidation.
 - Versioned JSON evidence, terminal report, non-destructive Git hook installer.
 - Experimental Claude Code and Codex hook integrations. Configuration preservation is covered by the install smoke; native host behavior has not been validated.

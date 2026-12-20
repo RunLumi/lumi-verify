@@ -28,6 +28,13 @@ test('staged content not unstaged content inspected',t=>{
   const r=verify({cwd,mode:'staged'});
   assert.ok(r.findings.some(x=>x.code==='TEST_FOCUS_OR_SKIP'));assert.ok(r.findings.some(x=>x.code==='ASSERTION_COUNT_DECREASED'));assert.equal(verify({cwd}).findings.length,0);
 });
+test('staged JavaScript string fixtures do not look like skipped tests',t=>{
+  const cwd=repo(t),p=join(cwd,'math.test.js'),original=readFileSync(p);
+  writeFileSync(p,'const generated = \'test.skip("fixture", () => {})\';\n');
+  git(cwd,'add','.');writeFileSync(p,original);
+  const r=verify({cwd,mode:'staged'});
+  assert.ok(!r.findings.some(x=>x.code==='TEST_FOCUS_OR_SKIP'));
+});
 test('untracked files disclosed',t=>{const cwd=repo(t);writeFileSync(join(cwd,'new.js'),'x');assert.equal(verify({cwd}).input.untrackedCount,1);});
 test('deleted tests detected',t=>{const cwd=repo(t);git(cwd,'rm','math.test.js');assert.ok(verify({cwd,mode:'staged'}).findings.some(x=>x.code==='TEST_FILE_DELETED'));});
 test('protected policy edit detected',t=>{

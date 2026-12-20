@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "hono-ssg-symlink-escape",
+  "requirement": "With a realpath-capable SSG filesystem adapter and an existing output root, writing a route whose resolved path leaves the resolved output root must reject before any outside file is written; valid in-tree symlinks remain allowed.",
+  "requirementSource": "https://github.com/honojs/hono/pull/5757",
+  "requirementReviewer": "Hono maintainer yusukebe approved and merged the fix; independent benchmark review is pending.",
+  "testFile": "case.mjs"
+}

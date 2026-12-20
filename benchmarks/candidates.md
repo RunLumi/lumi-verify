@@ -9,6 +9,7 @@ These are genuine CI failure/repair leads from this repository, not yet labeled/
 | LV-H03: numeric-overflow fixture emitted wrong input | [Alpha.4 history](../docs/development-history.md), 0bee360; corrected 20aa662 | Inspect fixture and prior CI logs; reproduce malformed subprocess output vs intended raw overflow JSON. This is a test-fixture correctness control, not a production bug unless separate evidence establishes one. |
 
 Start with a pre-registered case record for LV-H01. Record exact commands and environment, whether ordinary CI already detects it, and results from the actual Lumi version under test. Do not count these leads toward the 30 actual defect denominator until eligibility, labels and controls are frozen.
+
 ## PL-001 — p-limit limited-function queue clearing (training case)
 
 This public MIT case is based on [p-limit PR #109](https://github.com/sindresorhus/p-limit/pull/109). Baseline `df476048d023ff868cd45b35ee47f5fb0ca2b25a` passed its ordinary CI; the fixed PR head is `e7ad1d7688b111c7406869971e5e6d61a385007e`. The caller-authored test and manifest are in `benchmarks/cases/pl001/`.
@@ -34,3 +35,11 @@ The PR reports that `const {map} = limit; map(items, mapper)` throws `TypeError:
 The hosted isolated workflow [50601864850](https://github.com/RunLumi/lumi-verify/actions/runs/50601864850) on Lumi head `3348c6f` used exact p-limit base `42599ebbbb1228a5bdab381fcf8f4ac20eb8d551` and fixed head `1183b5d50a21a3b5825bdf111341552d3de35701`. On Node 22.14.0/Linux x64, one caller-authored TAP test failed on the defective revision (exit 1, one failure, 89 ms) and passed on the fix (exit 0, one pass, 113 ms), with no skips/todos/cancellations. Artifact https://github.com/RunLumi/lumi-verify/actions/runs/50601864850/artifacts/17355648025 has ZIP SHA-256 `eae8b622fd919010c6407f2e3a1cc8cb07f1920ba51651f4d626ff976d92d116`; manifest SHA-256 `3859f5b2db3de446a83b7a989fa7b47612ce8a6a8eff649049ec1575ba67eefe`; test SHA-256 `381fe011f204d503bc251331f1a453c3e49bf26b15ed7f85726bcd620acbfa15`; result JSON SHA-256 `7e15a7b15313b2d11e95b5c761ece99a5a323029df95419e3b7d9568974199df`.
 
 This is a safe mechanics result, not a benchmark score or M1 catch. The baseline docs do not promise detached `limit.map()` calls, no independent contract review exists, and no matched clean control or alternative baseline has run. Keep PL-002 provisional and outside the eligible denominator.
+
+## HO-008 — Hono SSG output path follows an outside symlink (held-out candidate)
+
+This MIT case is based on Hono [PR #5757](https://github.com/honojs/hono/pull/5757), merged as `958f00c0e328142117b438905275e9d4e23b0892`. The defective base is `e15d4f63d2335a62be249f9e5c315047ff5ac5dc`; the fix head is `68c98e257100209110ae07cd84b7ef631fc462f9`. Eighteen PR checks succeeded and two were skipped.
+
+The baseline already treats output-directory containment as an invariant through `ensureWithinOutDir`, but checks only the lexical path. With a realpath-capable adapter and an existing output root, a symlink below that root can resolve outside it. PR #5757 adds real-path checking and tests both rejecting an outside write and retaining support for valid in-tree symlinks. Maintainer `yusukebe` approved and merged the fix.
+
+The caller-authored proposal in `benchmarks/cases/ho008/` tests both path cases against the exact Hono source revisions. The test is pinned to `tsx@4.20.6` and is intended to run only in the no-network, read-only proposal worker. This candidate is provisionally labeled from primary-source review; an independent benchmark review and matched clean control are still missing. No replay or score is claimed until the hosted worker run completes and its artifact is reviewed.

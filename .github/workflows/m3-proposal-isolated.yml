@@ -39,6 +39,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Prepare exact proposal worktrees and pinned test tooling
+        id: prepare
         shell: bash
         run: |
           set -euo pipefail
@@ -138,8 +139,9 @@ jobs:
                       raise SystemExit(name + " result lacks one complete unskipped test")
               print("isolated " + name + " demonstrated on " + result["input"]["nodeVersion"])
           PY
-      - name: Diagnose HO-008 inner runner output after an isolated failure
-        if: failure() && steps.proposals.outcome == 'failure'
+      - name: Repeat HO-008 for diagnostic raw TAP (not scored)
+        if: always() && steps.prepare.outcome == 'success'
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail

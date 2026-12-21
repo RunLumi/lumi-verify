@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "fastify-reply-media-type-is-undefined-without-content-type",
+  "requirement": "When no response Content-Type is set, reply.mediaType must be undefined.",
+  "requirementSource": "https://github.com/fastify/fastify/pull/6932 and https://github.com/fastify/fastify/pull/6942",
+  "requirementReviewer": "Fastify PR #6942 reports the observed slash result and its merged fix; independent benchmark review is pending.",
+  "testFile": "case.mjs"
+}

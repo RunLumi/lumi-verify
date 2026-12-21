@@ -69,15 +69,46 @@ Fastify remains training data; no Lumi or alternative output has been viewed or 
 
 FW-006 has only one control lead. No second clean control, frozen pair, Lumi output, alternative output or score exists.
 
-## FW-007 — Fastify `reply.mediaType` is wrong when Content-Type is unset (provisional lead)
+## FW-007 — Fastify `reply.mediaType` returns `/` when Content-Type is unset (replayed, unscored)
 
-This is a source/test-conflict lead, not a confirmed or scored case.
+The source/test conflict is now reproduced. Fastify PR #6932 added `reply.mediaType` and an unset-header test; its merged source still returned `/`. PR #6942 later changed invalid `ContentType.mediaType` values to `undefined`, fixing this behavior. Keep FW-007 as unscored training evidence.
 
 - Fastify PR [#6932](https://github.com/fastify/fastify/pull/6932), base `2e81c38bfede1858c3705c5a6f7753abd93019b3`, PR head `971211cd9785bd8e4e5d118fd1b7017e6ca2cd33`. Exact PR-head blobs: `lib/reply.js` `05e29135f1eb55ff9b05d17482105295cf4682d2`; `test/reply-media-type.test.js` `5f63b8a5830e5420201e74b1505e2f711e9ae15a`.
 - The PR-head `Reply` constructor initializes `kReplyHeaders` to `{}`. Its getter passes the unset header (`undefined`) to `ContentType.from(...).mediaType`. The parser leaves `type` and `subtype` as empty strings, and its getter interpolates them as `/`. The PR's new test expects `undefined`.
 - A later follow-up, [PR #7054](https://github.com/fastify/fastify/pull/7054), changes the getter to use `reply.getHeader()` and fixes headers set through `reply.raw`. It does not change the unset-header case.
-- The exact PR #6932 head has successful/skipped check runs and no failed or cancelled checks. The unit-job logs expired with HTTP 410. Fastify invokes Borp without an explicit test pattern, and Borp v1.0.0 auto-discovers `**/*.test.*`; the test should run if that version was resolved. The green checks and source/test conflict remain unresolved.
-- Keep FW-007 provisional and outside the eligible denominator until an exact safe reproduction resolves the mismatch. No Lumi or alternative output exists.
+- The exact PR #6932 head has 31 successful checks and 12 skips; the relevant unit-job log expired with HTTP 410, so test execution is unknown. Its tested merge commit had 12 successful and 5 cancelled check runs. PR #6942's head has 22 successful checks and 8 skips. The fixed replay revision below is later still and has 27 successful checks / 3 skips.
+- The safe replay uses merged PR #6932 revision `eaff726a68c629c1aedc99f96b3c4b95dfdb38d1` and downstream revision `e6860c59fcf46653d690bb5890b189732023d5b9`, which contains PR #6942's fix. The defect blobs are `lib/reply.js` `887abae09d7342bf838d8c1b6b99d6ca388b551b`, `lib/content-type.js` `c33842cd4549e618e369d77f4cd8a26841bdc682`, and `test/reply-media-type.test.js` `5f63b8a5830e5420201e74b1505e2f711e9ae15a`. The fixed blobs are `lib/reply.js` `c87c1b888fc5f8fad44fb7930efb527dd9820943` and `lib/content-type.js` `fd7aaba5600a188657a8eef2afcc4346fba2d494`.
+- Hosted [isolated replay](https://github.com/RunLumi/lumi-verify/actions/runs/50845482596) failed on the defective merge and passed on the fixed revision: one caller-authored test per side, no skips, todos or cancellations, in the pinned Node 22.14.0/Linux x64 no-network worker. Its [artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50845482596/artifacts/17457012152) retains the result and dependency lock. Manifest SHA-256 `9a0d4a0b3d4be548fa51ddaa0b1de1f0ffe5df93ec20b384e5fe10478eeb1438`; test SHA-256 `ddf5821f5d5538658029086b0e39f8c2ffbcd8b21777482db0f235bbe394bf7e`.
+
+This is safe proposal mechanics evidence, not an M1 catch or M3 score. No two matched clean controls, independent benchmark adjudication, alternative baseline or frozen cohort exists. Keep FW-007 outside the eligible denominator.
+
+## FW-008 — Fastify `reply.mediaType` ignores raw Content-Type headers (provisional lead)
+
+This raw-header defect is source-backed and was safely replayed. FW-007 remains an unresolved unset-header source/test conflict; this replay does not validate FW-007 or settle whether both behaviors belong to one benchmark family.
+
+- Fastify PR [#7054](https://github.com/fastify/fastify/pull/7054), base `e6860c59fcf46653d690bb5890b189732023d5b9`, PR head `7f16cfe3e3c4027206cd94b0c1d0e1ca90537680`, merge `19d5be0daf1c0daace758efe3ea788f924ca1224`.
+- The getter read only Fastify's internal header map, so `reply.raw.setHeader('content-type', ...)` was visible to `reply.getHeader()` and `reply.send()` but not `reply.mediaType`. The fix reads through `this.getHeader('content-type')`. Added tests cover raw headers, case-insensitive names, and `reply.type()` precedence.
+- Exact base/head check runs reported 30 successes / 3 skips and 26 successes / 3 skips, with no failures, cancellations, or pending checks.
+- FW-C18 / [PR #6854](https://github.com/fastify/fastify/pull/6854) and FW-C19 / [PR #7366](https://github.com/fastify/fastify/pull/7366) are provisional shape leads; see their evidence and limits below. Neither is a frozen match, and C19 was screened after this outcome was viewed.
+- The hosted [isolated replay](https://github.com/RunLumi/lumi-verify/actions/runs/50837839975) used these exact revisions in the pinned Node 22.14.0/Linux x64 no-network worker. One caller-authored test failed on the defective revision and passed on the fix with no skipped, todo or cancelled tests. Its [artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50837839975/artifacts/17452359967) contains the result JSON and generated dependency lock. The manifest SHA-256 is `1a2b07c0cf7fdea4d4e22786e2d0ac6be0011561b4ad4dfd5af766fe33ad6eae`; the test SHA-256 is `6f742c92e38cafa98c9c8ecf79f41d7d309f0629104384743b8adf323bf70e37`.
+
+This is safe proposal mechanics evidence, not an M1 catch or M3 score. No second matched clean control, alternative baseline, independent benchmark adjudication or frozen cohort exists. Keep FW-008 outside the eligible denominator.
+
+## FW-C18 — Fastify Content-Type serializer cache reuse (provisional control lead)
+
+- Fastify PR [#6854](https://github.com/fastify/fastify/pull/6854), base `6e680c3e8150071be96cba6b30e1d74487559b54`, PR head `309d02a1d97b282920c52d8c7c8c0ba4a86ebab1`. It changes `lib/schemas.js` and `test/schema-serialization.test.js`: two files, 39 changed lines. The source reuses `ContentType.from()` cache entries; the test checks response filtering and cache reuse.
+- Exact base/head check runs reported 43 successes / 3 skips and 39 successes / 4 skips, with no failures, cancellations, or pending checks. Source review found no change in serializer selection.
+- Compared with FW-008, this has two files / 39 lines versus three / 61, a 1.56 changed-line ratio and one-file difference. The primary modules and exact behavior differ, so it is one provisional shape lead, not a frozen control match.
+
+No Lumi or alternative output has run on FW-C18 itself. No second labeled clean control or score exists. Keep FW-C18 outside the scored denominator.
+
+## FW-C19 — Fastify HTTP/2 Reply payload-length reuse (provisional shape lead)
+
+- Fastify PR [#7366](https://github.com/fastify/fastify/pull/7366), base `4533d76f7ad4ed619a3c135eea8eb6966cc46f3f`, PR head `8bb0990c0cc5441191e7fe1ebf21c2d1612e6bb9`, merge `cb07046b8a75f6ad6708e737e8a5b87b4e9d522d`. It changes `lib/reply.js` (blob `9709ab62d5d0465c0268100d1848bcca96df83e6`) and `test/http2/plain.test.js` (blob `243d956ebf9d58968d323230b5ffcedc453d777e`): two files, 32 changed lines. The feature reuses a computed byte length when chunking HTTP/2 response payloads and adds a multibyte-string regression test.
+- Exact base/head check-run views returned 27 successes / 3 skips and 18 successes / 12 skips, with no failures, cancellations, or pending checks. Maintainers `Tony133` and `Eomm` approved the PR. Source review found a narrow performance change and a test that checks both corrected Content-Length and full response body.
+- Shape comparison with FW-008: two files / 32 lines versus three / 61, a 1.91 changed-line ratio and one-file difference. Both change `lib/reply.js` and reply-output tests, but HTTP/2 chunking does not test Content-Type lookup.
+
+This was screened after FW-008's isolated output was viewed. It is an exploratory training lead, not a frozen clean-control match or score. Keep it outside the eligible denominator.
 
 ## UD-003 / UD-C07 — Undici provisional training match
 

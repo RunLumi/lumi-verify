@@ -10,6 +10,14 @@ The detailed HO-008 and HO-010 cases and their paired outcomes are public. Treat
 
 For each real defect, record immutable buggy and fixed revisions, requirement/expected behavior, source of ground truth (issue/PR/test or independent maintainer review), exact reproduction, dependency and environment prerequisites, ordinary CI baseline, and matched clean controls. A benchmark case may include a test written after a bug was discovered; isolate it from the baseline and from tools that would not have had that information. Prevent target leakage by recording what evidence each tool gets.
 
+## Match clean controls
+
+For each scored defect, assign at least two clean controls before viewing any Lumi or alternative output. A matched control must come from the same repository and language/runtime; a cross-repository control remains supplementary and cannot satisfy this requirement. Record changed-file count, additions and deletions, file classes, primary source modules, test locations, CI coverage and the reason each control is comparable. Existing exploratory runs that predate matching remain training/mechanics evidence and stay outside the scored cohort.
+
+For a source-level defect, require each matched control to change runtime source and tests in a comparable subsystem. A docs-only or test-only change cannot stand in for a runtime-and-test change. Prefer the same number of changed files; allow at most one file difference. Keep the total changed-line counts within 2:1. If a candidate misses a rule, retain it as an unmatched lead and state why.
+
+A clean label needs source or requirement review by someone other than the case author, exact base and PR-head revisions, relevant CI outcomes, and no known or reproduced regression. Green CI alone does not prove a control clean. Before scoring, freeze each pair and all exclusions; withhold held-out labels, post-fix tests and match identities from every evaluated tool.
+
 Maintain a separate adversarial synthetic suite for missing, stale, forged or tampered required evidence, disabled checks, timeouts, malformed reports and hostile paths. Synthetic cases demonstrate trust behavior; they are not counted as real production defects.
 
 ## Run paired comparisons

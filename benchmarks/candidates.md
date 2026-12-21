@@ -79,6 +79,25 @@ This is a source/test-conflict lead, not a confirmed or scored case.
 - The exact PR #6932 head has successful/skipped check runs and no failed or cancelled checks. The unit-job logs expired with HTTP 410. Fastify invokes Borp without an explicit test pattern, and Borp v1.0.0 auto-discovers `**/*.test.*`; the test should run if that version was resolved. The green checks and source/test conflict remain unresolved.
 - Keep FW-007 provisional and outside the eligible denominator until an exact safe reproduction resolves the mismatch. No Lumi or alternative output exists.
 
+## FW-008 — Fastify `reply.mediaType` ignores raw Content-Type headers (provisional lead)
+
+This is a related but distinct source-backed defect lead, not a scored case. Keep it grouped with FW-007 until safe replays establish whether the behaviors are distinct.
+
+- Fastify PR [#7054](https://github.com/fastify/fastify/pull/7054), base `e6860c59fcf46653d690bb5890b189732023d5b9`, PR head `7f16cfe3e3c4027206cd94b0c1d0e1ca90537680`, merge `19d5be0daf1c0daace758efe3ea788f924ca1224`.
+- The getter read only Fastify's internal header map, so `reply.raw.setHeader('content-type', ...)` was visible to `reply.getHeader()` and `reply.send()` but not `reply.mediaType`. The fix reads through `this.getHeader('content-type')`. Added tests cover raw headers, case-insensitive names, and `reply.type()` precedence.
+- Exact base/head check runs reported 30 successes / 3 skips and 26 successes / 3 skips, with no failures, cancellations, or pending checks.
+- FW-C18 / [PR #6854](https://github.com/fastify/fastify/pull/6854) is one provisional shape lead; see its evidence and limits below. This is not a frozen match.
+
+No safe replay, second matched clean control, Lumi output, alternative output, or score exists for FW-008. Keep it outside the eligible denominator.
+
+## FW-C18 — Fastify Content-Type serializer cache reuse (provisional control lead)
+
+- Fastify PR [#6854](https://github.com/fastify/fastify/pull/6854), base `6e680c3e8150071be96cba6b30e1d74487559b54`, PR head `309d02a1d97b282920c52d8c7c8c0ba4a86ebab1`. It changes `lib/schemas.js` and `test/schema-serialization.test.js`: two files, 39 changed lines. The source reuses `ContentType.from()` cache entries; the test checks response filtering and cache reuse.
+- Exact base/head check runs reported 43 successes / 3 skips and 39 successes / 4 skips, with no failures, cancellations, or pending checks. Source review found no change in serializer selection.
+- Compared with FW-008, this has two files / 39 lines versus three / 61, a 1.56 changed-line ratio and one-file difference. The primary modules and exact behavior differ, so it is one provisional shape lead, not a frozen control match.
+
+No Lumi or alternative output has been viewed. No second control or score exists. Keep FW-C18 outside the scored denominator.
+
 ## UD-003 / UD-C07 — Undici provisional training match
 
 This is a candidate shape match, not a frozen pair or scored result. Undici remains training data.

@@ -69,15 +69,18 @@ Fastify remains training data; no Lumi or alternative output has been viewed or 
 
 FW-006 has only one control lead. No second clean control, frozen pair, Lumi output, alternative output or score exists.
 
-## FW-007 — Fastify `reply.mediaType` is wrong when Content-Type is unset (provisional lead)
+## FW-007 — Fastify `reply.mediaType` returns `/` when Content-Type is unset (replayed, unscored)
 
-This is a source/test-conflict lead, not a confirmed or scored case.
+The source/test conflict is now reproduced. Fastify PR #6932 added `reply.mediaType` and an unset-header test; its merged source still returned `/`. PR #6942 later changed invalid `ContentType.mediaType` values to `undefined`, fixing this behavior. Keep FW-007 as unscored training evidence.
 
 - Fastify PR [#6932](https://github.com/fastify/fastify/pull/6932), base `2e81c38bfede1858c3705c5a6f7753abd93019b3`, PR head `971211cd9785bd8e4e5d118fd1b7017e6ca2cd33`. Exact PR-head blobs: `lib/reply.js` `05e29135f1eb55ff9b05d17482105295cf4682d2`; `test/reply-media-type.test.js` `5f63b8a5830e5420201e74b1505e2f711e9ae15a`.
 - The PR-head `Reply` constructor initializes `kReplyHeaders` to `{}`. Its getter passes the unset header (`undefined`) to `ContentType.from(...).mediaType`. The parser leaves `type` and `subtype` as empty strings, and its getter interpolates them as `/`. The PR's new test expects `undefined`.
 - A later follow-up, [PR #7054](https://github.com/fastify/fastify/pull/7054), changes the getter to use `reply.getHeader()` and fixes headers set through `reply.raw`. It does not change the unset-header case.
-- The exact PR #6932 head has successful/skipped check runs and no failed or cancelled checks. The unit-job logs expired with HTTP 410. Fastify invokes Borp without an explicit test pattern, and Borp v1.0.0 auto-discovers `**/*.test.*`; the test should run if that version was resolved. The green checks and source/test conflict remain unresolved.
-- Keep FW-007 provisional and outside the eligible denominator until an exact safe reproduction resolves the mismatch. No Lumi or alternative output exists.
+- The exact PR #6932 head has 31 successful checks and 12 skips; the relevant unit-job log expired with HTTP 410, so test execution is unknown. Its tested merge commit had 12 successful and 5 cancelled check runs. PR #6942's head has 22 successful checks and 8 skips. The fixed replay revision below is later still and has 27 successful checks / 3 skips.
+- The safe replay uses merged PR #6932 revision `eaff726a68c629c1aedc99f96b3c4b95dfdb38d1` and downstream revision `e6860c59fcf46653d690bb5890b189732023d5b9`, which contains PR #6942's fix. The defect blobs are `lib/reply.js` `887abae09d7342bf838d8c1b6b99d6ca388b551b`, `lib/content-type.js` `c33842cd4549e618e369d77f4cd8a26841bdc682`, and `test/reply-media-type.test.js` `5f63b8a5830e5420201e74b1505e2f711e9ae15a`. The fixed blobs are `lib/reply.js` `c87c1b888fc5f8fad44fb7930efb527dd9820943` and `lib/content-type.js` `fd7aaba5600a188657a8eef2afcc4346fba2d494`.
+- Hosted [isolated replay](https://github.com/RunLumi/lumi-verify/actions/runs/50845482596) failed on the defective merge and passed on the fixed revision: one caller-authored test per side, no skips, todos or cancellations, in the pinned Node 22.14.0/Linux x64 no-network worker. Its [artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50845482596/artifacts/17457012152) retains the result and dependency lock. Manifest SHA-256 `9a0d4a0b3d4be548fa51ddaa0b1de1f0ffe5df93ec20b384e5fe10478eeb1438`; test SHA-256 `ddf5821f5d5538658029086b0e39f8c2ffbcd8b21777482db0f235bbe394bf7e`.
+
+This is safe proposal mechanics evidence, not an M1 catch or M3 score. No two matched clean controls, independent benchmark adjudication, alternative baseline or frozen cohort exists. Keep FW-007 outside the eligible denominator.
 
 ## FW-008 — Fastify `reply.mediaType` ignores raw Content-Type headers (provisional lead)
 

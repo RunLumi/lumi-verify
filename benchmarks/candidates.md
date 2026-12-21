@@ -52,36 +52,32 @@ The baseline already treats output-directory containment as an invariant through
 The caller-authored proposal in `benchmarks/cases/ho008/` tests both path cases against the exact Hono source revisions. The test is pinned to `tsx@4.20.6` and runs only in the no-network, read-only proposal worker. The [hosted isolated replay](https://github.com/RunLumi/lumi-verify/actions/runs/50614130461) reproduced one test failure on the defective revision and one pass on the fix. Its [result artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50614130461/artifacts/17360987335) has ZIP SHA-256 `50797aa8f40bb6efbab9262d76251da0db4647b78aefad729018c35ea0f2cebf`; the result JSON binds manifest SHA-256 `578f60a60ad1ae1a667fc5d0708139e9ef4dbfbfc979d16aa30df3793b4e0984` and test SHA-256 `0bcf2b6c49fd7bf07a2be4ea114d2f9c14d7420ca7777694dcbaa622bb87cf9e`. A separate diagnostic repeat in the same restricted worker showed `outsideWritten=true` on the baseline and `HO008_EXPECTATION_OK` on the fix; it is not another case. This candidate remains outside the scored denominator: independent benchmark review, a matched clean PR, an alternative baseline, and a frozen cohort are still missing.
 
 
-## FW-004 / FW-C04 — Fastify provisional training match
+## FW-004 — Fastify forwarded stale and hop-by-hop Response headers (unmatched)
 
-This is a candidate shape match only. Fastify remains training data; no Lumi or alternative result has been run.
+Fastify remains training data. No Lumi or alternative output has been viewed or run on this case.
 
 - Defect candidate FW-004: [Fastify PR #7287](https://github.com/fastify/fastify/pull/7287), base `92a68f2697d453c4e256c95d1f19405f5f7b4d2f`, fix head `b0a8c97bda0c1959d20ce12932c0030c3a8deaa6`, merge `7beeccfb44f6608aeb21e307e29acbb2a80c8504`. Returning a decoded upstream `Response` could forward stale `Content-Length` and hop-by-hop headers. It changes `lib/reply.js`, two tests and `docs/Reference/Reply.md` (four files, 183 added lines). Base and merge CI passed; PR-head checks returned 26 successes and four skips.
-- Clean-control candidate FW-C04: [Fastify PR #6932](https://github.com/fastify/fastify/pull/6932), base `2e81c38bfede1858c3705c5a6f7753abd93019b3`, PR head `971211cd9785bd8e4e5d118fd1b7017e6ca2cd33`. It adds a `Reply.prototype.mediaType` getter and tests for parameters, whitespace, a missing header, hooks and the last value set. It changes the same production module plus docs and two tests (four files, 154 changed lines). Base checks returned 10 successes; PR-head checks returned 23 successes and seven skips. Two maintainers approved the PR.
-- Shape comparison: same project and runtime, four changed files, shared production module and runtime/docs/test file classes; total changed-line ratio 183/154 = 1.19. The test areas and semantics differ, so this is not yet a frozen pair.
+- Former clean-control lead FW-C04 / PR #6932 is reclassified as FW-007 because its exact source and test disagree. Do not count it as a clean control. FW-004 currently has no matched clean control.
 
-The control's clean label remains provisional. A Codex source review found no known regression in the added getter, but malformed-header behavior still needs review. At least one more clean control is required for FW-004. Keep this pair out of all scored metrics.
+## FW-006 — Fastify reused a serializer after metadata changed (one control lead)
 
+Fastify remains training data; no Lumi or alternative output has been viewed or run.
 
-## FW-006 / FW-C04 — Fastify provisional training match
+- Defect candidate FW-006: [Fastify PR #6990](https://github.com/fastify/fastify/pull/6990), base `630acd0b6cf8a91322ff05c3d95feb991091866d`, fix head `2dc4c37718dbee24f96db4e9f730033a01058498`, merge `34402707b7743e11e58de0c5f03b455ae7cee41`. Reusing one schema object with different `httpStatus` or `contentType` returned a serializer cached for the first metadata pair. It changes three files and 148 lines. Base checks passed; the PR head had one unrelated `linkChecker` failure and no reported unit-test failure.
+- FW-C17 / [Fastify PR #7132](https://github.com/fastify/fastify/pull/7132) is one source-reviewed provisional control lead. It changes four files and 214 lines, including `lib/reply.js`, `lib/schemas.js`, response-serialization docs and tests. It shares the production module and serialization test class; the size ratio is 214/148 = 1.45 and file-count difference is one. Its exact base/head check runs had no failures or cancellations; two maintainers approved it.
+- Source review: valid but undeclared Content-Type now throws the specific missing-serializer error; `*/*` still matches, and error responses retain their default serializer. Invalid Content-Type follows the unchanged pre-PR path, which returns the content map and throws during serialization rather than falling back to raw JSON. No new regression was found in the reviewed patch.
 
-FW-006 is a second candidate for FW-C04's shape, but this reuses the same one clean-control candidate and does not give either defect two controls.
+FW-006 has only one control lead. No second clean control, frozen pair, Lumi output, alternative output or score exists.
 
-- Defect candidate FW-006: [Fastify PR #6990](https://github.com/fastify/fastify/pull/6990), base `630acd0b6cf8a91322ff05c3d95feb991091866d`, fix head `2dc4c37718dbee24f96db4e9f730033a01058498`, merge `34402707b7743e11e58de0c05f03b455ae7cee41`. Reusing one schema object with different `httpStatus` or `contentType` returned a serializer cached for the first metadata pair. The PR changes Reply docs, `lib/reply.js`, and reply serialization tests (three files, 148 changed lines). Base checks returned 27 successes and three skips. PR-head checks returned 28 successes, three skips and one `linkChecker` failure: the existing `SPONSORS.md` link to Open Collective returned 404. No application-test failure was reported.
-- FW-C04 is the [PR #6932](https://github.com/fastify/fastify/pull/6932) feature-control candidate documented above: four files and 154 changed lines, including the same production module, docs and reply tests. Two maintainers approved it; base and PR-head checks succeeded.
-- Shape comparison: same Fastify runtime, shared `lib/reply.js`, docs and tests, file count differs by one, changed-line ratio 154/148 = 1.04. The test intent differs; FW-C04 tests a media-type accessor, while FW-006 tests cache separation for custom serializer metadata.
+## FW-007 — Fastify `reply.mediaType` is wrong when Content-Type is unset (provisional lead)
 
-This is a provisional shape match only. The clean label remains provisional, the unrelated linkChecker failure is recorded, the same control cannot count twice, and no Lumi or alternative output exists. FW-006 and FW-C04 remain outside all scores.
+This is a source/test-conflict lead, not a confirmed or scored case.
 
-
-## FW-C17 — Fastify response content-type serialization feature control lead
-
-This is an unscored training lead, not a clean label or frozen control.
-
-- [Fastify PR #7132](https://github.com/fastify/fastify/pull/7132) merged from base `2cbb98e25f75e23cf8dafedc9a111943f2888669` at PR head `253f7770e039a4ef2538f50e5eeb2a711c979bd0`. It changes `lib/reply.js`, `lib/schemas.js`, response-serialization docs, and `test/schema-serialization.test.js`: four files and 214 changed lines.
-- The feature fails closed when a route's response content type has no declared serializer, keeps the `*/*` fallback, and preserves default error-response serialization. The added tests cover all three paths. Two maintainers approved the change. The current exact-base check-run view has 31 successes and three skips; the exact PR head has 31 successes and 16 skips, with no failed, cancelled, or pending checks.
-- Shape comparison with FW-006: four files / 214 changed lines versus three / 148 (ratio 1.45), with shared `lib/reply.js`, docs and response-serialization tests. This is a possible second control lead; the missing or invalid `Content-Type` path needs exact call-site review before assigning a clean label. FW-004's shape is also close (four files / 183 lines; ratio 1.17), but its upstream `Response` header-forwarding behavior is semantically further away.
-- No Lumi or alternative output has been viewed or run. Do not score or count this as a second distinct control for both defects.
+- Fastify PR [#6932](https://github.com/fastify/fastify/pull/6932), base `2e81c38bfede1858c3705c5a6f7753abd93019b3`, PR head `971211cd9785bd8e4e5d118fd1b7017e6ca2cd33`. Exact PR-head blobs: `lib/reply.js` `05e29135f1eb55ff9b05d17482105295cf4682d2`; `test/reply-media-type.test.js` `5f63b8a5830e5420201e74b1505e2f711e9ae15a`.
+- The PR-head `Reply` constructor initializes `kReplyHeaders` to `{}`. Its getter passes the unset header (`undefined`) to `ContentType.from(...).mediaType`. The parser leaves `type` and `subtype` as empty strings, and its getter interpolates them as `/`. The PR's new test expects `undefined`.
+- A later follow-up, [PR #7054](https://github.com/fastify/fastify/pull/7054), changes the getter to use `reply.getHeader()` and fixes headers set through `reply.raw`. It does not change the unset-header case.
+- The exact PR #6932 head has successful/skipped check runs and no failed or cancelled checks. The unit-job logs expired with HTTP 410. Fastify invokes Borp without an explicit test pattern, and Borp v1.0.0 auto-discovers `**/*.test.*`; the test should run if that version was resolved. The green checks and source/test conflict remain unresolved.
+- Keep FW-007 provisional and outside the eligible denominator until an exact safe reproduction resolves the mismatch. No Lumi or alternative output exists.
 
 ## UD-003 / UD-C07 — Undici provisional training match
 

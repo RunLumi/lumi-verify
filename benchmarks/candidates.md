@@ -72,3 +72,14 @@ FW-006 is a second candidate for FW-C04's shape, but this reuses the same one cl
 - Shape comparison: same Fastify runtime, shared `lib/reply.js`, docs and tests, file count differs by one, changed-line ratio 154/148 = 1.04. The test intent differs; FW-C04 tests a media-type accessor, while FW-006 tests cache separation for custom serializer metadata.
 
 This is a provisional shape match only. The clean label remains provisional, the unrelated linkChecker failure is recorded, the same control cannot count twice, and no Lumi or alternative output exists. FW-006 and FW-C04 remain outside all scores.
+
+
+## UD-003 / UD-C07 — Undici provisional training match
+
+This is a candidate shape match, not a frozen pair or scored result. Undici remains training data.
+
+- Defect candidate UD-003: [Undici PR #6165](https://github.com/nodejs/undici/pull/6165), base `c1119aaa77be34f83fd4d2bd783073020ca50bf8`, fix head `11af839af9ee3d1f031435c5b40551eee0827b33`, merge `2d940c44f65d9a840bb4d58cd57195b08a79df3f`. A Node-generated `NGHTTP2_ENHANCE_YOUR_CALM` stream reset could leave a busy client session poisoned, making later requests fail. The fix retires the session without replaying the failed request and adds recovery/isolation tests. It changes `lib/dispatcher/client-h2.js` and two HTTP/2 tests (three files, 139 changed lines).
+- Clean-control candidate UD-C07: [Undici PR #6314](https://github.com/nodejs/undici/pull/6314), base `c6f9bd86281bd1dde5e6b03edee594946a5b65c8`, PR head `5af47d222d760b40c32fb140d611153bb826727d`, merge `9bcdf5443dd0ecb02eab6dc9d96eb7f2fe384554`. It adds an opt-in `maxRequestsPerClient` limit that drains active streams then rotates the HTTP/2 session, with tests for concurrency, disabled limits, and empty queues. It changes the same production module, docs, and one HTTP/2 test (four files, 160 changed lines). Maintainer `ronag` approved it.
+- Shape comparison: same Undici runtime, shared `client-h2.js`, HTTP/2 session-lifecycle area, one-file difference, and changed-line ratio 160/139 = 1.15. The feature tests and defect tests cover different behavior, so the match remains provisional.
+
+Both base revisions have a failed Node 28 nightly shared-builtin check and cancelled Node 28 nightly jobs. The PR heads pass their returned matrices; preserve the base CI anomaly and do not treat it as evidence for or against the candidate behavior. No Lumi or alternative output exists. One clean control does not meet the two-control rule. Keep both outside the scored cohort.

@@ -81,14 +81,17 @@ try{
     assert.deepEqual(installed.permissions,before.permissions);
     lumi(['uninstall','--'+agent]);assert.deepEqual(JSON.parse(readFileSync(path)),before);
   }
-  const skill=join(cwd,'.agents','skills','lumi-guardrail','SKILL.md');
+  const skillDir=join(cwd,'.agents','skills','lumi-guardrail');
+  const skill=join(skillDir,'SKILL.md');
+  const skillOwner=join(skillDir,'.lumi-verify-owner');
   lumi(['init','--skill','--target','codex']);
   assert.deepEqual(readFileSync(skill),readFileSync(join(source,'integrations','skills','lumi-guardrail','SKILL.md')));
-  lumi(['uninstall','--skill','--target','codex']);assert.equal(existsSync(skill),false);
+  assert.ok(existsSync(skillOwner));
+  lumi(['uninstall','--skill','--target','codex']);assert.equal(existsSync(skill),false);assert.equal(existsSync(skillOwner),false);
   timed('uninstallMs',()=>npm(['uninstall','--save-dev','--package-lock=false','--ignore-scripts','--offline','--no-audit','--no-fund','lumi-verify']));
   assert.equal(existsSync(join(cwd,'node_modules','lumi-verify')),false);
   assert.equal(existsSync(join(cwd,'node_modules','.bin',process.platform==='win32'?'lumi-verify.cmd':'lumi-verify')),false);
   console.log(JSON.stringify({kind:'packed-install-smoke',status:'passed',version:pack[0].version,platform:process.platform,node:process.version,
-    timings,controls:['real-bin','read-only','explicit-trust','dirty-refusal','real-pre-commit','native-fail','native-pass','hook-preservation','agent-config-roundtrip','package-uninstall'],
+    timings,controls:['real-bin','read-only','explicit-trust','dirty-refusal','real-pre-commit','native-fail','native-pass','hook-preservation','agent-config-roundtrip','skill-ownership','package-uninstall'],
     limitations:['Synthetic local fixture; timing includes npm invocation where applicable; not customer activation, native agent runtime or comparative defect benchmark.']},null,2));
 }finally{rmSync(dir,{recursive:true,force:true});}

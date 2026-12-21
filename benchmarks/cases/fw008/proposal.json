@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "fastify-reply-media-type-reads-raw-content-type",
+  "requirement": "If reply.raw.setHeader sets Content-Type, reply.mediaType must return the parsed media type exposed by reply.getHeader and used by reply.send.",
+  "requirementSource": "https://github.com/fastify/fastify/pull/7054",
+  "requirementReviewer": "Provisional: PR #7054 source and regression tests support this behavior; independent benchmark review is pending.",
+  "testFile": "case.mjs"
+}

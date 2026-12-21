@@ -61,3 +61,14 @@ This is a candidate shape match only. Fastify remains training data; no Lumi or 
 - Shape comparison: same project and runtime, four changed files, shared production module and runtime/docs/test file classes; total changed-line ratio 183/154 = 1.19. The test areas and semantics differ, so this is not yet a frozen pair.
 
 The control's clean label remains provisional. A Codex source review found no known regression in the added getter, but malformed-header behavior still needs review. At least one more clean control is required for FW-004. Keep this pair out of all scored metrics.
+
+
+## FW-006 / FW-C04 — Fastify provisional training match
+
+FW-006 is a second candidate for FW-C04's shape, but this reuses the same one clean-control candidate and does not give either defect two controls.
+
+- Defect candidate FW-006: [Fastify PR #6990](https://github.com/fastify/fastify/pull/6990), base `630acd0b6cf8a91322ff05c3d95feb991091866d`, fix head `2dc4c37718dbee24f96db4e9f730033a01058498`, merge `34402707b7743e11e58de0c05f03b455ae7cee41`. Reusing one schema object with different `httpStatus` or `contentType` returned a serializer cached for the first metadata pair. The PR changes Reply docs, `lib/reply.js`, and reply serialization tests (three files, 148 changed lines). Base checks returned 27 successes and three skips. PR-head checks returned 28 successes, three skips and one `linkChecker` failure: the existing `SPONSORS.md` link to Open Collective returned 404. No application-test failure was reported.
+- FW-C04 is the [PR #6932](https://github.com/fastify/fastify/pull/6932) feature-control candidate documented above: four files and 154 changed lines, including the same production module, docs and reply tests. Two maintainers approved it; base and PR-head checks succeeded.
+- Shape comparison: same Fastify runtime, shared `lib/reply.js`, docs and tests, file count differs by one, changed-line ratio 154/148 = 1.04. The test intent differs; FW-C04 tests a media-type accessor, while FW-006 tests cache separation for custom serializer metadata.
+
+This is a provisional shape match only. The clean label remains provisional, the unrelated linkChecker failure is recorded, the same control cannot count twice, and no Lumi or alternative output exists. FW-006 and FW-C04 remain outside all scores.

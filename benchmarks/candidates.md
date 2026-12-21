@@ -74,6 +74,15 @@ FW-006 is a second candidate for FW-C04's shape, but this reuses the same one cl
 This is a provisional shape match only. The clean label remains provisional, the unrelated linkChecker failure is recorded, the same control cannot count twice, and no Lumi or alternative output exists. FW-006 and FW-C04 remain outside all scores.
 
 
+## FW-C17 — Fastify response content-type serialization feature control lead
+
+This is an unscored training lead, not a clean label or frozen control.
+
+- [Fastify PR #7132](https://github.com/fastify/fastify/pull/7132) merged from base `2cbb98e25f75e23cf8dafedc9a111943f2888669` at PR head `253f7770e039a4ef2538f50e5eeb2a711c979bd0`. It changes `lib/reply.js`, `lib/schemas.js`, response-serialization docs, and `test/schema-serialization.test.js`: four files and 214 changed lines.
+- The feature fails closed when a route's response content type has no declared serializer, keeps the `*/*` fallback, and preserves default error-response serialization. The added tests cover all three paths. Two maintainers approved the change. The current exact-base check-run view has 31 successes and three skips; the exact PR head has 31 successes and 16 skips, with no failed, cancelled, or pending checks.
+- Shape comparison with FW-006: four files / 214 changed lines versus three / 148 (ratio 1.45), with shared `lib/reply.js`, docs and response-serialization tests. This is a possible second control lead; the missing or invalid `Content-Type` path needs exact call-site review before assigning a clean label. FW-004's shape is also close (four files / 183 lines; ratio 1.17), but its upstream `Response` header-forwarding behavior is semantically further away.
+- No Lumi or alternative output has been viewed or run. Do not score or count this as a second distinct control for both defects.
+
 ## UD-003 / UD-C07 — Undici provisional training match
 
 This is a candidate shape match, not a frozen pair or scored result. Undici remains training data.

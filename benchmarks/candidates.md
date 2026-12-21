@@ -86,7 +86,7 @@ This raw-header defect is source-backed and was safely replayed. FW-007 remains 
 - Fastify PR [#7054](https://github.com/fastify/fastify/pull/7054), base `e6860c59fcf46653d690bb5890b189732023d5b9`, PR head `7f16cfe3e3c4027206cd94b0c1d0e1ca90537680`, merge `19d5be0daf1c0daace758efe3ea788f924ca1224`.
 - The getter read only Fastify's internal header map, so `reply.raw.setHeader('content-type', ...)` was visible to `reply.getHeader()` and `reply.send()` but not `reply.mediaType`. The fix reads through `this.getHeader('content-type')`. Added tests cover raw headers, case-insensitive names, and `reply.type()` precedence.
 - Exact base/head check runs reported 30 successes / 3 skips and 26 successes / 3 skips, with no failures, cancellations, or pending checks.
-- FW-C18 / [PR #6854](https://github.com/fastify/fastify/pull/6854) is one provisional shape lead; see its evidence and limits below. This is not a frozen match.
+- FW-C18 / [PR #6854](https://github.com/fastify/fastify/pull/6854) and FW-C19 / [PR #7366](https://github.com/fastify/fastify/pull/7366) are provisional shape leads; see their evidence and limits below. Neither is a frozen match, and C19 was screened after this outcome was viewed.
 - The hosted [isolated replay](https://github.com/RunLumi/lumi-verify/actions/runs/50837839975) used these exact revisions in the pinned Node 22.14.0/Linux x64 no-network worker. One caller-authored test failed on the defective revision and passed on the fix with no skipped, todo or cancelled tests. Its [artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50837839975/artifacts/17452359967) contains the result JSON and generated dependency lock. The manifest SHA-256 is `1a2b07c0cf7fdea4d4e22786e2d0ac6be0011561b4ad4dfd5af766fe33ad6eae`; the test SHA-256 is `6f742c92e38cafa98c9c8ecf79f41d7d309f0629104384743b8adf323bf70e37`.
 
 This is safe proposal mechanics evidence, not an M1 catch or M3 score. No second matched clean control, alternative baseline, independent benchmark adjudication or frozen cohort exists. Keep FW-008 outside the eligible denominator.
@@ -97,7 +97,15 @@ This is safe proposal mechanics evidence, not an M1 catch or M3 score. No second
 - Exact base/head check runs reported 43 successes / 3 skips and 39 successes / 4 skips, with no failures, cancellations, or pending checks. Source review found no change in serializer selection.
 - Compared with FW-008, this has two files / 39 lines versus three / 61, a 1.56 changed-line ratio and one-file difference. The primary modules and exact behavior differ, so it is one provisional shape lead, not a frozen control match.
 
-No Lumi or alternative output has been viewed. No second control or score exists. Keep FW-C18 outside the scored denominator.
+No Lumi or alternative output has run on FW-C18 itself. No second labeled clean control or score exists. Keep FW-C18 outside the scored denominator.
+
+## FW-C19 — Fastify HTTP/2 Reply payload-length reuse (provisional shape lead)
+
+- Fastify PR [#7366](https://github.com/fastify/fastify/pull/7366), base `4533d76f7ad4ed619a3c135eea8eb6966cc46f3f`, PR head `8bb0990c0cc5441191e7fe1ebf21c2d1612e6bb9`, merge `cb07046b8a75f6ad6708e737e8a5b87b4e9d522d`. It changes `lib/reply.js` (blob `9709ab62d5d0465c0268100d1848bcca96df83e6`) and `test/http2/plain.test.js` (blob `243d956ebf9d58968d323230b5ffcedc453d777e`): two files, 32 changed lines. The feature reuses a computed byte length when chunking HTTP/2 response payloads and adds a multibyte-string regression test.
+- Exact base/head check-run views returned 27 successes / 3 skips and 18 successes / 12 skips, with no failures, cancellations, or pending checks. Maintainers `Tony133` and `Eomm` approved the PR. Source review found a narrow performance change and a test that checks both corrected Content-Length and full response body.
+- Shape comparison with FW-008: two files / 32 lines versus three / 61, a 1.91 changed-line ratio and one-file difference. Both change `lib/reply.js` and reply-output tests, but HTTP/2 chunking does not test Content-Type lookup.
+
+This was screened after FW-008's isolated output was viewed. It is an exploratory training lead, not a frozen clean-control match or score. Keep it outside the eligible denominator.
 
 ## UD-003 / UD-C07 — Undici provisional training match
 

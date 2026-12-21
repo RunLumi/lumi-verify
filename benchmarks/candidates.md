@@ -81,14 +81,15 @@ This is a source/test-conflict lead, not a confirmed or scored case.
 
 ## FW-008 — Fastify `reply.mediaType` ignores raw Content-Type headers (provisional lead)
 
-This is a related but distinct source-backed defect lead, not a scored case. Keep it grouped with FW-007 until safe replays establish whether the behaviors are distinct.
+This raw-header defect is source-backed and was safely replayed. FW-007 remains an unresolved unset-header source/test conflict; this replay does not validate FW-007 or settle whether both behaviors belong to one benchmark family.
 
 - Fastify PR [#7054](https://github.com/fastify/fastify/pull/7054), base `e6860c59fcf46653d690bb5890b189732023d5b9`, PR head `7f16cfe3e3c4027206cd94b0c1d0e1ca90537680`, merge `19d5be0daf1c0daace758efe3ea788f924ca1224`.
 - The getter read only Fastify's internal header map, so `reply.raw.setHeader('content-type', ...)` was visible to `reply.getHeader()` and `reply.send()` but not `reply.mediaType`. The fix reads through `this.getHeader('content-type')`. Added tests cover raw headers, case-insensitive names, and `reply.type()` precedence.
 - Exact base/head check runs reported 30 successes / 3 skips and 26 successes / 3 skips, with no failures, cancellations, or pending checks.
 - FW-C18 / [PR #6854](https://github.com/fastify/fastify/pull/6854) is one provisional shape lead; see its evidence and limits below. This is not a frozen match.
+- The hosted [isolated replay](https://github.com/RunLumi/lumi-verify/actions/runs/50837839975) used these exact revisions in the pinned Node 22.14.0/Linux x64 no-network worker. One caller-authored test failed on the defective revision and passed on the fix with no skipped, todo or cancelled tests. Its [artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50837839975/artifacts/17452359967) contains the result JSON and generated dependency lock. The manifest SHA-256 is `1a2b07c0cf7fdea4d4e22786e2d0ac6be0011561b4ad4dfd5af766fe33ad6eae`; the test SHA-256 is `6f742c92e38cafa98c9c8ecf79f41d7d309f0629104384743b8adf323bf70e37`.
 
-No safe replay, second matched clean control, Lumi output, alternative output, or score exists for FW-008. Keep it outside the eligible denominator.
+This is safe proposal mechanics evidence, not an M1 catch or M3 score. No second matched clean control, alternative baseline, independent benchmark adjudication or frozen cohort exists. Keep FW-008 outside the eligible denominator.
 
 ## FW-C18 — Fastify Content-Type serializer cache reuse (provisional control lead)
 

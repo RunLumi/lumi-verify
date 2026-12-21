@@ -48,3 +48,9 @@ PR #4 / 34e0460, run 49142316902. All six jobs passed. Timings in ms; single obs
 | macOS | 24 | 671 | 478 | 1366 | 1116 |
 
 Windows detailed logs unavailable; both install steps and full jobs passed. Do not add these synthetic controls to the real-defect corpus.
+
+## 2026-12-21 — PR #29 M1 retrospective review
+
+The pinned alpha.9 [advisory run](https://github.com/RunLumi/lumi-verify/actions/runs/50639477447) succeeded; [report artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50639477447/artifacts/17371158889) is retained. The reported output listed three low-priority documentation paths and no integrity signals.
+
+My exact diff review found only the intended benchmark-eligibility correction: public HO-008/HO-010 are training/mechanics cases, and Koa remains provisional. The report did not surface another actionable issue or change my assessment. The PR was already merged, so human decision effect and review minutes are unknown. No incremental defect or time saving is counted; this is the existing PR #29 sample, not another observation.

@@ -46,7 +46,7 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      - name: Prepare exact proposal worktrees and pinned test tooling
+      - name: Prepare exact proposal worktrees and test tooling
         id: prepare
         shell: bash
         run: |
@@ -94,6 +94,9 @@ jobs:
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/fw008/tooling
             npm ci --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/fw008/tooling
           fi
+          test -s benchmarks/cases/fw008/tooling/package-lock.json
+          cp benchmarks/cases/fw008/tooling/package-lock.json "$RUNNER_TEMP/lumi-m3-fw008-tooling-package-lock.json"
+          sha256sum "$RUNNER_TEMP/lumi-m3-fw008-tooling-package-lock.json"
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw008-defective/node_modules"
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw008-fixed/node_modules"
           test -z "$(git -C "$root/fastify-fw008-defective" status --porcelain=v1)"
@@ -220,6 +223,6 @@ jobs:
             ${{ runner.temp }}/lumi-m3-ho008-result.json
             ${{ runner.temp }}/lumi-m3-ho010-result.json
             ${{ runner.temp }}/lumi-m3-fw008-result.json
-            benchmarks/cases/fw008/tooling/package-lock.json
+            ${{ runner.temp }}/lumi-m3-fw008-tooling-package-lock.json
           if-no-files-found: ignore
           retention-days: 14

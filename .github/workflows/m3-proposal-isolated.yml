@@ -94,8 +94,8 @@ jobs:
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/fw008/tooling
             npm ci --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/fw008/tooling
           fi
-          ln -s /lumi-fw008-tools/node_modules "$root/fastify-fw008-defective/node_modules"
-          ln -s /lumi-fw008-tools/node_modules "$root/fastify-fw008-fixed/node_modules"
+          cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw008-defective/node_modules"
+          cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw008-fixed/node_modules"
           test -z "$(git -C "$root/fastify-fw008-defective" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw008-fixed" status --porcelain=v1)"
       - name: Build pinned isolated worker image
@@ -136,7 +136,6 @@ jobs:
               --env FIXED_DIR="$fixed_dir" \
               --env PROPOSAL_PATH="/lumi/$proposal" \
               --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ho008/tooling,dst=/lumi-ho008-tools,readonly" \
-              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/fw008/tooling,dst=/lumi-fw008-tools,readonly" \
               --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
               --mount "type=bind,src=$root,dst=$root,readonly" \
               --workdir /lumi \

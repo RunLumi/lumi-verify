@@ -146,7 +146,7 @@ Use the pinned checkout above. From your project, preview the project-local skil
 | Claude Code | `lumi-verify init --skill --target claude --dry-run` | `.claude/skills/lumi-guardrail/SKILL.md` |
 | Codex | `lumi-verify init --skill --target codex --dry-run` | `.agents/skills/lumi-guardrail/SKILL.md` |
 
-Remove `--dry-run` to install. Use `--target all` for both, or omit the target to detect existing directories. To undo, replace `init` with `uninstall`. Lumi refuses to remove edited copies. The skill adds instructions only and works independently of Stop hooks.
+Remove `--dry-run` to install. Use `--target all` for both, or omit the target to detect existing directories. To undo, replace `init` with `uninstall`. Lumi removes only an unchanged skill with its ownership marker; it refuses edited or unowned copies. An identical pre-existing copy is left untouched and reported as unmanaged. To update an older managed copy, review it, uninstall it, then install the new version. The skill adds instructions only and works independently of Stop hooks.
 
 > Use lumi-guardrail for the correction we just confirmed. Find the cheapest check that catches the original mistake and accepts a valid neighbor. Show both results or explain what remains untested. Leave behavioral drafts in `.lumi/drafts/pending-review/` for human review.
 

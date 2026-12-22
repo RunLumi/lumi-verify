@@ -104,6 +104,16 @@ This raw-header defect is source-backed and was safely replayed. FW-007 remains 
 
 This is safe proposal mechanics evidence, not an M1 catch or M3 score. No second matched clean control, alternative baseline, independent benchmark adjudication or frozen cohort exists. Keep FW-008 outside the eligible denominator.
 
+## FW-009 — Fastify response schema lookup misses Content-Type whitespace (provisional lead)
+
+Fastify remains training data. The source and upstream regression test support this narrow candidate; an isolated replay and independent benchmark adjudication are still pending.
+
+- Fastify PR [#6685](https://github.com/fastify/fastify/pull/6685), base `d1133d7eac09e075ccfd3b947f6a6e25d727d4d4`, PR head `5229d337e32d9144f5b5ab5db77e2f563bbd8edd`, merge `c06fc06d33e66354cf6f5dc000b1ef2002a5eb96`. It changes `lib/schemas.js` and `test/schema-serialization.test.js` (two files, 133 changed lines). Exact base/head blobs are `lib/schemas.js` `02524c311e65a0963ccd61931626d527faf0c66e` / `971c95c596f6378c2c1236a2302d844c22b0f520` and `test/schema-serialization.test.js` `d2ed451e38dd7df71b01fcdc81feea3ccebdb12c` / `36488b3ff986bea6284185f5f4ea0053d5512747`.
+- The baseline split the Content-Type at `;` without trimming the media type. A value such as `application/json ; charset=utf-8` therefore failed to select the `application/json` response schema. The fix uses Fastify's `ContentType` parser. The PR tests space and tab before the semicolon, plus a trailing semicolon, and checks that the response schema removes an undeclared property.
+- RFC 9110 permits optional whitespace before a parameter semicolon in §5.6.6 and defines media-type parameters in §8.3.1. Base CI had 10 successful check runs; PR-head CI had 27 successful and 3 skipped runs, with no failures.
+
+Keep FW-009 provisional and outside the eligible denominator until the exact isolated replay and independent label review succeed. It has no matched clean controls, alternative result or score. Keep Fastify out of blind holdout metrics.
+
 ## FW-C18 — Fastify Content-Type serializer cache reuse (provisional control lead)
 
 - Fastify PR [#6854](https://github.com/fastify/fastify/pull/6854), base `6e680c3e8150071be96cba6b30e1d74487559b54`, PR head `309d02a1d97b282920c52d8c7c8c0ba4a86ebab1`. It changes `lib/schemas.js` and `test/schema-serialization.test.js`: two files, 39 changed lines. The source reuses `ContentType.from()` cache entries; the test checks response filtering and cache reuse.

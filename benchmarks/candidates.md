@@ -115,6 +115,15 @@ Fastify remains training data. The source, RFC 9110 parameter syntax, and upstre
 
 Keep FW-009 outside the eligible denominator. Independent benchmark adjudication, two matched clean controls, an alternative baseline, and a frozen cohort are still missing. It is unscored; keep Fastify out of blind holdout metrics.
 
+## FW-010 — Fastify route-first `callNotFound()` skipped not-found preHandler (provisional related lead)
+
+Fastify remains training data. This is a separate trigger in the 404 handler path from FW-001's HTTP/2 unknown-method fallback; no Lumi or alternative output has been run.
+
+- Fastify PR [#6965](https://github.com/fastify/fastify/pull/6965), base `9334d07129589f7340adfa4729ebe6c55e34bbfd`, PR head `f67337e29dba145ac97d1c08b585fbbc339648ed`, merge `4176096a31f5b4c31512c36f578b08a596a72435`. It changes `lib/four-oh-four.js` (+8/-1) and `test/404s.test.js` (+34/-1): two files, 44 changed lines. Exact base checks had 27 successes / 3 skips; PR-head checks had 22 successes / 8 skips, with no failures. Two maintainers approved the PR.
+- When a route is registered before `setNotFoundHandler()` and invokes `reply.callNotFound()`, the not-found handler's declared `preHandler` must still run. The baseline copied a 404 context before `preReady` populated its hooks. The fix links the route-specific context to the live one while keeping the route's own `onSend`; the regression test checks the preHandler's body mutation.
+
+FW-010 is related to FW-001's 404-hook family and remains a provisional candidate, not a distinct scored defect. No matched controls, alternative result or score exists. Keep Fastify out of blind holdout metrics.
+
 ## FW-C18 — Fastify Content-Type serializer cache reuse (provisional control lead)
 
 - Fastify PR [#6854](https://github.com/fastify/fastify/pull/6854), base `6e680c3e8150071be96cba6b30e1d74487559b54`, PR head `309d02a1d97b282920c52d8c7c8c0ba4a86ebab1`. It changes `lib/schemas.js` and `test/schema-serialization.test.js`: two files, 39 changed lines. The source reuses `ContentType.from()` cache entries; the test checks response filtering and cache reuse.

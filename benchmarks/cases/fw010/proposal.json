@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "fastify-notfound-prehandler-route-first-registration",
+  "requirement": "A registered setNotFoundHandler preHandler runs when a route is registered first and invokes reply.callNotFound.",
+  "requirementSource": "https://github.com/fastify/fastify/pull/6965",
+  "requirementReviewer": "Provisional Codex source review; independent benchmark adjudication is pending.",
+  "testFile": "case.mjs"
+}

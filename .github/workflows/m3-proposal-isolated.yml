@@ -9,7 +9,7 @@ on:
       - codex/m3-ho012-test-quality-replay
       - codex/m3-fw009-response-schema-whitespace
       - codex/m3-fw010-notfound-prehandler
-      - codex/m3-ex003-controls
+      - codex/m3-ex003-control-smoke
     paths:
       - ".github/workflows/m3-proposal-isolated.yml"
       - "benchmarks/cases/pl001/**"

@@ -37,6 +37,16 @@ The hosted isolated workflow [50601864850](https://github.com/RunLumi/lumi-verif
 
 This is a safe mechanics result, not a benchmark score or M1 catch. The baseline docs do not promise detached `limit.map()` calls, no independent contract review exists, and no matched clean control or alternative baseline has run. Keep PL-002 provisional and outside the eligible denominator.
 
+## HO-012 — Hono fallbackRender test did not observe boundary errors (test-quality training case)
+
+This MIT case is based on [Hono issue #5785](https://github.com/honojs/hono/issues/5785) and [PR #5786](https://github.com/honojs/hono/pull/5786), merged as `05f8894e83777af6346356f73aa6c06d9c2e8859`. The defective base is `d21b2d8711dc2f88e45d86bf0fdbc0d910288965`; the fixed PR head is `0623157f05a2e5578981705d9083bf226dd4ba46`. The exact changed test-file blobs are `1d7b111ca1f02f49dc4f40d67aeb300cbd4c4f2b` and `2b7d0761b7c5e75fafd7aae847df017734907e2d`.
+
+The test declared an `errors` array and asserted it remained empty, but its `ErrorBoundary` had no `onError` callback to populate it. The PR adds the missing callback. This is a test-quality / false-green case, not an application-runtime defect; the Hono maintainer approved the fix.
+
+The caller-authored source check in `benchmarks/cases/ho012/` failed on the defective test file and passed on the fix in [isolated workflow run 50947316127](https://github.com/RunLumi/lumi-verify/actions/runs/50947316127). The check reads only `src/jsx/components.test.tsx`; it does not run Hono or reproduce the mutation described in the issue. Its [artifact](https://github.com/RunLumi/lumi-verify/actions/runs/50947316127/artifacts/17500202844) retains the result. Manifest SHA-256 `e52151d21223d806fd21cf4a3acf880a26f4397220227df74bd82630155d971f`; test SHA-256 `ddf7a2c9092589a815b04bb560527929bf7006c8a19175feb794dbfa298a0ccc`.
+
+This is a public Hono training/mechanics case. Keep Hono out of blind holdout metrics. No clean control, alternative baseline, independent benchmark adjudication or frozen cohort exists; do not score it.
+
 ## HO-010 — Hono SSG must recreate removed output directories (public training/mechanics case)
 
 This MIT case is based on Hono [PR #5381](https://github.com/honojs/hono/pull/5381), merged as `7852e0a1e07f1d686f78f91589c7f9b573ca8bae`. The defective base is `edd138ee3049749190de3dcd7e32d7bcbf224e41`; the fixed PR head is `bcf5a8d596b17c04f4fdfd7f6f8212cf00b029f0`. The PR author reports that `toSSG` passed once, then failed with `ENOENT` after its output directory was removed and the same process ran it again. The patch scopes the directory cache to one `toSSG` call and adds a repeated-run test. Hono maintainer `yusukebe` approved the fix; the PR’s available CI checks succeeded.

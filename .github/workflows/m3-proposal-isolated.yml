@@ -6,12 +6,14 @@ on:
       - codex/m3-ho008-ssg-case
       - codex/m3-ho010-ssg-case
       - codex/fw008-candidates
+      - codex/m3-ho012-test-quality-replay
     paths:
       - ".github/workflows/m3-proposal-isolated.yml"
       - "benchmarks/cases/pl001/**"
       - "benchmarks/cases/pl002/**"
       - "benchmarks/cases/ho008/**"
       - "benchmarks/cases/ho010/**"
+      - "benchmarks/cases/ho012/**"
       - "benchmarks/cases/fw007/**"
       - "benchmarks/cases/fw008/**"
       - "benchmarks/sandbox/**"
@@ -26,7 +28,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pl001:
-    name: PL-001, PL-002, HO-008, HO-010, FW-007, and FW-008 isolated proposals
+    name: PL-001, PL-002, HO-008, HO-010, HO-012, FW-007, and FW-008 isolated proposals
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -40,6 +42,8 @@ jobs:
       HO008_FIXED: 68c98e257100209110ae07cd84b7ef631fc462f9
       HO010_BASE: edd138ee3049749190de3dcd7e32d7bcbf224e41
       HO010_FIXED: bcf5a8d596b17c04f4fdfd7f6f8212cf00b029f0
+      HO012_BASE: d21b2d8711dc2f88e45d86bf0fdbc0d910288965
+      HO012_FIXED: 0623157f05a2e5578981705d9083bf226dd4ba46
       FW007_BASE: eaff726a68c629c1aedc99f96b3c4b95dfdb38d1
       FW007_FIXED: e6860c59fcf46653d690bb5890b189732023d5b9
       FW008_BASE: e6860c59fcf46653d690bb5890b189732023d5b9
@@ -67,6 +71,12 @@ jobs:
           test "$(git -C "$root/hono" rev-parse refs/benchmarks/ho008/fixed)" = "$HO008_FIXED"
           git -C "$root/hono" fetch --quiet --no-tags origin refs/pull/5381/head:refs/benchmarks/ho010/fixed
           test "$(git -C "$root/hono" rev-parse refs/benchmarks/ho010/fixed)" = "$HO010_FIXED"
+          git -C "$root/hono" fetch --quiet --no-tags origin refs/pull/5786/head:refs/benchmarks/ho012/fixed
+          test "$(git -C "$root/hono" rev-parse refs/benchmarks/ho012/fixed)" = "$HO012_FIXED"
+          git -C "$root/hono" cat-file -e "$HO012_BASE^{commit}"
+          git -C "$root/hono" merge-base --is-ancestor "$HO012_BASE" "$HO012_FIXED"
+          test "$(git -C "$root/hono" rev-parse "$HO012_BASE:src/jsx/components.test.tsx")" = "1d7b111ca1f02f49dc4f40d67aeb300cbd4c4f2b"
+          test "$(git -C "$root/hono" rev-parse "$HO012_FIXED:src/jsx/components.test.tsx")" = "2b7d0761b7c5e75fafd7aae847df017734907e2d"
           git clone --quiet https://github.com/fastify/fastify.git "$root/fastify"
           git -C "$root/fastify" fetch --quiet --no-tags origin refs/pull/7054/head:refs/benchmarks/fw008/fixed
           test "$(git -C "$root/fastify" rev-parse refs/benchmarks/fw008/fixed)" = "$FW008_FIXED"
@@ -87,6 +97,8 @@ jobs:
           git -C "$root/hono" worktree add --detach "$root/hono-ho008-fixed" "$HO008_FIXED"
           git -C "$root/hono" worktree add --detach "$root/hono-ho010-defective" "$HO010_BASE"
           git -C "$root/hono" worktree add --detach "$root/hono-ho010-fixed" "$HO010_FIXED"
+          git -C "$root/hono" worktree add --detach "$root/hono-ho012-defective" "$HO012_BASE"
+          git -C "$root/hono" worktree add --detach "$root/hono-ho012-fixed" "$HO012_FIXED"
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw008-defective" "$FW008_BASE"
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw008-fixed" "$FW008_FIXED"
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw007-defective" "$FW007_BASE"
@@ -102,6 +114,8 @@ jobs:
           test -z "$(git -C "$root/hono-ho008-fixed" status --porcelain=v1)"
           test -z "$(git -C "$root/hono-ho010-defective" status --porcelain=v1)"
           test -z "$(git -C "$root/hono-ho010-fixed" status --porcelain=v1)"
+          test -z "$(git -C "$root/hono-ho012-defective" status --porcelain=v1)"
+          test -z "$(git -C "$root/hono-ho012-fixed" status --porcelain=v1)"
           if [ -f benchmarks/cases/fw008/tooling/package-lock.json ]; then
             npm ci --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/fw008/tooling
           else
@@ -131,6 +145,7 @@ jobs:
           pl002_result="$RUNNER_TEMP/lumi-m3-pl002-result.json"
           ho008_result="$RUNNER_TEMP/lumi-m3-ho008-result.json"
           ho010_result="$RUNNER_TEMP/lumi-m3-ho010-result.json"
+          ho012_result="$RUNNER_TEMP/lumi-m3-ho012-result.json"
           fw007_result="$RUNNER_TEMP/lumi-m3-fw007-result.json"
           fw008_result="$RUNNER_TEMP/lumi-m3-fw008-result.json"
           docker image inspect --format 'worker image: {{.Id}}' lumi-m3-proposal-worker
@@ -169,16 +184,17 @@ jobs:
           run_case "$PL002_BASE" "$PL002_FIXED" p-limit-pl002-defective p-limit-pl002-fixed benchmarks/cases/pl002/proposal.json "$pl002_result"
           run_case "$HO008_BASE" "$HO008_FIXED" hono-ho008-defective hono-ho008-fixed benchmarks/cases/ho008/proposal.json "$ho008_result"
           run_case "$HO010_BASE" "$HO010_FIXED" hono-ho010-defective hono-ho010-fixed benchmarks/cases/ho010/proposal.json "$ho010_result"
+          run_case "$HO012_BASE" "$HO012_FIXED" hono-ho012-defective hono-ho012-fixed benchmarks/cases/ho012/proposal.json "$ho012_result"
           run_case "$FW007_BASE" "$FW007_FIXED" fastify-fw007-defective fastify-fw007-fixed benchmarks/cases/fw007/proposal.json "$fw007_result"
           run_case "$FW008_BASE" "$FW008_FIXED" fastify-fw008-defective fastify-fw008-fixed benchmarks/cases/fw008/proposal.json "$fw008_result"
-          cat "$pl001_result" "$pl002_result" "$ho008_result" "$ho010_result" "$fw007_result" "$fw008_result"
-          python3 - "$pl001_result" "$PL001_BASE" "$PL001_FIXED" "$pl002_result" "$PL002_BASE" "$PL002_FIXED" "$ho008_result" "$HO008_BASE" "$HO008_FIXED" "$ho010_result" "$HO010_BASE" "$HO010_FIXED" "$fw007_result" "$FW007_BASE" "$FW007_FIXED" "$fw008_result" "$FW008_BASE" "$FW008_FIXED" <<'PY'
+          cat "$pl001_result" "$pl002_result" "$ho008_result" "$ho010_result" "$ho012_result" "$fw007_result" "$fw008_result"
+          python3 - "$pl001_result" "$PL001_BASE" "$PL001_FIXED" "$pl002_result" "$PL002_BASE" "$PL002_FIXED" "$ho008_result" "$HO008_BASE" "$HO008_FIXED" "$ho010_result" "$HO010_BASE" "$HO010_FIXED" "$ho012_result" "$HO012_BASE" "$HO012_FIXED" "$fw007_result" "$FW007_BASE" "$FW007_FIXED" "$fw008_result" "$FW008_BASE" "$FW008_FIXED" <<'PY'
           import json
           import sys
           from pathlib import Path
 
           values = sys.argv[1:]
-          cases = [("PL-001", *values[:3]), ("PL-002", *values[3:6]), ("HO-008", *values[6:9]), ("HO-010", *values[9:12]), ("FW-007", *values[12:15]), ("FW-008", *values[15:])]
+          cases = [("PL-001", *values[:3]), ("PL-002", *values[3:6]), ("HO-008", *values[6:9]), ("HO-010", *values[9:12]), ("HO-012", *values[12:15]), ("FW-007", *values[15:18]), ("FW-008", *values[18:])]
           for name, result_path, base, fixed in cases:
               result = json.loads(Path(result_path).read_text(encoding="utf-8"))
               if result.get("verdict") != "proposal-demonstrated":
@@ -242,6 +258,7 @@ jobs:
             ${{ runner.temp }}/lumi-m3-pl002-result.json
             ${{ runner.temp }}/lumi-m3-ho008-result.json
             ${{ runner.temp }}/lumi-m3-ho010-result.json
+            ${{ runner.temp }}/lumi-m3-ho012-result.json
             ${{ runner.temp }}/lumi-m3-fw007-result.json
             ${{ runner.temp }}/lumi-m3-fw008-result.json
             ${{ runner.temp }}/lumi-m3-fw008-tooling-package-lock.json

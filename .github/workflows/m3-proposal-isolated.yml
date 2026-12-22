@@ -9,6 +9,7 @@ on:
       - codex/m3-ho012-test-quality-replay
       - codex/m3-fw009-response-schema-whitespace
       - codex/m3-fw010-notfound-prehandler
+      - codex/m3-ex003-control-smoke
     paths:
       - ".github/workflows/m3-proposal-isolated.yml"
       - "benchmarks/cases/pl001/**"
@@ -20,6 +21,7 @@ on:
       - "benchmarks/cases/fw008/**"
       - "benchmarks/cases/fw009/**"
       - "benchmarks/cases/fw010/**"
+      - "benchmarks/cases/ex003/**"
       - "benchmarks/sandbox/**"
       - "benchmarks/README.md"
       - "benchmarks/candidates.md"
@@ -32,7 +34,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pl001:
-    name: PL-001, PL-002, HO-008, HO-010, HO-012, FW-007, FW-008, FW-009, and FW-010 isolated proposals
+    name: PL-001, PL-002, HO-008, HO-010, HO-012, FW-007, FW-008, FW-009, FW-010, and EX-003 isolated proposals
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -56,11 +58,18 @@ jobs:
       FW009_FIXED: 5229d337e32d9144f5b5ab5db77e2f563bbd8edd
       FW010_BASE: 9334d07129589f7340adfa4729ebe6c55e34bbfd
       FW010_FIXED: 4176096a31f5b4c31512c36f578b08a596a72435
+      EX003_BASE: 023767fe9872e029271df1418f73401bff20ff40
+      EX003_FIXED: b9d2d1ff81ad55b4e6a6a09e62072f4159a8fc9b
+      EXC11_FIXED: 85cc7f5649cd610f08bae544d5a889a463607431
+      EXC12_FIXED: 94869c7b92fa35aca11f07eb10fe5862048d659e
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
       - name: Prepare exact proposal worktrees and test tooling
         id: prepare
         shell: bash
@@ -131,6 +140,27 @@ jobs:
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw009-fixed" "$FW009_FIXED"
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw010-defective" "$FW010_BASE"
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw010-fixed" "$FW010_FIXED"
+          git clone --quiet https://github.com/expressjs/express.git "$root/express"
+          git -C "$root/express" fetch --quiet --no-tags origin refs/pull/7459/head:refs/benchmarks/ex003/fixed
+          test "$(git -C "$root/express" rev-parse refs/benchmarks/ex003/fixed)" = "$EX003_FIXED"
+          git -C "$root/express" fetch --quiet --no-tags origin refs/pull/6073/head:refs/benchmarks/exc11/fixed
+          test "$(git -C "$root/express" rev-parse refs/benchmarks/exc11/fixed)" = "$EXC11_FIXED"
+          git -C "$root/express" fetch --quiet --no-tags origin refs/pull/4885/head:refs/benchmarks/exc12/fixed
+          test "$(git -C "$root/express" rev-parse refs/benchmarks/exc12/fixed)" = "$EXC12_FIXED"
+          git -C "$root/express" cat-file -e "$EX003_BASE^{commit}"
+          git -C "$root/express" merge-base --is-ancestor "$EX003_BASE" "$EX003_FIXED"
+          test "$(git -C "$root/express" rev-parse "$EX003_BASE:lib/response.js")" = "bc6724348906093fff171124b21e52da34fcceba"
+          test "$(git -C "$root/express" rev-parse "$EX003_BASE:test/res.send.js")" = "f38ffde97769fd0355e6d4a002f3a10a2b6203cb"
+          test "$(git -C "$root/express" rev-parse "$EX003_FIXED:lib/response.js")" = "e3c309744fbb339dc737a6e48d2e4d7916ec7c2c"
+          test "$(git -C "$root/express" rev-parse "$EX003_FIXED:test/res.send.js")" = "e765c8c60c1fed466d00d3eb8b444a36819b233c"
+          test "$(git -C "$root/express" rev-parse "$EXC11_FIXED:lib/response.js")" = "b1dfcb2335081f981e27195b3e274835ffe80a5a"
+          test "$(git -C "$root/express" rev-parse "$EXC11_FIXED:test/res.sendFile.js")" = "63ad5558b5778c9bbe0ebd3317aedd841bb41300"
+          test "$(git -C "$root/express" rev-parse "$EXC12_FIXED:lib/response.js")" = "9362d0ed5dd45cbde80a7216dee4ed3b416dcfa1"
+          test "$(git -C "$root/express" rev-parse "$EXC12_FIXED:test/res.links.js")" = "40665fd558a5d2025f681d04c1103f79cbea2af3"
+          git -C "$root/express" worktree add --detach "$root/express-ex003-defective" "$EX003_BASE"
+          git -C "$root/express" worktree add --detach "$root/express-ex003-fixed" "$EX003_FIXED"
+          git -C "$root/express" worktree add --detach "$root/express-exc11-control" "$EXC11_FIXED"
+          git -C "$root/express" worktree add --detach "$root/express-exc12-control" "$EXC12_FIXED"
           npm ci --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/ho008/tooling
           for project in "$root/p-limit-defective" "$root/p-limit-fixed" "$root/p-limit-pl002-defective" "$root/p-limit-pl002-fixed"; do
             npm --prefix "$project" install --ignore-scripts --no-audit --no-fund --no-save --package-lock=false --omit=dev yocto-queue@1.2.2
@@ -161,6 +191,13 @@ jobs:
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw009-fixed/node_modules"
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw010-defective/node_modules"
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw010-fixed/node_modules"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/ex003/tooling
+          cp benchmarks/cases/ex003/tooling/package-lock.json "$RUNNER_TEMP/lumi-m3-ex003-tooling-package-lock.json"
+          sha256sum "$RUNNER_TEMP/lumi-m3-ex003-tooling-package-lock.json"
+          for project in express-ex003-defective express-ex003-fixed express-exc11-control express-exc12-control; do
+            cp -a benchmarks/cases/ex003/tooling/node_modules "$root/$project/node_modules"
+            test -z "$(git -C "$root/$project" status --porcelain=v1)"
+          done
           test -z "$(git -C "$root/fastify-fw008-defective" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw008-fixed" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw007-defective" status --porcelain=v1)"
@@ -169,6 +206,9 @@ jobs:
           test -z "$(git -C "$root/fastify-fw009-fixed" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw010-defective" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw010-fixed" status --porcelain=v1)"
+          for project in express-ex003-defective express-ex003-fixed express-exc11-control express-exc12-control; do
+            test -z "$(git -C "$root/$project" status --porcelain=v1)"
+          done
       - name: Build pinned isolated worker image
         run: docker build --pull --tag lumi-m3-proposal-worker --file benchmarks/sandbox/Dockerfile benchmarks/sandbox
       - name: Run proposals in restricted no-network containers
@@ -186,6 +226,10 @@ jobs:
           fw008_result="$RUNNER_TEMP/lumi-m3-fw008-result.json"
           fw009_result="$RUNNER_TEMP/lumi-m3-fw009-result.json"
           fw010_result="$RUNNER_TEMP/lumi-m3-fw010-result.json"
+          ex003_result="$RUNNER_TEMP/lumi-m3-ex003-result.json"
+          ex003_c11_json="$RUNNER_TEMP/lumi-m3-exc11-control.json"
+          ex003_c12_json="$RUNNER_TEMP/lumi-m3-exc12-control.json"
+          ex003_controls="$RUNNER_TEMP/lumi-m3-ex003-controls.json"
           docker image inspect --format 'worker image: {{.Id}}' lumi-m3-proposal-worker
           run_case() {
             local base_sha="$1" fixed_sha="$2" defective_dir="$3" fixed_dir="$4" proposal="$5" result="$6"
@@ -218,6 +262,68 @@ jobs:
               lumi-m3-proposal-worker \
               -ec 'echo "worker node: $(node --version)" >&2; echo "worker git: $(git --version)" >&2; exec node /lumi/bin/lumi-verify.mjs regression-test --base-dir "$WORKER_ROOT/$DEFECTIVE_DIR" --fixed-dir "$WORKER_ROOT/$FIXED_DIR" --base "$BASE_SHA" --fixed "$FIXED_SHA" --proposal "$PROPOSAL_PATH" --trust-project --json' > "$result"
           }
+          run_express_control() {
+            local project="$1" control_sha="$2" test_file="$3" test_name="$4" json_result="$5"
+            docker run --rm \
+              --network none \
+              --read-only \
+              --tmpfs /tmp/lumi-worker-tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777 \
+              --pids-limit 64 \
+              --memory 512m \
+              --cpus 1 \
+              --cap-drop ALL \
+              --security-opt no-new-privileges=true \
+              --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp/lumi-worker-tmp \
+              --env TMPDIR=/tmp/lumi-worker-tmp \
+              --env TMP=/tmp/lumi-worker-tmp \
+              --env TEMP=/tmp/lumi-worker-tmp \
+              --env NODE_PATH=/lumi-ex003-tools/node_modules \
+              --env WORKER_ROOT="$root" \
+              --env PROJECT_DIR="$project" \
+              --env CONTROL_SHA="$control_sha" \
+              --env CONTROL_TEST="$test_file" \
+              --env CONTROL_GREP="$test_name" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ex003/tooling,dst=/lumi-ex003-tools,readonly" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
+              --mount "type=bind,src=$root,dst=$root,readonly" \
+              --workdir "$root/$project" \
+              --entrypoint /bin/sh \
+              lumi-m3-proposal-worker \
+              -ec 'test "$(git rev-parse HEAD)" = "$CONTROL_SHA"; echo "worker node: $(node --version)" >&2; exec node /lumi-ex003-tools/node_modules/mocha/bin/mocha.js --require test/support/env --reporter json --check-leaks --grep "$CONTROL_GREP" "$CONTROL_TEST"' > "$json_result"
+          }
+          run_express_case() {
+            local base_sha="$1" fixed_sha="$2" defective_dir="$3" fixed_dir="$4" proposal="$5" result="$6"
+            docker run --rm \
+              --network none \
+              --read-only \
+              --tmpfs /tmp/lumi-worker-tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777 \
+              --pids-limit 64 \
+              --memory 512m \
+              --cpus 1 \
+              --cap-drop ALL \
+              --security-opt no-new-privileges=true \
+              --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp/lumi-worker-tmp \
+              --env TMPDIR=/tmp/lumi-worker-tmp \
+              --env TMP=/tmp/lumi-worker-tmp \
+              --env TEMP=/tmp/lumi-worker-tmp \
+              --env NODE_PATH=/lumi-ex003-tools/node_modules \
+              --env GIT_OPTIONAL_LOCKS=0 \
+              --env WORKER_ROOT="$root" \
+              --env BASE_SHA="$base_sha" \
+              --env FIXED_SHA="$fixed_sha" \
+              --env DEFECTIVE_DIR="$defective_dir" \
+              --env FIXED_DIR="$fixed_dir" \
+              --env PROPOSAL_PATH="/lumi/$proposal" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ex003/tooling,dst=/lumi-ex003-tools,readonly" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
+              --mount "type=bind,src=$root,dst=$root,readonly" \
+              --workdir /lumi \
+              --entrypoint /bin/sh \
+              lumi-m3-proposal-worker \
+              -ec 'echo "worker node: $(node --version)" >&2; echo "worker git: $(git --version)" >&2; exec node /lumi/bin/lumi-verify.mjs regression-test --base-dir "$WORKER_ROOT/$DEFECTIVE_DIR" --fixed-dir "$WORKER_ROOT/$FIXED_DIR" --base "$BASE_SHA" --fixed "$FIXED_SHA" --proposal "$PROPOSAL_PATH" --trust-project --json' > "$result"
+          }
           run_case "$PL001_BASE" "$PL001_FIXED" p-limit-defective p-limit-fixed benchmarks/cases/pl001/proposal.json "$pl001_result"
           run_case "$PL002_BASE" "$PL002_FIXED" p-limit-pl002-defective p-limit-pl002-fixed benchmarks/cases/pl002/proposal.json "$pl002_result"
           run_case "$HO008_BASE" "$HO008_FIXED" hono-ho008-defective hono-ho008-fixed benchmarks/cases/ho008/proposal.json "$ho008_result"
@@ -227,14 +333,48 @@ jobs:
           run_case "$FW008_BASE" "$FW008_FIXED" fastify-fw008-defective fastify-fw008-fixed benchmarks/cases/fw008/proposal.json "$fw008_result"
           run_case "$FW009_BASE" "$FW009_FIXED" fastify-fw009-defective fastify-fw009-fixed benchmarks/cases/fw009/proposal.json "$fw009_result"
           run_case "$FW010_BASE" "$FW010_FIXED" fastify-fw010-defective fastify-fw010-fixed benchmarks/cases/fw010/proposal.json "$fw010_result"
-          cat "$pl001_result" "$pl002_result" "$ho008_result" "$ho010_result" "$ho012_result" "$fw007_result" "$fw008_result" "$fw009_result" "$fw010_result"
-          python3 - "$pl001_result" "$PL001_BASE" "$PL001_FIXED" "$pl002_result" "$PL002_BASE" "$PL002_FIXED" "$ho008_result" "$HO008_BASE" "$HO008_FIXED" "$ho010_result" "$HO010_BASE" "$HO010_FIXED" "$ho012_result" "$HO012_BASE" "$HO012_FIXED" "$fw007_result" "$FW007_BASE" "$FW007_FIXED" "$fw008_result" "$FW008_BASE" "$FW008_FIXED" "$fw009_result" "$FW009_BASE" "$FW009_FIXED" "$fw010_result" "$FW010_BASE" "$FW010_FIXED" <<'PY'
+          run_express_control express-exc11-control "$EXC11_FIXED" test/res.sendFile.js 'should disable the ETag function if requested' "$ex003_c11_json"
+          run_express_control express-exc12-control "$EXC12_FIXED" test/res.links.js 'should set multiple links for single rel' "$ex003_c12_json"
+          python3 - "$ex003_c11_json" "$EXC11_FIXED" "$ex003_c12_json" "$EXC12_FIXED" "$ex003_controls" "$RUNNER_TEMP/lumi-m3-ex003-tooling-package-lock.json" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+
+          c11_path, c11_revision, c12_path, c12_revision, result_path, lock_path = sys.argv[1:]
+          controls = []
+          for control_id, path, revision, expected_name in (
+              ("EX-C11", c11_path, c11_revision, "should disable the ETag function if requested"),
+              ("EX-C12", c12_path, c12_revision, "should set multiple links for single rel"),
+          ):
+              raw = Path(path).read_bytes()
+              result = json.loads(raw.decode("utf-8"))
+              stats = result.get("stats", {})
+              tests = result.get("tests", [])
+              if stats.get("tests") != 1 or stats.get("passes") != 1 or stats.get("failures") or stats.get("pending"):
+                  raise SystemExit(control_id + " did not run exactly one passing upstream test")
+              if len(tests) != 1 or expected_name not in tests[0].get("fullTitle", ""):
+                  raise SystemExit(control_id + " output does not name the expected upstream test")
+              controls.append({
+                  "id": control_id,
+                  "revision": revision,
+                  "testName": expected_name,
+                  "stats": stats,
+                  "resultSha256": hashlib.sha256(raw).hexdigest(),
+              })
+          lock_bytes = Path(lock_path).read_bytes()
+          Path(result_path).write_text(json.dumps({"validation": "isolated-targeted-control-tests", "network": "none", "nodeVersion": "v22.14.0", "toolingLockSha256": hashlib.sha256(lock_bytes).hexdigest(), "controls": controls}, indent=2) + "\n", encoding="utf-8")
+          print("isolated EX-C11 and EX-C12 targeted tests passed in the no-network worker")
+          PY
+          run_express_case "$EX003_BASE" "$EX003_FIXED" express-ex003-defective express-ex003-fixed benchmarks/cases/ex003/proposal.json "$ex003_result"
+          cat "$pl001_result" "$pl002_result" "$ho008_result" "$ho010_result" "$ho012_result" "$fw007_result" "$fw008_result" "$fw009_result" "$fw010_result" "$ex003_result" "$ex003_controls"
+          python3 - "$pl001_result" "$PL001_BASE" "$PL001_FIXED" "$pl002_result" "$PL002_BASE" "$PL002_FIXED" "$ho008_result" "$HO008_BASE" "$HO008_FIXED" "$ho010_result" "$HO010_BASE" "$HO010_FIXED" "$ho012_result" "$HO012_BASE" "$HO012_FIXED" "$fw007_result" "$FW007_BASE" "$FW007_FIXED" "$fw008_result" "$FW008_BASE" "$FW008_FIXED" "$fw009_result" "$FW009_BASE" "$FW009_FIXED" "$fw010_result" "$FW010_BASE" "$FW010_FIXED" "$ex003_result" "$EX003_BASE" "$EX003_FIXED" <<'PY'
           import json
           import sys
           from pathlib import Path
 
           values = sys.argv[1:]
-          cases = [("PL-001", *values[:3]), ("PL-002", *values[3:6]), ("HO-008", *values[6:9]), ("HO-010", *values[9:12]), ("HO-012", *values[12:15]), ("FW-007", *values[15:18]), ("FW-008", *values[18:21]), ("FW-009", *values[21:24]), ("FW-010", *values[24:])]
+          cases = [("PL-001", *values[:3]), ("PL-002", *values[3:6]), ("HO-008", *values[6:9]), ("HO-010", *values[9:12]), ("HO-012", *values[12:15]), ("FW-007", *values[15:18]), ("FW-008", *values[18:21]), ("FW-009", *values[21:24]), ("FW-010", *values[24:27]), ("EX-003", *values[27:])]
           for name, result_path, base, fixed in cases:
               result = json.loads(Path(result_path).read_text(encoding="utf-8"))
               if result.get("verdict") != "proposal-demonstrated":
@@ -289,6 +429,36 @@ jobs:
           debug_case hono-ho008-fixed benchmarks/cases/ho008/case.mjs LUMI_HO008_DIAGNOSTIC
           debug_case hono-ho010-defective benchmarks/cases/ho010/case.mjs LUMI_HO010_DIAGNOSTIC
           debug_case hono-ho010-fixed benchmarks/cases/ho010/case.mjs LUMI_HO010_DIAGNOSTIC
+          debug_express() {
+            local project="$1"
+            local tap_result="$RUNNER_TEMP/lumi-m3-ex003-$project.tap"
+            docker run --rm \
+              --network none \
+              --read-only \
+              --tmpfs /tmp/lumi-worker-tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777 \
+              --pids-limit 64 \
+              --memory 512m \
+              --cpus 1 \
+              --cap-drop ALL \
+              --security-opt no-new-privileges=true \
+              --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp/lumi-worker-tmp \
+              --env TMPDIR=/tmp/lumi-worker-tmp \
+              --env TMP=/tmp/lumi-worker-tmp \
+              --env TEMP=/tmp/lumi-worker-tmp \
+              --env NODE_PATH=/lumi-ex003-tools/node_modules \
+              --env LUMI_PROPOSAL_ROOT="$root/$project" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ex003/tooling,dst=/lumi-ex003-tools,readonly" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
+              --mount "type=bind,src=$root,dst=$root,readonly" \
+              --workdir "$root/$project" \
+              --entrypoint /bin/sh \
+              lumi-m3-proposal-worker \
+              -ec 'exec node --test /lumi/benchmarks/cases/ex003/case.mjs' > "$tap_result" 2>&1 || true
+            cat "$tap_result"
+          }
+          debug_express express-ex003-defective
+          debug_express express-ex003-fixed
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -303,6 +473,13 @@ jobs:
             ${{ runner.temp }}/lumi-m3-fw008-result.json
             ${{ runner.temp }}/lumi-m3-fw009-result.json
             ${{ runner.temp }}/lumi-m3-fw010-result.json
+            ${{ runner.temp }}/lumi-m3-ex003-result.json
+            ${{ runner.temp }}/lumi-m3-ex003-controls.json
+            ${{ runner.temp }}/lumi-m3-exc11-control.json
+            ${{ runner.temp }}/lumi-m3-exc12-control.json
+            ${{ runner.temp }}/lumi-m3-ex003-tooling-package-lock.json
+            ${{ runner.temp }}/lumi-m3-ex003-express-ex003-defective.tap
+            ${{ runner.temp }}/lumi-m3-ex003-express-ex003-fixed.tap
             ${{ runner.temp }}/lumi-m3-fw008-tooling-package-lock.json
           if-no-files-found: ignore
           retention-days: 14

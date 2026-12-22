@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "express-send-preserves-etag-with-chunked-transfer-encoding",
+  "requirement": "When res.send sends a body with a pre-existing Transfer-Encoding: chunked header, it must omit Content-Length and still generate the automatic ETag.",
+  "requirementSource": "https://github.com/expressjs/express/pull/7459",
+  "requirementReviewer": "Two Express maintainers approved PR #7459; independent M3 adjudication is pending.",
+  "testFile": "case.mjs"
+}

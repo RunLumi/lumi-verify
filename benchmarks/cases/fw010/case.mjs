@@ -4,7 +4,7 @@ import {execFileSync, spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 
 const base = '9334d07129589f7340adfa4729ebe6c55e34bbfd';
-const fixed = 'f67337e29dba145ac97d1c08b585fbbc339648ed';
+const fixed = '4176096a31f5b4c31512c36f578b08a596a72435';
 const behaviorTest = `import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 

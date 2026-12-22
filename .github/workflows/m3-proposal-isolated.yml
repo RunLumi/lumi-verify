@@ -55,7 +55,7 @@ jobs:
       FW009_BASE: d1133d7eac09e075ccfd3b947f6a6e25d727d4d4
       FW009_FIXED: 5229d337e32d9144f5b5ab5db77e2f563bbd8edd
       FW010_BASE: 9334d07129589f7340adfa4729ebe6c55e34bbfd
-      FW010_FIXED: f67337e29dba145ac97d1c08b585fbbc339648ed
+      FW010_FIXED: 4176096a31f5b4c31512c36f578b08a596a72435
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,8 +90,8 @@ jobs:
           test "$(git -C "$root/fastify" rev-parse refs/benchmarks/fw008/fixed)" = "$FW008_FIXED"
           git -C "$root/fastify" fetch --quiet --no-tags origin refs/pull/6685/head:refs/benchmarks/fw009/fixed
           test "$(git -C "$root/fastify" rev-parse refs/benchmarks/fw009/fixed)" = "$FW009_FIXED"
-          git -C "$root/fastify" fetch --quiet --no-tags origin refs/pull/6965/head:refs/benchmarks/fw010/fixed
-          test "$(git -C "$root/fastify" rev-parse refs/benchmarks/fw010/fixed)" = "$FW010_FIXED"
+          git -C "$root/fastify" fetch --quiet --no-tags origin refs/heads/main:refs/benchmarks/fw010/main
+          git -C "$root/fastify" merge-base --is-ancestor "$FW010_FIXED" refs/benchmarks/fw010/main
           git -C "$root/fastify" cat-file -e "$FW007_BASE^{commit}"
           git -C "$root/fastify" cat-file -e "$FW007_FIXED^{commit}"
           git -C "$root/fastify" merge-base --is-ancestor "$FW007_BASE" "$FW007_FIXED"

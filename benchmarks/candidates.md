@@ -117,13 +117,14 @@ Keep FW-009 outside the eligible denominator. Independent benchmark adjudication
 
 ## FW-010 — Fastify route-first `callNotFound()` skipped not-found preHandler (provisional related lead)
 
-Fastify remains training data. This is a separate trigger in the 404 handler path from FW-001's HTTP/2 unknown-method fallback; no Lumi or alternative output has been run.
+Fastify remains training data. This is a separate trigger in the 404 handler path from FW-001's HTTP/2 unknown-method fallback. A paired Lumi replay has run; no alternative baseline has been run.
 
 - Fastify PR [#6965](https://github.com/fastify/fastify/pull/6965), base `9334d07129589f7340adfa4729ebe6c55e34bbfd`, PR head `f67337e29dba145ac97d1c08b585fbbc339648ed`, merge `4176096a31f5b4c31512c36f578b08a596a72435`. It changes `lib/four-oh-four.js` (+8/-1) and `test/404s.test.js` (+34/-1): two files, 44 changed lines. Exact base checks had 27 successes / 3 skips; PR-head checks had 22 successes / 8 skips, with no failures. Two maintainers approved the PR.
 - The PR head is based before the recorded PR base; the merged commit descends from the exact base and retains the same source/test blobs. The isolated replay uses the merge commit as its fixed revision to bind the pair to one history.
+- The caller-authored replay in [isolated workflow 50994857929](https://github.com/RunLumi/lumi-verify/actions/runs/50994857929) used Node 22.14.0/Linux x64: one test failed on the base (exit 1, 253 ms) and passed on the merged fix (exit 0, 257 ms), with zero skips/todos/cancellations. [Artifact 17520955435](https://github.com/RunLumi/lumi-verify/actions/runs/50994857929/artifacts/17520955435) result JSON SHA-256: `6465948f3faf22f4dfd0e2f3992e8984cfb1cad47699d429b116002745d0a9c5`.
 - When a route is registered before `setNotFoundHandler()` and invokes `reply.callNotFound()`, the not-found handler's declared `preHandler` must still run. The baseline copied a 404 context before `preReady` populated its hooks. The fix links the route-specific context to the live one while keeping the route's own `onSend`; the regression test checks the preHandler's body mutation.
 
-FW-010 is related to FW-001's 404-hook family and remains a provisional candidate, not a distinct scored defect. No matched controls, alternative result or score exists. Keep Fastify out of blind holdout metrics.
+FW-010 is related to FW-001's 404-hook family and remains a provisional candidate, not a distinct scored defect. The requirement and reviewer are caller-declared and await independent benchmark adjudication. No matched controls, alternative baseline, frozen cohort or score exists. Keep Fastify out of blind holdout metrics.
 
 ## FW-C18 — Fastify Content-Type serializer cache reuse (provisional control lead)
 

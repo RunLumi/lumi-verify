@@ -427,6 +427,7 @@ jobs:
           debug_case hono-ho010-fixed benchmarks/cases/ho010/case.mjs LUMI_HO010_DIAGNOSTIC
           debug_express() {
             local project="$1"
+            local tap_result="$RUNNER_TEMP/lumi-m3-ex003-$project.tap"
             docker run --rm \
               --network none \
               --read-only \
@@ -449,7 +450,8 @@ jobs:
               --workdir "$root/$project" \
               --entrypoint /bin/sh \
               lumi-m3-proposal-worker \
-              -ec 'exec node --test /lumi/benchmarks/cases/ex003/case.mjs' || true
+              -ec 'exec node --test /lumi/benchmarks/cases/ex003/case.mjs' > "$tap_result" 2>&1 || true
+            cat "$tap_result"
           }
           debug_express express-ex003-defective
           debug_express express-ex003-fixed
@@ -472,6 +474,8 @@ jobs:
             ${{ runner.temp }}/lumi-m3-exc11-control.json
             ${{ runner.temp }}/lumi-m3-exc12-control.json
             ${{ runner.temp }}/lumi-m3-ex003-tooling-package-lock.json
+            ${{ runner.temp }}/lumi-m3-ex003-express-ex003-defective.tap
+            ${{ runner.temp }}/lumi-m3-ex003-express-ex003-fixed.tap
             ${{ runner.temp }}/lumi-m3-fw008-tooling-package-lock.json
           if-no-files-found: ignore
           retention-days: 14

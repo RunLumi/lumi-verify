@@ -13,7 +13,7 @@ test('res.send preserves its automatic ETag with a pre-existing chunked Transfer
   assert.ok(root, 'LUMI_PROPOSAL_ROOT is required');
 
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
-  if (revision !== base && revision !== fixed) return;
+  assert.ok(revision === base || revision === fixed, `Unexpected Express revision: ${revision}`);
 
   const requireProject = createRequire(join(root, 'package.json'));
   const express = requireProject(root);
@@ -23,24 +23,7 @@ test('res.send preserves its automatic ETag with a pre-existing chunked Transfer
     response.set('Transfer-Encoding', 'chunked').send('hello');
   });
 
-  let response;
-  try {
-    response = await request(app).get('/');
-  } catch (error) {
-    if (revision === fixed) assert.fail('Fixed Express revision could not serve the expected response: ' + String(error));
-    return;
-  }
-
-  if (revision === base) {
-    const expectedTransport = response.status === 200 &&
-      response.headers['content-length'] === undefined &&
-      response.headers['transfer-encoding'] === 'chunked' &&
-      response.text === 'hello';
-    if (expectedTransport && response.headers.etag !== expectedEtag) {
-      assert.fail('EX003_EXPECTATION: res.send lost its automatic ETag for a chunked response.');
-    }
-    return;
-  }
+  const response = await request(app).get('/');
 
   assert.equal(response.status, 200);
   assert.equal(response.headers['content-length'], undefined);

@@ -47,6 +47,20 @@ The caller-authored source check in `benchmarks/cases/ho012/` failed on the defe
 
 This is a public Hono training/mechanics case. Keep Hono out of blind holdout metrics. No clean control, alternative baseline, independent benchmark adjudication or frozen cohort exists; do not score it.
 
+## HO-005 — Hono Server-Timing must honor precision zero (provisional, pair not frozen)
+
+This MIT candidate is based on Hono [PR #5363](https://github.com/honojs/hono/pull/5363). The exact base is `90e1b948467961718afd3ae34af9dee582b42248`; the exact PR head is `1f5941eafcac97d1fa9ccb1834e776706da939e8`; the merged commit is `edae2bf701e37e49f4603e9ce62d7466624e3ed4`. It changes `src/middleware/timing/index.test.ts` and `src/middleware/timing/timing.ts`: two files and 93 changed lines. The exact PR head's source and test blobs are `405093edb9ff0b1dc99ec3557bb6db069dfc7c28` and `b5cf53e113e0cb86d49f1c3b4cd28410b9089b70`; the base blobs are `bae9b5a6d9ae6915b6e5d325195395aff8edb911` and `ab928b88aa38c6c7b5166d9efedd100e1d6036e6`.
+
+The upstream tests and two Hono maintainers support the narrow expectation: `setMetric(c, 'value', 23.86, undefined, 0)` emits `value;dur=24`; the baseline's `precision || 1` emits `value;dur=23.9`. The fix uses `precision ?? 1`. The PR-head check API returned zero check runs and zero commit statuses. The merged commit has the same timing source blob as the PR head but a later test-file blob. The case is pre-registered; no Lumi or alternative output has been viewed or run.
+
+The control screen was completed before any Lumi or alternative output:
+
+- HO-C15 / Hono [PR #4519](https://github.com/honojs/hono/pull/4519), base `e87c770467860eac33305a667e7578072b3812fc`, PR head `531898fdb20316bf5de572954d337ee945bf599c`, merge `44bb7bb08ab0c6f52e27e59fc2680713b577f72b`. This additive `wrapTime` feature changes the same timing source and test subsystem: three files, 68 changed lines. Hono maintainer `yusukebe` approved it. Exclude it as a clean control: `wrapTime` forwards its optional precision through `endTime` to the same `setMetric` path, so the HO-005 precision-zero defect also affects this feature. The PR head and merge have no check runs or status contexts.
+- HO-C16 / Hono [PR #4991](https://github.com/honojs/hono/pull/4991), base `8e2cccc2fb3899519e43c774d0626cebaf79fe5a`, PR head `9c6cada410f0ce2eebdb4d4f497070a3c9705408`, merge `5ef800ee4500bbf5f270bba2d9b7d2b743eb3ddb64b6`. It changes the same timing source and tests: two files, 124 changed lines. The implementation change wraps the existing `endTime` callback body in braces; added tests cover `autoEnd`, `enabled`, totals, and the Date fallback. Exact PR-head workflow 26786553682 passed Node 20/22/24, Bun, Deno, workerd, adapters, coverage, and PR type/bundle checks; publish and main-only checks were skipped. Hono maintainer `yusukebe` approved it. It remains one provisional clean-control lead.
+- HO-C17 / Hono [PR #2359](https://github.com/honojs/hono/pull/2359) adds a function-valued `crossOrigin` option and tests. It changes four files, including generated Deno output and a lockfile, against HO-005's two files. The two-file difference exceeds the matching rule; exclude it.
+
+HO-C16 is the only provisional control from this screen. No second eligible control is registered or frozen. Keep HO-005 unscored and Hono out of blind holdout metrics. Do not run Lumi or an alternative on the candidate until two controls pass the existing match rules.
+
 ## HO-010 — Hono SSG must recreate removed output directories (public training/mechanics case)
 
 This MIT case is based on Hono [PR #5381](https://github.com/honojs/hono/pull/5381), merged as `7852e0a1e07f1d686f78f91589c7f9b573ca8bae`. The defective base is `edd138ee3049749190de3dcd7e32d7bcbf224e41`; the fixed PR head is `bcf5a8d596b17c04f4fdfd7f6f8212cf00b029f0`. The PR author reports that `toSSG` passed once, then failed with `ENOENT` after its output directory was removed and the same process ran it again. The patch scopes the directory cache to one `toSSG` call and adds a repeated-run test. Hono maintainer `yusukebe` approved the fix; the PR’s available CI checks succeeded.

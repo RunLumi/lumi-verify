@@ -425,6 +425,34 @@ jobs:
           debug_case hono-ho008-fixed benchmarks/cases/ho008/case.mjs LUMI_HO008_DIAGNOSTIC
           debug_case hono-ho010-defective benchmarks/cases/ho010/case.mjs LUMI_HO010_DIAGNOSTIC
           debug_case hono-ho010-fixed benchmarks/cases/ho010/case.mjs LUMI_HO010_DIAGNOSTIC
+          debug_express() {
+            local project="$1"
+            docker run --rm \
+              --network none \
+              --read-only \
+              --tmpfs /tmp/lumi-worker-tmp:rw,nosuid,nodev,noexec,size=64m,mode=1777 \
+              --pids-limit 64 \
+              --memory 512m \
+              --cpus 1 \
+              --cap-drop ALL \
+              --security-opt no-new-privileges=true \
+              --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp/lumi-worker-tmp \
+              --env TMPDIR=/tmp/lumi-worker-tmp \
+              --env TMP=/tmp/lumi-worker-tmp \
+              --env TEMP=/tmp/lumi-worker-tmp \
+              --env NODE_PATH=/lumi-ex003-tools/node_modules \
+              --env LUMI_PROPOSAL_ROOT="$root/$project" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/cases/ex003/tooling,dst=/lumi-ex003-tools,readonly" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/lumi,readonly" \
+              --mount "type=bind,src=$root,dst=$root,readonly" \
+              --workdir "$root/$project" \
+              --entrypoint /bin/sh \
+              lumi-m3-proposal-worker \
+              -ec 'exec node --test /lumi/benchmarks/cases/ex003/case.mjs' || true
+          }
+          debug_express express-ex003-defective
+          debug_express express-ex003-fixed
       - uses: actions/upload-artifact@v4
         if: always()
         with:

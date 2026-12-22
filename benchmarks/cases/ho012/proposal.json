@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "hono-fallback-render-error-test-observes-boundary-callback",
+  "requirement": "The fallbackRender no-error test must connect ErrorBoundary.onError to the errors array it asserts, so an unexpected boundary error cannot leave the assertion vacuously green.",
+  "requirementSource": "https://github.com/honojs/hono/issues/5785 and https://github.com/honojs/hono/pull/5786",
+  "requirementReviewer": "Hono maintainer yusukebe approved PR #5786; independent benchmark review is pending.",
+  "testFile": "case.mjs"
+}

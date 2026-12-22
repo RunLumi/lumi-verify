@@ -7,6 +7,7 @@ on:
       - codex/m3-ho010-ssg-case
       - codex/fw008-candidates
       - codex/m3-ho012-test-quality-replay
+      - codex/m3-fw009-response-schema-whitespace
     paths:
       - ".github/workflows/m3-proposal-isolated.yml"
       - "benchmarks/cases/pl001/**"
@@ -16,6 +17,7 @@ on:
       - "benchmarks/cases/ho012/**"
       - "benchmarks/cases/fw007/**"
       - "benchmarks/cases/fw008/**"
+      - "benchmarks/cases/fw009/**"
       - "benchmarks/sandbox/**"
       - "benchmarks/README.md"
       - "benchmarks/candidates.md"
@@ -28,7 +30,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pl001:
-    name: PL-001, PL-002, HO-008, HO-010, HO-012, FW-007, and FW-008 isolated proposals
+    name: PL-001, PL-002, HO-008, HO-010, HO-012, FW-007, FW-008, and FW-009 isolated proposals
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -48,6 +50,8 @@ jobs:
       FW007_FIXED: e6860c59fcf46653d690bb5890b189732023d5b9
       FW008_BASE: e6860c59fcf46653d690bb5890b189732023d5b9
       FW008_FIXED: 7f16cfe3e3c4027206cd94b0c1d0e1ca90537680
+      FW009_BASE: d1133d7eac09e075ccfd3b947f6a6e25d727d4d4
+      FW009_FIXED: 5229d337e32d9144f5b5ab5db77e2f563bbd8edd
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,6 +84,8 @@ jobs:
           git clone --quiet https://github.com/fastify/fastify.git "$root/fastify"
           git -C "$root/fastify" fetch --quiet --no-tags origin refs/pull/7054/head:refs/benchmarks/fw008/fixed
           test "$(git -C "$root/fastify" rev-parse refs/benchmarks/fw008/fixed)" = "$FW008_FIXED"
+          git -C "$root/fastify" fetch --quiet --no-tags origin refs/pull/6685/head:refs/benchmarks/fw009/fixed
+          test "$(git -C "$root/fastify" rev-parse refs/benchmarks/fw009/fixed)" = "$FW009_FIXED"
           git -C "$root/fastify" cat-file -e "$FW007_BASE^{commit}"
           git -C "$root/fastify" cat-file -e "$FW007_FIXED^{commit}"
           git -C "$root/fastify" merge-base --is-ancestor "$FW007_BASE" "$FW007_FIXED"
@@ -89,6 +95,12 @@ jobs:
           test "$(git -C "$root/fastify" rev-parse "$FW007_FIXED:lib/content-type.js")" = "fd7aaba5600a188657a8eef2afcc4346fba2d494"
           test "$(git -C "$root/fastify" rev-parse "$FW007_BASE:test/reply-media-type.test.js")" = "5f63b8a5830e5420201e74b1505e2f711e9ae15a"
           test "$(git -C "$root/fastify" rev-parse "$FW007_FIXED:test/reply-media-type.test.js")" = "5f63b8a5830e5420201e74b1505e2f711e9ae15a"
+          git -C "$root/fastify" cat-file -e "$FW009_BASE^{commit}"
+          git -C "$root/fastify" merge-base --is-ancestor "$FW009_BASE" "$FW009_FIXED"
+          test "$(git -C "$root/fastify" rev-parse "$FW009_BASE:lib/schemas.js")" = "02524c311e65a0963ccd61931626d527faf0c66e"
+          test "$(git -C "$root/fastify" rev-parse "$FW009_FIXED:lib/schemas.js")" = "971c95c596f6378c2c1236a2302d844c22b0f520"
+          test "$(git -C "$root/fastify" rev-parse "$FW009_BASE:test/schema-serialization.test.js")" = "d2ed451e38dd7df71b01fcdc81feea3ccebdb12c"
+          test "$(git -C "$root/fastify" rev-parse "$FW009_FIXED:test/schema-serialization.test.js")" = "36488b3ff986bea6284185f5f4ea0053d5512747"
           git -C "$root/p-limit" worktree add --detach "$root/p-limit-defective" "$PL001_BASE"
           git -C "$root/p-limit" worktree add --detach "$root/p-limit-fixed" "$PL001_FIXED"
           git -C "$root/p-limit" worktree add --detach "$root/p-limit-pl002-defective" "$PL002_BASE"
@@ -103,6 +115,8 @@ jobs:
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw008-fixed" "$FW008_FIXED"
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw007-defective" "$FW007_BASE"
           git -C "$root/fastify" worktree add --detach "$root/fastify-fw007-fixed" "$FW007_FIXED"
+          git -C "$root/fastify" worktree add --detach "$root/fastify-fw009-defective" "$FW009_BASE"
+          git -C "$root/fastify" worktree add --detach "$root/fastify-fw009-fixed" "$FW009_FIXED"
           npm ci --ignore-scripts --no-audit --no-fund --prefix benchmarks/cases/ho008/tooling
           for project in "$root/p-limit-defective" "$root/p-limit-fixed" "$root/p-limit-pl002-defective" "$root/p-limit-pl002-fixed"; do
             npm --prefix "$project" install --ignore-scripts --no-audit --no-fund --no-save --package-lock=false --omit=dev yocto-queue@1.2.2
@@ -129,10 +143,14 @@ jobs:
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw008-fixed/node_modules"
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw007-defective/node_modules"
           cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw007-fixed/node_modules"
+          cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw009-defective/node_modules"
+          cp -a benchmarks/cases/fw008/tooling/node_modules "$root/fastify-fw009-fixed/node_modules"
           test -z "$(git -C "$root/fastify-fw008-defective" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw008-fixed" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw007-defective" status --porcelain=v1)"
           test -z "$(git -C "$root/fastify-fw007-fixed" status --porcelain=v1)"
+          test -z "$(git -C "$root/fastify-fw009-defective" status --porcelain=v1)"
+          test -z "$(git -C "$root/fastify-fw009-fixed" status --porcelain=v1)"
       - name: Build pinned isolated worker image
         run: docker build --pull --tag lumi-m3-proposal-worker --file benchmarks/sandbox/Dockerfile benchmarks/sandbox
       - name: Run proposals in restricted no-network containers
@@ -148,6 +166,7 @@ jobs:
           ho012_result="$RUNNER_TEMP/lumi-m3-ho012-result.json"
           fw007_result="$RUNNER_TEMP/lumi-m3-fw007-result.json"
           fw008_result="$RUNNER_TEMP/lumi-m3-fw008-result.json"
+          fw009_result="$RUNNER_TEMP/lumi-m3-fw009-result.json"
           docker image inspect --format 'worker image: {{.Id}}' lumi-m3-proposal-worker
           run_case() {
             local base_sha="$1" fixed_sha="$2" defective_dir="$3" fixed_dir="$4" proposal="$5" result="$6"
@@ -187,14 +206,15 @@ jobs:
           run_case "$HO012_BASE" "$HO012_FIXED" hono-ho012-defective hono-ho012-fixed benchmarks/cases/ho012/proposal.json "$ho012_result"
           run_case "$FW007_BASE" "$FW007_FIXED" fastify-fw007-defective fastify-fw007-fixed benchmarks/cases/fw007/proposal.json "$fw007_result"
           run_case "$FW008_BASE" "$FW008_FIXED" fastify-fw008-defective fastify-fw008-fixed benchmarks/cases/fw008/proposal.json "$fw008_result"
-          cat "$pl001_result" "$pl002_result" "$ho008_result" "$ho010_result" "$ho012_result" "$fw007_result" "$fw008_result"
-          python3 - "$pl001_result" "$PL001_BASE" "$PL001_FIXED" "$pl002_result" "$PL002_BASE" "$PL002_FIXED" "$ho008_result" "$HO008_BASE" "$HO008_FIXED" "$ho010_result" "$HO010_BASE" "$HO010_FIXED" "$ho012_result" "$HO012_BASE" "$HO012_FIXED" "$fw007_result" "$FW007_BASE" "$FW007_FIXED" "$fw008_result" "$FW008_BASE" "$FW008_FIXED" <<'PY'
+          run_case "$FW009_BASE" "$FW009_FIXED" fastify-fw009-defective fastify-fw009-fixed benchmarks/cases/fw009/proposal.json "$fw009_result"
+          cat "$pl001_result" "$pl002_result" "$ho008_result" "$ho010_result" "$ho012_result" "$fw007_result" "$fw008_result" "$fw009_result"
+          python3 - "$pl001_result" "$PL001_BASE" "$PL001_FIXED" "$pl002_result" "$PL002_BASE" "$PL002_FIXED" "$ho008_result" "$HO008_BASE" "$HO008_FIXED" "$ho010_result" "$HO010_BASE" "$HO010_FIXED" "$ho012_result" "$HO012_BASE" "$HO012_FIXED" "$fw007_result" "$FW007_BASE" "$FW007_FIXED" "$fw008_result" "$FW008_BASE" "$FW008_FIXED" "$fw009_result" "$FW009_BASE" "$FW009_FIXED" <<'PY'
           import json
           import sys
           from pathlib import Path
 
           values = sys.argv[1:]
-          cases = [("PL-001", *values[:3]), ("PL-002", *values[3:6]), ("HO-008", *values[6:9]), ("HO-010", *values[9:12]), ("HO-012", *values[12:15]), ("FW-007", *values[15:18]), ("FW-008", *values[18:])]
+          cases = [("PL-001", *values[:3]), ("PL-002", *values[3:6]), ("HO-008", *values[6:9]), ("HO-010", *values[9:12]), ("HO-012", *values[12:15]), ("FW-007", *values[15:18]), ("FW-008", *values[18:21]), ("FW-009", *values[21:])]
           for name, result_path, base, fixed in cases:
               result = json.loads(Path(result_path).read_text(encoding="utf-8"))
               if result.get("verdict") != "proposal-demonstrated":
@@ -261,6 +281,7 @@ jobs:
             ${{ runner.temp }}/lumi-m3-ho012-result.json
             ${{ runner.temp }}/lumi-m3-fw007-result.json
             ${{ runner.temp }}/lumi-m3-fw008-result.json
+            ${{ runner.temp }}/lumi-m3-fw009-result.json
             ${{ runner.temp }}/lumi-m3-fw008-tooling-package-lock.json
           if-no-files-found: ignore
           retention-days: 14

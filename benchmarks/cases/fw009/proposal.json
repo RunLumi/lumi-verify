@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "fastify-response-schema-content-type-whitespace-before-parameter",
+  "requirement": "A valid response Content-Type with optional whitespace before a parameter semicolon still selects the matching content-keyed response schema.",
+  "requirementSource": "https://www.rfc-editor.org/rfc/rfc9110.html#section-5.6.6; https://github.com/fastify/fastify/pull/6685",
+  "requirementReviewer": "Provisional Codex source review; independent benchmark adjudication is pending.",
+  "testFile": "case.mjs"
+}

@@ -44,6 +44,15 @@ test('plan suggests a shared test suite for a hyphenated module',t=>{
   const item=plan({cwd:f.cwd}).items.find(x=>x.path==='src/payment-dashboard.js');
   assert.deepEqual(item.testCandidates,['tests/payment.test.js']);
 });
+test('plan finds a test named after the changed module directory',t=>{
+  const f=fixture(t),source='src/apps/oven-temp-converter/oven.ts',candidate='tests/oven-temp-converter.test.js';
+  mkdirSync(join(f.cwd,'src','apps','oven-temp-converter'),{recursive:true});
+  writeFileSync(join(f.cwd,source),'export const convert = () => 1;\n');
+  writeFileSync(join(f.cwd,candidate),'// focused unit test\n');
+  git(f.cwd,'add',source,candidate);
+  const item=plan({cwd:f.cwd,mode:'staged'}).items.find(x=>x.path===source);
+  assert.deepEqual(item.testCandidates,[candidate]);
+});
 test('package scripts alone do not look like dependency changes',t=>{
   const f=fixture(t),manifest=join(f.cwd,'package.json');
   writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test'}})+'\n');git(f.cwd,'add','package.json');git(f.cwd,'commit','-qm','manifest baseline');

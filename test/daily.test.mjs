@@ -64,6 +64,16 @@ test('policy classification takes priority over documentation',()=>{
   assert.equal(classifyPath('AGENTS.md').priority,'high');assert.equal(classifyPath('.github/workflows/test.yml').kind,'policy');
   assert.equal(classifyPath('src/payment.test.ts').kind,'test');assert.equal(classifyPath('README.md').priority,'low');
 });
+test('localization JSON gets key and placeholder review guidance',()=>{
+  for(const path of ['src/apps/oven-temp-converter/locales/ko.json','src/i18n/translations/zh-hans.json']){
+    const result=classifyPath(path);
+    assert.equal(result.kind,'localization');
+    assert.equal(result.priority,'standard');
+    assert.match(result.recommendation,/locale-key and placeholder parity/);
+    assert.match(result.recommendation,/cannot prove translation accuracy/);
+  }
+  assert.equal(classifyPath('src/apps/oven-temp-converter/locales/runtime.ts').kind,'source');
+});
 test('design-token stylesheets do not look like credential files',()=>{
   assert.equal(classifyPath('site/lumi-tokens.css').kind,'other');
   assert.equal(classifyPath('src/auth/tokens.ts').kind,'security');

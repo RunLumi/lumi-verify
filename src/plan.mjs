@@ -8,6 +8,7 @@ const rules=[
   ['policy','high',/(?:^|\/)(?:\.github\/(?:workflows|actions)\/|\.claude\/|\.codex\/|\.opencode\/|\.githooks\/|\.husky\/|\.lumi(?:-verify)?(?:\/|\.|$))|(?:^|\/)(?:(?:AGENTS|CLAUDE)\.md|CODEOWNERS|lumi-verify\.[^/]+)$/i,'Review changes against the protected policy; confirm tests, thresholds and exclusions are not weakened.'],
   ['dependency','high',/(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.(?:lock|toml)|go\.(?:mod|sum)|pyproject\.toml|requirements[^/]*\.txt|Gemfile(?:\.lock)?|Package\.swift|build\.gradle(?:\.kts)?|pom\.xml)$/i,'Check locked dependency installation, compatibility and existing tests in a disposable runner.'],
   ['test','standard',tests,'Review assertions against intended behavior and challenge them with mutation testing.'],
+  ['localization','standard',/(?:^|\/)(?:locales?|translations?)\/[^/]+\.json$/i,'Check locale-key and placeholder parity, then review user-facing wording and examples in this locale; path heuristics cannot prove translation accuracy.'],
   ['documentation','low',/(?:^|\/)(?:README|CHANGELOG|CONTRIBUTING|LICENSE)(?:\.[^/]+)?$|\.(?:md|mdx|rst|txt|adoc)$/i,'Check examples, links and documented commands.'],
   ['security','high',/(?:^|[\/_.-])(?:auth|authentication|authorization|permissions?|security|crypto|tokens?|secrets?|oauth|sessions?|acl|rbac)(?:[\/_.-]|$)/i,'Exercise denied access, invalid credentials and privilege boundaries.'],
   ['financial','high',/(?:^|[\/_.-])(?:payments?|billing|ledger|wallet|transfers?|money|refunds?|balances?|checkout|pricing)(?:[\/_.-]|$)/i,'Exercise negative, zero, exact-boundary, insufficient-funds and overflow cases; specify conservation and idempotency invariants.'],
@@ -22,6 +23,16 @@ export function classifyPath(path){
   return r?{kind:r[0],priority:r[1],recommendation:r[3]}:{kind:'other',priority:'unknown',recommendation:'Review manually; no supported classification.'};
 }
 const stem=p=>posix.basename(p).replace(/\.[^.]+$/,'').replace(/(?:[._-](?:test|spec))$/i,'').replace(/^test_/i,'').toLowerCase();
+const genericDirectories=new Set(['src','lib','app','apps','test','tests','spec','specs','integration-tests','components','modules','utils','shared','common','pages','routes','controllers','services','models']);
+const moduleStem=p=>{
+  const parts=posix.dirname(p).split('/').filter(Boolean);
+  for(let i=parts.length-1;i>=0;i--){const value=parts[i].toLowerCase();if(!genericDirectories.has(value))return value;}
+  return null;
+};
+const testCandidatesFor=(path,index)=>{
+  const nameStem=stem(path),keys=[nameStem,nameStem.split('-',1)[0],moduleStem(path)].filter(Boolean);
+  return [...new Set(keys.flatMap(key=>index.get(key)??[]))].slice(0,3);
+};
 const packageDependencyFields=['dependencies','devDependencies','optionalDependencies','peerDependencies','bundledDependencies','overrides','resolutions','engines','packageManager','workspaces'];
 function changedPackageDependencies(cwd,snap,path,status){
   const beforeText=changedFileText(cwd,snap,path,status,'base'),afterText=changedFileText(cwd,snap,path,status,'head');
@@ -52,9 +63,8 @@ export function plan({cwd=process.cwd(),mode='working',base,head}={}){
     const c=packageManifestPath&&changedPackageDependencies(root,s,x.path,x.status)
       ?{kind:'dependency',priority:'high',recommendation:'Check locked dependency installation, compatibility and existing tests in a disposable runner.'}
       :classifyPath(x.path);
-    const sourceStem=stem(x.path),sharedStem=sourceStem.split('-',1)[0];
     const candidates=['source','security','financial','data','interface','concurrency'].includes(c.kind)
-      ?(index.get(sourceStem)||index.get(sharedStem)||[]).slice(0,3):[];
+      ?testCandidatesFor(x.path,index):[];
     return {...x,...c,testCandidates:candidates};
   }).sort((a,b)=>rank[a.priority]-rank[b.priority]||(a.path<b.path?-1:a.path>b.path?1:0));
   const after=snapshot(root,{mode,base:mode==='range'?s.baseSha:undefined,head:mode==='range'?s.headSha:undefined});

@@ -44,6 +44,15 @@ test('plan suggests a shared test suite for a hyphenated module',t=>{
   const item=plan({cwd:f.cwd}).items.find(x=>x.path==='src/payment-dashboard.js');
   assert.deepEqual(item.testCandidates,['tests/payment.test.js']);
 });
+test('plan finds a test named after the changed module directory',t=>{
+  const f=fixture(t),source='src/apps/oven-temp-converter/oven.ts',candidate='tests/oven-temp-converter.test.js';
+  mkdirSync(join(f.cwd,'src','apps','oven-temp-converter'),{recursive:true});
+  writeFileSync(join(f.cwd,source),'export const convert = () => 1;\n');
+  writeFileSync(join(f.cwd,candidate),'// focused unit test\n');
+  git(f.cwd,'add',source,candidate);
+  const item=plan({cwd:f.cwd,mode:'staged'}).items.find(x=>x.path===source);
+  assert.deepEqual(item.testCandidates,[candidate]);
+});
 test('package scripts alone do not look like dependency changes',t=>{
   const f=fixture(t),manifest=join(f.cwd,'package.json');
   writeFileSync(manifest,JSON.stringify({scripts:{test:'node --test'}})+'\n');git(f.cwd,'add','package.json');git(f.cwd,'commit','-qm','manifest baseline');
@@ -63,6 +72,16 @@ test('package scripts alone do not look like dependency changes',t=>{
 test('policy classification takes priority over documentation',()=>{
   assert.equal(classifyPath('AGENTS.md').priority,'high');assert.equal(classifyPath('.github/workflows/test.yml').kind,'policy');
   assert.equal(classifyPath('src/payment.test.ts').kind,'test');assert.equal(classifyPath('README.md').priority,'low');
+});
+test('localization JSON gets key and placeholder review guidance',()=>{
+  for(const path of ['src/apps/oven-temp-converter/locales/ko.json','src/i18n/translations/zh-hans.json']){
+    const result=classifyPath(path);
+    assert.equal(result.kind,'localization');
+    assert.equal(result.priority,'standard');
+    assert.match(result.recommendation,/locale-key and placeholder parity/);
+    assert.match(result.recommendation,/cannot prove translation accuracy/);
+  }
+  assert.equal(classifyPath('src/apps/oven-temp-converter/locales/runtime.ts').kind,'source');
 });
 test('design-token stylesheets do not look like credential files',()=>{
   assert.equal(classifyPath('site/lumi-tokens.css').kind,'other');

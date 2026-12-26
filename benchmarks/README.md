@@ -73,3 +73,5 @@ This is a safe proposal mechanics result, not a benchmark score or M1 catch. Hon
 Commit permissioned evidence or a reproducible reference: case ID, cohort/label, revisions, ground truth, setup, exact commands, versions, baseline outcome, Lumi outcome, alternative outcome, reviewer decision, elapsed time/cost, report hash/artifact, limitations and reproduction. Keep sensitive data private. See [pilot](../docs/pilot.md) for real-PR observational metrics, which are distinct from curated benchmark results.
 
 If the comparison does not improve detection or reduce human effort at acceptable overhead, narrow the problem or reuse/contribute upstream rather than increasing breadth.
+
+[Offline assertion weakening study](assertions/README.md) tracks separate exploratory outcomes. It is excluded from the scored defect corpus.

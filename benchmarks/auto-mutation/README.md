@@ -1,6 +1,6 @@
 # Seven open-source mutation experiments
 
-**2026-12-27 · Development evidence · Linux, Node 24.24.0 · [Lumi source](https://github.com/RunLumi/lumi-verify/tree/d764d8a2f6b97746c79719a5549eb9d0e9db39b2)**
+**2026-12-27 · Development evidence · Linux, Node 24.24.0 · [Merged Lumi source](https://github.com/RunLumi/lumi-verify/tree/bfc61771b151b6999b45f3028a92abed71dc765a)**
 
 Four proposed tests made four previously undetected changes fail in separate checkouts. Direct Stryker runs on the affected D3 Array line also went from **9/12 to 12/12**. These are injected faults in real code. We did not establish a new production defect, a missed PR incident, acceptance by another maintainer or a comparative product ranking.
 
@@ -46,6 +46,8 @@ At [cubehelix.js line 29](https://github.com/d3/d3-color/blob/67b05a924a85e79016
 D3 Ease had six survivors. A candidate for `backInOut(0.5)` differed by about 1e-16. A roundoff filter now rejects it. Camelcase had four survivors without a distinguishing input. A finite search cannot prove equivalence. D3 Format, decamelize and ansi-regex had four unknowns combined. No patches were produced for these five repositories.
 
 ## Reproduce
+
+Use commit `bfc61771b151b6999b45f3028a92abed71dc765a` from the history of `main`. Its executable files match the experiment revision `d764d8a` from [PR #63](https://github.com/RunLumi/lumi-verify/pull/63). A fresh single-branch clone of `main` resolved the merged pin. In a separate shipping-price fixture, two tests missed the equality boundary. After independent adoption, all three tests passed on the original implementation and detected the mutation. This fixture is excluded from the experiment counts.
 
 Use a secret-free, disposable restricted runner, trusted Git and the linked pinned source. Prepare separate clean clones with the recorded HEAD and first parent available. No hosted model, key or external mutation engine is needed by Lumi. Install trusted test dependencies separately with lifecycle scripts disabled. Runtime provisioning is excluded from the timings.
 

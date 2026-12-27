@@ -1,0 +1,201 @@
+{
+  "engine": "StrykerJS 9.6.1",
+  "project": "d3-array",
+  "revision": "24c015e4d894ee44af6cf6a2cc9e300b1885b0d9",
+  "file": "src/ticks.js",
+  "sourceSha256": "79eac11e378fd34364801fd59534cfb3b34f46e54693537ad65c06c93bcb9a0f",
+  "changes": [
+    {
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 9
+        },
+        "start": {
+          "column": 16,
+          "line": 9
+        }
+      },
+      "replacement": "true",
+      "mutatorName": "ConditionalExpression",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 9
+        },
+        "start": {
+          "column": 16,
+          "line": 9
+        }
+      },
+      "replacement": "false",
+      "mutatorName": "ConditionalExpression",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 9
+        },
+        "start": {
+          "column": 16,
+          "line": 9
+        }
+      },
+      "replacement": "error > e10",
+      "mutatorName": "EqualityOperator",
+      "before": "Survived",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 28,
+          "line": 9
+        },
+        "start": {
+          "column": 16,
+          "line": 9
+        }
+      },
+      "replacement": "error < e10",
+      "mutatorName": "EqualityOperator",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 47,
+          "line": 9
+        },
+        "start": {
+          "column": 36,
+          "line": 9
+        }
+      },
+      "replacement": "true",
+      "mutatorName": "ConditionalExpression",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 47,
+          "line": 9
+        },
+        "start": {
+          "column": 36,
+          "line": 9
+        }
+      },
+      "replacement": "false",
+      "mutatorName": "ConditionalExpression",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 47,
+          "line": 9
+        },
+        "start": {
+          "column": 36,
+          "line": 9
+        }
+      },
+      "replacement": "error > e5",
+      "mutatorName": "EqualityOperator",
+      "before": "Survived",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 47,
+          "line": 9
+        },
+        "start": {
+          "column": 36,
+          "line": 9
+        }
+      },
+      "replacement": "error < e5",
+      "mutatorName": "EqualityOperator",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 65,
+          "line": 9
+        },
+        "start": {
+          "column": 54,
+          "line": 9
+        }
+      },
+      "replacement": "true",
+      "mutatorName": "ConditionalExpression",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 65,
+          "line": 9
+        },
+        "start": {
+          "column": 54,
+          "line": 9
+        }
+      },
+      "replacement": "false",
+      "mutatorName": "ConditionalExpression",
+      "before": "Killed",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 65,
+          "line": 9
+        },
+        "start": {
+          "column": 54,
+          "line": 9
+        }
+      },
+      "replacement": "error > e2",
+      "mutatorName": "EqualityOperator",
+      "before": "Survived",
+      "after": "Killed"
+    },
+    {
+      "location": {
+        "end": {
+          "column": 65,
+          "line": 9
+        },
+        "start": {
+          "column": 54,
+          "line": 9
+        }
+      },
+      "replacement": "error < e2",
+      "mutatorName": "EqualityOperator",
+      "before": "Killed",
+      "after": "Killed"
+    }
+  ]
+}

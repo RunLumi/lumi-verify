@@ -19,7 +19,7 @@ The user is hiring Lumi for one recurring job: **before I accept this change, fi
 | Question | What Lumi does today | Next product goal |
 | --- | --- | --- |
 | **Behavioral replay** · What protection disappeared? | The `behavior` scan identifies a subset of deleted tests. Trusted Vitest replay can compare selected cases across revisions. | Recover eligible tests automatically, preserve the new suite and explain which requirement changed. |
-| **Mutation testing** · Which mistakes could still pass? | `mutations` inspects imported evidence. `mutation-run` uses a reviewed policy for a fresh Stryker run. | Discover supported projects without setup, exercise changed code after explicit trust and propose tests for meaningful survivors. |
+| **Mutation testing** · Which mistakes could still pass? | [`mutate`](auto-mutation.md) discovers Node and Vitest, runs bounded trusted experiments and verifies proposed tests. `mutations` imports reports and `mutation-run` runs a reviewed Stryker policy. | Measure which proposed tests maintainers keep and which expose real faults in prospective changes. |
 
 Lead with replay in the demo. In [Hono #5636](../benchmarks/cases/ho5636/README.md), restoring deleted tests exposed three broken behaviors in one historical incident. On repaired code, the seven surviving tests missed three deliberately introduced faults. The restored tests detected all three. This selected case explains why the techniques belong together. It cannot estimate how often Lumi will help on a new PR.
 

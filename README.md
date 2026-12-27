@@ -42,15 +42,20 @@ Examples below use `lumi-verify`. Substitute `node ../lumi-verify/bin/lumi-verif
 
 On supported Node and Vitest projects, Lumi can change one operator at a time in disposable copies, run the existing suite and propose a focused test for a surviving change. No mutation config, new dependency, hosted model or account is needed.
 
-The general review pin above predates this feature. In a sibling Lumi source clone, review and select the mutation implementation first. Run the last command only on trusted projects with side-effect-free exports and trusted history.
+The first-review checkout predates mutation testing. From your project, switch the sibling Lumi clone to the [merged implementation](https://github.com/RunLumi/lumi-verify/pull/63) and inspect the plan. Discovery exits with code 2 because no tests have run yet.
 
 ```sh
-git -C ../lumi-verify checkout --detach d764d8a2f6b97746c79719a5549eb9d0e9db39b2
+git -C ../lumi-verify checkout --detach bfc61771b151b6999b45f3028a92abed71dc765a
 node ../lumi-verify/bin/lumi-verify.mjs mutate
+```
+
+On a clean checkout, use the following command only when you trust the project, dependencies and history. The loop calls exported functions with synthetic inputs, so use it for side-effect-free code in a disposable environment.
+
+```sh
 node ../lumi-verify/bin/lumi-verify.mjs mutate --trust-project --improve
 ```
 
-The plan is read-only. The trusted run checks a clean HEAD and exports a test, patch and report outside the project. Review the expected behavior before applying it. The original score stays visible. Sampling, skipped tests and missing evidence stay inconclusive. Lumi provides no sandbox.
+When a new test catches a surviving change, Lumi writes the proposed test, patch and report outside your project. Review the expected behavior before applying the patch. The original score stays visible. Sampling, skipped tests and missing evidence stay inconclusive. Lumi provides no sandbox.
 
 In [seven open-source runs](benchmarks/auto-mutation/README.md), four proposed tests caught four previously surviving mutations on separate D3 checkouts. Stryker independently went from 9/12 to 12/12 on the same D3 Array line. These were injected changes. No product defect was established. See [usage, evidence and independent examples](docs/auto-mutation.md).
 

@@ -33,6 +33,7 @@ try{
   const pack=timed('packMs',()=>JSON.parse(npm(['pack','--json','--ignore-scripts','--pack-destination',dir],source).stdout));
   assert.equal(pack.length,1);assert.ok(pack[0].files.some(x=>x.path==='bin/lumi-verify.mjs'));
   assert.ok(pack[0].files.some(x=>x.path==='src/test-run.mjs'));
+  assert.ok(!pack[0].files.some(x=>x.path.includes("/node_modules/")),"Do not bundle optional dependencies");
   const tarball=resolve(dir,pack[0].filename);
   assert.ok(existsSync(tarball));
   writeFileSync(join(cwd,'package.json'),JSON.stringify({name:'lumi-install-fixture',private:true,type:'module',

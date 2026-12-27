@@ -2,7 +2,25 @@
 
 This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS](AGENTS.md) and [pilot](docs/pilot.md). Old iteration notes are archived in [development history](docs/development-history.md).
 
-## Current baseline — 2026-12-20
+## Proposal audit · 2026-12-27
+
+Reviewed main at 2e9646b. The owner requested end-to-end agent verification now. The optional browser adapter moves ahead of M6 to test the specific offline verification claim. It leaves default discovery, installation and enforcement unchanged. M1, M3 and M4 remain open.
+
+| Proposed capability | Implementation and gap | Next acceptance evidence |
+| --- | --- | --- |
+| One local command, no account | Source CLI, Git review, manifest discovery, trusted Node/Go and configured commands already exist. npm package remains private. | Confirm registry ownership and release approval before testing npx on a clean machine. Never run an unverified namesake. |
+| Independent intent | Existing external command, acceptance, property, mutation, regression proposal and composite policies. New web assertions require an external policy and explicit trust. | Owner-approved requirements and fixtures for each product. Same-user policy files cannot establish independent custody. |
+| Build, types, tests, API | Existing gate commands and contracts can run project tools. New web --gate combines them with a static flow. | Exercise real product API compatibility and prove a breaking change fails. No automatic runner for arbitrary stacks. |
+| Browser, runtime, offline, artifact | [Static Chromium flow](docs/web.md), request blocking, JS errors, visible text, uploads and PDF text. | Replay a real converter and known defect. Validate format, pages, layout and offline service-worker lifecycle separately. The PDF control round-trips an input. |
+| Visual, accessibility, performance | Viewport baseline, axe rules and load budget with positive and negative controls. | Establish stable baselines across pinned browser/font environments. Measure variance before enforcing. No physical devices or full accessibility audit. |
+| Agent ergonomics and evidence | Compact stdout, JSON, HTML and optional screenshot. Stdio MCP discovery/review and pinned browser execution. Manual web skill. Existing Git hooks and advisory PR Action remain separate. | Validate native hosts and measure tokens on real tasks. No automatic skill deployment or hosted evidence service. |
+| Fast, reproducible reruns | Existing diff planning and comparison. Asset, fixture and policy digests. Full declared flow reruns. | Before skipping tests, compare selection against full runs and invalidate on unknown dependencies. No cache-based pass or latency guarantee. |
+| Benchmark and adoption | [Paired scorer](benchmarks/README.md#score-reviewed-pairs) and ten existing case directories, including provisional training material. | Freeze 30 real defects and 60 matched controls, then compare CI, agent and agent plus Lumi. Seek ≥30% relative gain over nonzero agent baseline, <5% false blocks and <20% median paired overhead alongside M3 criteria. Observe 3 of 10 independent developers voluntarily returning within seven days, then apply M4. No external results claimed. |
+| Portfolio, isolation and history | Static web only for new adapter. Existing benchmark sandbox does not isolate this CLI. | M5 before enforcement. Separate authorized pilots for mobile, desktop, games, telemetry and production evidence. No cross-repository deployment or unattended trust. |
+
+Local evidence on Linux, Node 24.24.0, Chromium 158.0.8127.0 and alpha.9 source with these changes. Baseline 127 tests passed. Updated npm test passed 130/130. npm run demo showed both verdicts. npm run smoke:install and agent-contract-smoke passed. Optional runtime smoke passed 15 CLI report cases plus trust refusal and both SDK client modes. The successful combined fixture reported 1,539 ms. The built site snapshot at 390 × 844 passed heading, axe and runtime checks in 1,914 ms at the synthetic origin where production analytics are disabled. Single-run timings exclude installation and CLI startup. Hosted CI and external validation are separate.
+
+## Previous baseline — 2026-12-20
 
 | Area | State | Evidence / limitation |
 | --- | --- | --- |

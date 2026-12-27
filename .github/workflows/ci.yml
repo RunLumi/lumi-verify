@@ -33,3 +33,18 @@ jobs:
       - run: npm run smoke:install
       - run: node bin/lumi-verify.mjs --version
       - run: node bin/lumi-verify.mjs check --mode range --base HEAD --policy examples/policy.json --json
+  browser-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix integrations/runtime --ignore-scripts --no-audit
+      - run: integrations/runtime/node_modules/.bin/playwright install --with-deps chromium
+      - run: sudo apt-get install -y poppler-utils
+      - run: node integrations/runtime/smoke.mjs
+      - run: npm run smoke:install

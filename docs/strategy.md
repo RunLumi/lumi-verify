@@ -1,8 +1,8 @@
 # Product strategy
 
-**Lumi Verify — Know what to test. Prove what passed.**
+**Lumi Verify helps developers catch regressions that green CI misses.**
 
-Last reviewed: 2026-12-14. This document is a set of product decisions and falsifiable hypotheses, not a market-leadership claim.
+Reviewed 2026-12-27. Our first test of value is whether a maintainer changes a decision after seeing a reproducible failure.
 
 ## 1. The problem and customer
 
@@ -14,7 +14,22 @@ The user is hiring Lumi for one recurring job: **before I accept this change, fi
 
 ## 2. The product
 
-One entry point, progressively stronger evidence:
+### Two flagship capabilities
+
+| Question | What Lumi does today | Next product goal |
+| --- | --- | --- |
+| **Behavioral replay** · What protection disappeared? | The `behavior` scan identifies a subset of deleted tests. Trusted Vitest replay can compare selected cases across revisions. | Recover eligible tests automatically, preserve the new suite and explain which requirement changed. |
+| **Mutation testing** · Which mistakes could still pass? | `mutations` inspects imported evidence. `mutation-run` uses a reviewed policy for a fresh Stryker run. | Discover supported projects without setup, exercise changed code after explicit trust and propose tests for meaningful survivors. |
+
+Lead with replay in the demo. In [Hono #5636](../benchmarks/cases/ho5636/README.md), restoring deleted tests exposed three broken behaviors in one historical incident. On repaired code, the seven surviving tests missed three deliberately introduced faults. The restored tests detected all three. This selected case explains why the techniques belong together. It cannot estimate how often Lumi will help on a new PR.
+
+Use mutation testing even when no test was removed. For example, if changing `>=` to `>` survives, ask whether equality should succeed. Only a requirement owner or independent specification can supply that answer. A proposed equality test earns review when it passes on the intended implementation and fails on the changed comparison.
+
+### Delivery and cost
+
+The CLI, GitHub Action, hooks, MCP and agent skills carry the same evidence to different workflows. Browser and contract checks can supply independent observations. Defer generic AI review, hosted dashboards and broad language expansion until developers repeatedly use the two core workflows.
+
+The following budgets are targets. Read-only discovery must never start project code.
 
 | Boundary | Default experience | Target overhead (not measured) |
 | --- | --- | --- |
@@ -27,7 +42,7 @@ One entry point, progressively stronger evidence:
 
 The execution path is discovery -> user trust -> existing tests -> stronger targeted checks -> reproducible evidence -> optional agent repair -> recheck. Never mandate a new test framework. Never let an author silently choose or change protected acceptance criteria. A developer can stop at read-only use.
 
-The product should be simple enough to recommend in one sentence and demonstrate in 60 seconds. Prioritize a complete install/review/run/repair/uninstall path over adding languages. Today automatic native execution is limited to exact built-in Node test scripts and Go; mainstream custom JS/TS runners such as Vitest or Jest are not automatically supported. Use reviewed command policies for unsupported scripts. Pilot actual frameworks before choosing the next adapter. The external alpha trial and real-defect benchmark can overlap once the first-run release gate passes. Target one command to try from a reviewed release or package, one explicit command to install an agent integration, and one command to remove it. Until package availability is verified, document the existing source-install path instead. Human output is concise; stable JSON is the machine interface. Default behavior does not collect or upload telemetry.
+Start with the reviewed source checkout. Native test discovery supports specific Node and Go workflows. The specialized Vitest replay path requires a reviewed policy and runtime. It does not imply automatic support for arbitrary Vitest or Jest scripts. Preserve compact human output, stable JSON, explicit execution trust and offline operation without an account or telemetry.
 
 ### How Rattle shapes the product
 
@@ -59,7 +74,13 @@ Primary growth signal is retained weekly use on real changes. Stars, downloads a
 
 ## 5. Metrics and gates
 
-North star: **incremental confirmed defects caught per 10 engineer-hours of verification overhead.** Count distinct, human-confirmed, reproducible defects on real changes that the preexisting baseline did not catch before merge. Denominator includes human setup, tool operation, triage and unnecessary review/repair caused by Lumi; track compute time and ordinary necessary bug-fix time separately. Always report both raw counts and minutes. With zero measured overhead, report the denominator and mark rate undefined; don't invent an infinite ROI.
+**North star — confirmed defects missed by existing CI per 100 PRs.**
+
+Freeze the prospective cohort and ordinary CI baseline before inspecting results. Count distinct, reviewer-confirmed defects that Lumi first reproduced before merge while ordinary CI passed. Multiply that count by 100 and divide by the number of distinct enrolled PRs. Include skipped, unsupported and inconclusive PRs in the denominator and report each category separately. Report raw counts and the number of PRs affected. With no enrolled PRs the rate is undefined.
+
+Count a root cause once across reruns, tools and symptoms. Keep historical replays, mutation kills, generated tests and useful review prompts separate. Compare replay alone, mutation alone and their overlap on the same changes.
+
+Retain confirmed catches per 10 engineer-hours as an efficiency measure. Include setup, operation, triage and unnecessary rework. Report compute time and necessary fixes separately. Leave efficiency undefined when overhead is zero or unmeasured. Track false alarms, additional runtime and the share of proposed tests maintainers accept.
 
 Guardrails and initial hypotheses:
 

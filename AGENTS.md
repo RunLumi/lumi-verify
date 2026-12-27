@@ -10,9 +10,16 @@ missing evidence. For users integrating Lumi elsewhere, follow the
 
 ## Mission
 
-Make it substantially easier for developers to know whether a software change is ready. Catch real defects missed by ordinary CI, give actionable and reproducible evidence, and reduce human verification effort. Be the preferred verification layer for human and AI-generated changes. Universal adoption is an ambition, not a claim.
+**Catch regressions that green CI misses.** Behavioral replay and mutation testing are the two flagship capabilities. Give developers and agents a reproducible example of what broke or what the suite failed to detect.
 
-**Product promise:** Know what to test. Prove what passed. Never confuse a successful command, AI opinion, heuristic, or coverage percentage with correctness.
+## How to work on a change
+
+- **Behavioral replay** asks what yesterday’s tests protected. When tests disappear or weaken, identify the requirement owner and check for equivalent coverage. Run the smallest relevant prior test on the base and head in isolation after trust is granted. Keep new tests intact. Repeat failures and distinguish intentional changes, flaky tests and setup errors from regressions.
+- **Mutation testing** asks which faults today’s suite would miss. Establish a passing baseline, mutate changed code within a budget and inspect survivors. Check for equivalent behavior and missing coverage. A survivor alone establishes no product defect.
+- **Repair** one gap at a time. Derive the expected result from an independent requirement. Propose a focused test in a disposable workspace. Show it passes on correct code and fails for the intended reason on the mutant or defective revision. Rerun the relevant suite after repair. Stop on ambiguous intent, exhausted budget or inconsistent results. Return a reviewable patch and evidence without applying it to the user’s checkout.
+- Keep CLI, skills, MCP, hooks, browser checks and CI focused on delivering these findings. Prefer a smaller reproduction or less setup over another integration. Use the [roadmap](ROADMAP.md) to distinguish current commands from planned automation.
+
+Measure **confirmed defects missed by existing CI per 100 PRs** using the [counting rules](docs/strategy.md#5-metrics-and-gates). Exclude synthetic faults, unconfirmed signals and duplicate findings.
 
 ## Read before acting
 

@@ -82,8 +82,8 @@ export function assessCoverage({cwd=process.cwd(),base,head='HEAD',reportPath}={
     }
     const counts={changedLines:lines.length,mappedLines:hit.length+missed.length,hitLines:hit.length,missedLines:missed.length,unmappedLines:unmapped.length};
     for(const k of Object.keys(totals))totals[k]+=counts[k];
-    files.push({path:x.path,sourceRecord:!!map,...counts,missed:missed.slice(0,100),unmapped:unmapped.slice(0,100),
-      lineListsTruncated:missed.length>100||unmapped.length>100});
+    files.push({path:x.path,sourceRecord:!!map,...counts,hit:hit.slice(0,100),missed:missed.slice(0,100),unmapped:unmapped.slice(0,100),
+      lineListsTruncated:hit.length>100||missed.length>100||unmapped.length>100});
   }
   const after=snapshot(root,{mode:'range',base:s.baseSha,head:s.headSha});
   const limitations=['Imported LCOV report is not independently executed, source-bound or authenticated. Report line numbers may be stale.',

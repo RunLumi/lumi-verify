@@ -1,8 +1,8 @@
 // A real Vitest runner, provisioned outside the checkout by CI. No npm calls here.
-import {spawnSync} from 'node:child_process';
+import {spawnSync,execFileSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,mkdirSync,rmSync,symlinkSync,writeFileSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {gitText} from './git-fixture.mjs';
@@ -56,3 +56,7 @@ test('above minimum',()=>expect(free(51)).toBe(true));
 }finally{
   rmSync(dir,{recursive:true,force:true,maxRetries:4});
 }
+
+// Exercise both replay paths with the same reviewed Vitest runtime. No external competitor required.
+const controls=fileURLToPath(new URL('../benchmarks/replay-comparison/run.mjs',import.meta.url));
+execFileSync(process.execPath,[controls,'--lumi-only',dirname(modules)],{stdio:'inherit',timeout:180000});

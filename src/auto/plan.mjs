@@ -85,13 +85,19 @@ export function* sites(path,source,lines){
 }
 
 export function plan(root,options){
-  const head=commit(root,'HEAD'),tree=treeAt(root,head);
+  const head=commit(root,'HEAD');
   const selected=options.all||options.base?null:chooseBase(root);
   const inferred=selected?.sha&&selected.sha!==head?selected.sha:null;
   const base=options.base?commit(root,options.base):inferred;
+  return planAt(root,options,base,head);
+}
+
+// The report reader must use the requested PR head, even when HEAD differs.
+export function planAt(root,options,base,head){
+  const tree=treeAt(root,head);
   let reference=base;
   if(!reference){
-    try{reference=commit(root,'HEAD^');}catch{
+    try{reference=commit(root,head+'^');}catch{
       // A shallow boundary must not be mistaken for a new module.
       if(/^parent /m.test(git(root,['cat-file','-p',head]).split('\n\n')[0]))reference='unavailable';
     }

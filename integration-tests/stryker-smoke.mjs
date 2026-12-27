@@ -4,6 +4,7 @@ import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {prReport} from '../src/pr-report.mjs';
 import {runMutation} from '../src/mutation-run.mjs';
 
 const installed=process.argv[2];
@@ -34,6 +35,13 @@ try{
   console.log('WEAK FIXTURE',JSON.stringify(weak,null,2));
   assert.equal(weak.verdict,'failed','Actual Stryker must detect the surviving boolean mutation');
   assert.ok(weak.assessment.counts.Survived>0);
+  const mutationReportPath=join(dir,'actual.json'),reportPath=join(dir,'actual.info');
+  execFileSync(process.execPath,[wrapper,cli,config,mutationReportPath],{cwd});
+  writeFileSync(reportPath,execFileSync(process.execPath,['--experimental-test-coverage','--test','--test-reporter=lcov','check.js'],{cwd}));
+  const review=prReport({cwd,base:baseSha,mutationReportPath,reportPath});
+  assert.equal(review.nextCheck?.code,'COVERED_SURVIVOR',JSON.stringify(review));
+  assert.equal(review.verdict,'inconclusive');
+  console.log('Actual Node LCOV hit and Stryker survivor at '+review.nextCheck.path+':'+review.nextCheck.line);
   writeFileSync(join(cwd,'check.js'),'import {enabled} from "./logic.js";\nif(enabled!==true)process.exit(1);\n');
   git(cwd,'add','.');git(cwd,'commit','-qm','strong-test');
   const strong=runMutation({cwd,base:baseSha,policyPath});

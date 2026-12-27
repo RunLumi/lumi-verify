@@ -19,6 +19,10 @@ inputs:
     description: Optional existing LCOV path relative to the checkout; advisory only.
     required: false
     default: ''
+  mutation-report:
+    description: Optional path to an existing Lumi mutate or Stryker JSON report. Advisory only.
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
@@ -29,10 +33,12 @@ runs:
         LUMI_BASE: ${{ inputs.base }}
         LUMI_HEAD: ${{ inputs.head }}
         LUMI_WORKDIR: ${{ inputs.working-directory }}
+        LUMI_MUTATIONS: ${{ inputs.mutation-report }}
         LUMI_COVERAGE: ${{ inputs.coverage-report }}
       run: |
         set -euo pipefail
         cd -- "$LUMI_WORKDIR"
         args=(pr-report --base "$LUMI_BASE" --head "$LUMI_HEAD")
         if [[ -n "$LUMI_COVERAGE" ]]; then args+=(--report "$LUMI_COVERAGE"); fi
+        if [[ -n "$LUMI_MUTATIONS" ]]; then args+=(--mutations "$LUMI_MUTATIONS"); fi
         node "$LUMI_ACTION_PATH/bin/lumi-verify.mjs" "${args[@]}" >> "$GITHUB_STEP_SUMMARY"

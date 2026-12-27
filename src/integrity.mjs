@@ -30,7 +30,7 @@ function maskChangedJavaScript(cwd,snap,path,status,changes,side,limitations){
   const lines=maskJavaScriptNonCode(source).split(/\r?\n/);
   return changes.map(change=>({...change,text:lines[change.line-1]??''}));
 }
-export function inspect(cwd,snap){
+export function inspect(cwd,snap,onModifiedTest){
   const findings=[],limitations=[];
   const add=(code,path,message,lines=[])=>findings.push({code,path,message,lines:lines.slice(0,20),confidence:'heuristic',disposition:'review'});
   if(snap.untracked.length)limitations.push('Untracked contents not inspected; stage files to include them.');
@@ -43,6 +43,7 @@ export function inspect(cwd,snap){
     const patch=filePatch(cwd,snap,path);
     if(/^(?:Binary files|GIT binary patch)/m.test(patch)){limitations.push('Binary test file not inspected: '+path);continue;}
     const {added,removed}=hunkLines(patch);
+    if(status==='M'&&removed.length)onModifiedTest?.(path,patch,side=>changedFileText(cwd,snap,path,status,side));
     const addedCode=maskChangedJavaScript(cwd,snap,path,status,added,'head',limitations);
     const removedCode=maskChangedJavaScript(cwd,snap,path,status,removed,'base',limitations);
     const newSkips=addedCode.filter(x=>skip.test(x.text)),oldSkips=removedCode.filter(x=>skip.test(x.text));

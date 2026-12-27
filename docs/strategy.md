@@ -2,13 +2,13 @@
 
 **Lumi Verify helps developers catch regressions that green CI misses.**
 
-Reviewed 2026-12-27. Our first test of value is whether a maintainer changes a decision after seeing a reproducible failure.
+Reviewed 2026-12-27. Our first test of value is whether a maintainer changes a decision after seeing a reproducible failure. Day-to-day execution is the [autonomous improvement loop](#primary-execution-the-autonomous-improvement-loop).
 
 ## 1. The problem and customer
 
 Code generation is increasingly cheap. The expensive part is knowing that a change satisfies requirements, does not regress important behavior, and has tests that would fail if it were wrong. Existing CI is necessary but frequently checks only the tests someone chose to write. Coding agents can produce the implementation and its tests, so the same mistaken assumption can appear in both.
 
-The first user is a developer or maintainer shipping AI-assisted code several times a week in an existing Git/GitHub repository with a runnable JS/TS test suite. The developer installs and benefits directly; a small-team maintainer can approve adoption. The initial wedge is a developer-side verification harness, not a new company-wide QA platform. Go is a useful next stack if its actual integration and pilot demand justify maintenance. Large enterprises, mobile UI automation, arbitrary languages and general-purpose formal verification are later markets, not launch requirements.
+The first user is a developer or maintainer shipping AI-assisted code several times a week in an existing Git/GitHub repository with a runnable JS/TS test suite. The developer installs and benefits directly; a small-team maintainer can approve adoption. The initial wedge is a developer-side verification harness, not a new company-wide QA platform. Go test discovery and execution already ship as a small adjacent adapter. Keep it working and add no further language until pilot demand justifies the maintenance. Large enterprises, mobile UI automation, arbitrary languages and general-purpose formal verification are later markets, not launch requirements.
 
 The user is hiring Lumi for one recurring job: **before I accept this change, find the missing verification and help me prove the important behavior.** The best first success is a real defect their existing workflow missed, with a reproduction they or their agent can act on.
 
@@ -27,7 +27,22 @@ Use mutation testing even when no test was removed. For example, if changing `>=
 
 ### Delivery and cost
 
-The CLI, GitHub Action, hooks, MCP and agent skills carry the same evidence to different workflows. Browser and contract checks can supply independent observations. Defer generic AI review, hosted dashboards and broad language expansion until developers repeatedly use the two core workflows.
+The CLI, GitHub Action, hooks, MCP and agent skills carry the same evidence to different workflows. Defer generic AI review, hosted dashboards and further languages until developers repeatedly use the two core workflows.
+
+### Shipped supporting adapters
+
+Browser verification, the MCP server, property checks, acceptance contracts and the Go runner are shipped. We maintain them. They are optional and experimental, and they exist to supply independent observations for the two flagship questions. They are not separate products.
+
+Each adapter must:
+
+- stay off the default first-run path and add no setup to read-only review;
+- require explicit trust before it executes anything;
+- keep one real passing control and one real failing control in CI;
+- report native-host or real-project validation as unknown until it is measured.
+
+At the M1 review, remove or freeze any adapter that no pilot user has run.
+
+### Time budgets
 
 The following budgets are targets. Read-only discovery must never start project code.
 
@@ -62,7 +77,36 @@ Learn from relevant reference projects in [landscape](landscape.md); reproduce t
 
 Failure modes: noisy heuristics become ignored; slow hooks get disabled; setup costs exceed the value; native runner outputs overstate test quality; policy and report tampering undermine trust; existing tools solve the problem more cheaply; broad language support becomes a maintenance burden. Measure and address these before expanding.
 
-## 4. Initial adoption and distribution
+## 4. Execution, adoption and distribution
+
+### Primary execution: the autonomous improvement loop
+
+Decided 2026-12-27. Lumi improves itself against public open-source history, without waiting for a user, a maintainer or a reviewer. This is the main way work gets chosen and accepted. It is a plan, not a shipped system. The first deliverables are in the [roadmap](../ROADMAP.md#autonomous-loop--2026-12-27).
+
+**Why it can run alone.** Open-source history already holds the answer key. When a merged PR passed CI and a later upstream commit reverted it or fixed a regression it caused, the maintainers have confirmed a defect that green CI missed. No one needs to label it for us.
+
+**The loop.**
+
+1. **Mine.** From public repositories with a runnable JS/TS suite, find merged PRs that were later reverted or fixed by a commit that names them. Keep the buggy revision, the fixed revision and the fixing test.
+2. **Check the label by machine.** The fixing test must fail on the buggy revision and pass on the fixed one, twice. Otherwise the case is dropped, not scored.
+3. **Match controls.** For each defect take at least two merged PRs from the same repository, of similar size, with no later revert or fix. Call them presumed clean. Report them apart from reviewer-labelled controls.
+4. **Run blind.** At the buggy PR, give ordinary CI, Lumi and a capable coding agent the same inputs and time budget. No tool sees the fix, the later test or the label.
+5. **Score.** Count defects Lumi reproduced that CI missed, defects the agent baseline also found, false alarms on controls, unknowns and runtime.
+6. **Improve.** Take the largest class of misses or false alarms on the training repositories. Make one change to Lumi.
+7. **Accept or discard.** Keep the change only if training detection rises or noise falls, nothing else gets worse, the full suite and smoke tests pass, and no evidence rule is weakened. Otherwise discard it and record why.
+8. **Repeat** inside a fixed compute and time budget.
+
+**What the loop may not touch.** It cannot change the scorer, the labels, the held-out list, the acceptance thresholds, the security rules in AGENTS.md or its own workflow. Those edits always go to the owner in a separate PR. A loop that can move its own target will hit it and learn nothing.
+
+**Held-out repositories.** Split by repository and freeze the list by digest before any tuning. Score the held-out set only at release checkpoints and log every look. Add fresh repositories each cycle, because a held-out set that is read often stops being held out.
+
+**Other people's code.** Run it only in a disposable worker with no secrets and no network. The loop is read-only upstream. It never opens an issue, a PR or a comment on a repository we do not own. It writes a draft report and the owner decides whether to send it.
+
+**What it proves and what it cannot.** The loop measures detection on past defects. Report it as *retrospective incremental detection on held-out, upstream-confirmed defects*. It is not the north star below, which counts defects caught before merge on live PRs, and it says nothing about whether a developer installs Lumi or comes back. Those still need people. Selection also matters: defects that were later fixed and linked are the visible ones, so the rate will flatter us.
+
+**Stop conditions.** If 200 scored held-out cases yield no defect that Lumi finds and the agent baseline misses, stop and narrow the wedge or contribute the useful parts upstream. Stop any run that exceeds its budget, loses a previous detection or changes a protected file.
+
+### Human adoption
 
 1. Dogfood Lumi on its own pull requests using an independently pinned advisory workflow. Select at most two additional maintainer-authorized repositories with real active development and existing tests. Do not change other repositories without permission.
 2. Observe at least 10 actual PRs in report-only mode, logging baseline CI, confirmed incremental findings, ignored/false findings, setup time and added overhead. Fix the top two causes of friction rather than adding new engines.

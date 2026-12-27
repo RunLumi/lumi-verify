@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "milestone": "A0",
+  "created_at": "2026-12-27",
+  "status": "incomplete",
+  "selection": {
+    "minimum_repositories": 10,
+    "excluded_ecosystems": [
+      "Hono",
+      "Fastify",
+      "D3"
+    ],
+    "execution_during_mining": false,
+    "upstream_access": "read-only"
+  },
+  "cases": [
+    {
+      "id": "LV-A0-VITEST-12284",
+      "repository": "vitest-dev/vitest",
+      "fix_pr": 12284,
+      "issue": 12252,
+      "provenance": {
+        "url": "https://github.com/vitest-dev/vitest/pull/12284",
+        "selection": "owner-provided seed",
+        "evidence": "upstream_reported"
+      },
+      "revisions": {
+        "buggy_candidate": "6b747fc286a25ffdabb799b0f977783cc29865b9",
+        "fixed": "19aea591c447f2bf3b957ab0496065a743521fb0",
+        "merge": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+        "ancestry_verified": false
+      },
+      "regression": {
+        "category": "missing_argument_validation",
+        "source_path": "packages/vitest/src/node/cli/cac.ts",
+        "test_path": "test/unit/test/cli-test.test.ts",
+        "test_name": "public parseCLI validates options and required arguments like the CLI",
+        "test_patch": "@@ -631,6 +631,25 @@ test('public parseCLI works correctly', () => {\n   })\n })\n \n+test('public parseCLI validates options and required arguments like the CLI', () => {\n+  expect(() => parseCLI('vitest --not-a-real-option')).toThrow('Unknown option `--notA-realOption`')\n+  expect(() => parseCLI('vitest --pool')).toThrow('option `--pool <pool>` value is missing')\n+  expect(() => parseCLI('vitest run --pool')).toThrow('option `--pool <pool>` value is missing')\n+  expect(() => parseCLI('vitest init')).toThrow(\n+    'missing required args for command `init <project>`',\n+  )\n+\n+  expect(\n+    parseCLI('vitest --not-a-real-option', { allowUnknownOptions: true }).options,\n+  ).toMatchObject({\n+    'notA-realOption': true,\n+  })\n+  expect(parseCLI('vitest --pool=forks').options).toMatchObject({ pool: 'forks' })\n+  expect(parseCLI('vitest init browser').filter).toEqual(['browser'])\n+  expect(parseCLI('vitest init --help --typo').options).toMatchObject({ help: true })\n+  expect(parseCLI('vitest --version --pool').options).toMatchObject({ version: true })\n+})\n+\n test.each(['', 'run', 'list'])('sinceLastRun accepts both spellings (%s)', (command) => {\n   for (const flag of ['--sinceLastRun', '--since-last-run']) {\n     expect(getCLIOptions(`${command} ${flag}`)).toEqual({ sinceLastRun: true })",
+        "test_patch_sha256": null
+      },
+      "prerequisites": {
+        "runtime": "node",
+        "package_manager": "pnpm",
+        "runtime_version": null,
+        "package_manager_version": null,
+        "lockfile_sha256": null,
+        "build_required": null
+      },
+      "reproduction": {
+        "command": [
+          "pnpm",
+          "-C",
+          "test/unit",
+          "exec",
+          "vitest",
+          "run",
+          "test/cli-test.test.ts",
+          "test/exports.test.ts"
+        ],
+        "feasibility": "promising_unverified",
+        "reported_buggy_result": "fail",
+        "reported_fixed_result": "pass",
+        "independent_runs": [],
+        "required_repetitions": 2
+      },
+      "baseline": {
+        "original_ci_result": "unknown",
+        "incremental_detection": "unknown"
+      },
+      "controls": {
+        "required": 2,
+        "matched_prs": [],
+        "status": "pending"
+      },
+      "split": "training",
+      "eligible_for_scoring": false
+    }
+  ],
+  "freeze": {
+    "status": "not_frozen",
+    "manifest_sha256": null,
+    "heldout_commitment": null
+  }
+}

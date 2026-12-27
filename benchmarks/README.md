@@ -74,6 +74,8 @@ Commit permissioned evidence or a reproducible reference: case ID, cohort/label,
 
 If the comparison does not improve detection or reduce human effort at acceptable overhead, narrow the problem or reuse/contribute upstream rather than increasing breadth.
 
+[Offline assertion weakening study](assertions/README.md) tracks separate exploratory outcomes. It is excluded from the scored defect corpus.
+
 ## Score reviewed pairs
 
 Run `node benchmarks/score.mjs observations.json` on a private JSON array after independent labeling and freezing. Each row needs a unique id, repo, runtime, 40-character sha, source record, split (train or holdout), label (defect or clean) and three observations named ci, agent and lumi. Each observation has result (detected, clear or unknown), positive integer ms and nonnegative integer tokens or null. Use the whole agent-plus-Lumi run for lumi. Clean rows reference their defect id via match. See test/benchmark-score.test.mjs for synthetic data.

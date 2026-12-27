@@ -100,6 +100,8 @@ The gate is not a sandbox; use the documented protected trust boundary.
 
 ## Current capabilities
 
+- [Optional browser verification and MCP](docs/web.md) on current source. Run an offline static flow, check PDF text, pixels, accessibility and load time, and combine with a trusted gate. [Agent skill](integrations/skills/lumi-web/SKILL.md) for manual use.
+
 - Staged, tracked working-tree and explicit Git range inspection.
 - Heuristic review signals: deleted tests, added skips/focus, obvious tautologies, reduced assertion-like lines, policy or runner changes.
 - In `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` tests, marker text inside strings, comments, common regex literals and template text is ignored; executable template interpolations remain visible. This is lexical filtering, not a JavaScript parser; JSX/TSX and other languages retain line-based heuristic scanning.

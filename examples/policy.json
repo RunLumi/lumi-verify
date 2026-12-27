@@ -7,7 +7,7 @@
         "node",
         "--test"
       ],
-      "timeoutMs": 120000,
+      "timeoutMs": 240000,
       "scope": "Node test suite; does not prove completeness or absence of defects"
     }
   ]

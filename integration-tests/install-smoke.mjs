@@ -60,6 +60,10 @@ try{
   writeFileSync(logic,bad);
   const first=timed('firstReviewMs',()=>lumi());
   assert.match(first.stdout,/WHAT TO VERIFY/);assert.match(first.stdout,/payment\.mjs/);
+  const advice=json(['review','--brief','--json']);
+  assert.equal(advice.compact,true);
+  assert.equal(advice.verdict,'inconclusive');
+  assert.equal(advice.summary.workingPaths,1);
   const plan=json(['plan','--json']);
   assert.equal(plan.verdict,'inconclusive');assert.ok(plan.items.some(p=>p.path==='payment.mjs'&&p.testCandidates.includes('payment.test.mjs')));
   assert.equal(existsSync(marker),false,'read-only commands must not run tests');

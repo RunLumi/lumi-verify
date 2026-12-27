@@ -1,5 +1,6 @@
 import {posix} from 'node:path';
 import {git,rootOf,snapshot,changedFileText} from './git.mjs';
+import {replayCandidate} from './behavior.mjs';
 import {inspect} from './integrity.mjs';
 import {VERSION} from './verify.mjs';
 
@@ -51,7 +52,11 @@ function changedPackageDependencies(cwd,snap,path,status){
 const rank={high:0,standard:1,unknown:2,low:3};
 export function plan({cwd=process.cwd(),mode='working',base,head}={}){
   const root=rootOf(cwd),s=snapshot(root,{mode,base,head});
-  const {findings,limitations}=inspect(root,s);
+  const replayCandidates=[];
+  const {findings,limitations}=inspect(root,s,(path,patch,read)=>{
+    const candidate=replayCandidate(path,patch,read);
+    if(candidate)replayCandidates.push(candidate);
+  });
   const names=s.mode==='range'?git(root,['ls-tree','-r','--name-only','-z',s.headSha]):git(root,['ls-files','--cached','-z']);
   const removed=new Set(s.changes.filter(x=>x.status==='D').map(x=>x.path)),index=new Map();
   for(const p of [...new Set([...names.split('\0').filter(Boolean),...s.untracked])].sort()){
@@ -73,7 +78,7 @@ export function plan({cwd=process.cwd(),mode='working',base,head}={}){
   return {schemaVersion:1,toolVersion:VERSION,kind:'verification-plan',verdict:'inconclusive',
     scope:'Advisory plan only; no project tests executed and no merge approval.',
     input:{mode,base:s.baseSha,head:s.headSha,sha256:s.digest,untrackedCount:s.untracked.length},
-    summary:{changed:items.length,highPriority:items.filter(x=>x.priority==='high').length},items,findings,limitations};
+    summary:{changed:items.length,highPriority:items.filter(x=>x.priority==='high').length},items,findings,replayCandidates,limitations};
 }
 export function formatPlan(r){
   const out=['Lumi Verify | WHAT TO VERIFY',r.summary.changed+' changed paths | '+r.summary.highPriority+' high-priority | advisory only'];

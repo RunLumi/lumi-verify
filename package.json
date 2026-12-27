@@ -2,7 +2,7 @@
   "name": "lumi-verify",
   "version": "0.1.0-alpha.9",
   "private": true,
-  "description": "Know what to test. Prove what passed. Local-first verification for human and AI coding.",
+  "description": "Replay changed tests and find mutations that survive green CI. Local-first Git review for developers and coding agents.",
   "type": "module",
   "bin": {
     "lumi-verify": "bin/lumi-verify.mjs"
@@ -31,6 +31,7 @@
     "testing",
     "verification",
     "mutation-testing",
+    "regression-testing",
     "code-review",
     "coding-agents",
     "git",

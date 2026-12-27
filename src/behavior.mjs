@@ -3,20 +3,23 @@ import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,realpathSync,rmSync,lst
 import {join,dirname,resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {git,hash,commit,filePatch,snapshot} from './git.mjs';
+import {maskJavaScriptNonCode} from './js-literals.mjs';
 import {inside} from './trust-path.mjs';
 
 const suite=/^src\/(?:[\w.-]+\/)*[\w.-]+\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const safe=p=>typeof p==='string'&&!p.split('/').some(x=>!x||x==='.'||x==='..');
 export function recover(patch,source){
-  const lines=source.split('\n'),blocks=[];
+  const lines=source.split('\n'),blocks=[],titleLines=[];
   for(const h of patch.split(/^@@ /m).slice(1)){
     const match=/^-\d+(?:,(\d+))? \+(\d+),0 @@[^\n]*\n/.exec(h);
     if(!match)continue;
     const removed=h.slice(match[0].length).split('\n').slice(0,Number(match[1]??1));
     if(removed.length!==Number(match[1]??1)||removed.some(s=>!s.startsWith('-')))continue;
     const body=removed.map(s=>s.slice(1));
-    const names=body.flatMap(s=>{
+    const start=Number.parseInt(h.slice(1),10);
+    const names=body.flatMap((s,i)=>{
       const m=/^\s*(?:it|test)\(\s*(['"])([^'"\r\n]{1,220})\1\s*,/.exec(s);
+      if(m)titleLines.push(start+i);
       return m?[m[2]]:[];
     });
     if(!names.length)continue;
@@ -24,7 +27,55 @@ export function recover(patch,source){
     blocks.push({after:+match[2],body,names});
   }
   for(const b of [...blocks].reverse())lines.splice(b.after,0,...b.body);
-  return {restored:lines.join('\n'),names:blocks.flatMap(b=>b.names)};
+  return {restored:lines.join('\n'),names:blocks.flatMap(b=>b.names),titleLines};
+}
+
+// A literal expectation can change while the title and assertion count stay
+// constant. Restrict substitution to a whole, single-line case with only the
+// expected primitive changed. Never replace a test file or mix this with
+// deletion replay. Confirmed repairs still require the deletion protocol.
+const primitive=/^(\s*(?:it|test)\(\s*(['"])([^'"\\\r\n]{1,220})\2\s*,\s*\(\s*\)\s*=>\s*expect\([\w.$]+(?:\([\w$., -]*\))?\)\.toBe\(\s*)(true|false|null|-?\d{1,16})(\s*\)\s*\)\s*;?\s*)$/;
+export function restoration(patch,after,readBefore){
+  const deleted=recover(patch,after);
+  if(deleted.names.length||!patch.includes('.toBe('))return deleted;
+  const edits=[];
+  for(const h of patch.split(/^@@ /m).slice(1)){
+    const pair=/^-(\d+) \+(\d+) @@[^\n]*\n-([^\n]{1,1024})\n\+([^\n]{1,1024})\n/.exec(h);
+    if(!pair)continue;
+    const a=primitive.exec(pair[3]),b=primitive.exec(pair[4]);
+    if(a&&b&&a[1]===b[1]&&a[5]===b[5]&&a[4]!==b[4])
+      edits.push({old:+pair[1],current:+pair[2],from:pair[3],to:pair[4],name:a[3]});
+  }
+  if(!edits.length||edits.length>10)return deleted;
+  const before=readBefore();
+  if(typeof before!=='string'||before.length>2*1024*1024||after.length>2*1024*1024)return deleted;
+  const base=before.split('\n'),lines=after.split('\n');
+  const left=maskJavaScriptNonCode(before).split('\n'),right=maskJavaScriptNonCode(after).split('\n');
+  const visible=line=>/^\s*(?:it|test)\(/.test(line);
+  for(const edit of edits){
+    const {old,current,from,to,name}=edit;
+    if(base[old-1]!==from||lines[current-1]!==to||!visible(left[old-1])||!visible(right[current-1])||
+       [before,after].some(s=>s.indexOf(name)!==s.lastIndexOf(name)))return deleted;
+    lines[current-1]=from;
+  }
+  return {restored:lines.join('\n'),names:edits.map(e=>e.name),titleLines:edits.map(e=>e.old),edited:true};
+}
+
+// Stricter than explicit discovery. Avoid recommending a whole-suite
+// replay if a title still exists, repeats, or is inside a comment or string.
+export function replayCandidate(path,patch,read){
+  if(!suite.test(path)||!safe(path)||(!patch.includes('.toBe(')&&!/^@@ -\d+(?:,\d+)? \+\d+,0 @@/m.test(patch)))return null;
+  const after=read('head'),before=read('base');
+  if([before,after].some(s=>typeof s!=='string'||s.length>2*1024*1024))return null;
+  let candidate;
+  try{candidate=restoration(patch,after,()=>before);}catch{return null;}
+  const {names,titleLines}=candidate;
+  if(!names.length||names.length>10||new Set(names).size!==names.length)return null;
+  if(candidate.edited)return {path,lines:titleLines,edited:true};
+  const code=maskJavaScriptNonCode(before).split('\n');
+  if(titleLines.some(n=>!/^\s*(?:it|test)\s*\(/.test(code[n-1]??'')))return null;
+  if(names.some(name=>after.includes(name)||before.indexOf(name)!==before.lastIndexOf(name)))return null;
+  return {path,lines:titleLines};
 }
 
 export function scan(cwd,base,head){
@@ -33,11 +84,11 @@ export function scan(cwd,base,head){
   for(const {path,status} of snap.changes){
     if(status!=='M'||!suite.test(path)||!safe(path))continue;
     const source=git(cwd,['show',snap.headSha+':'+path]);
-    const {names,restored}=recover(filePatch(cwd,snap,path),source);
-    if(names.length)candidates.push({path,names,restoredSha256:hash(restored)});
+    const {names,restored,edited}=restoration(filePatch(cwd,snap,path),source,()=>git(cwd,['show',snap.baseSha+':'+path]));
+    if(names.length)candidates.push({path,names,restoredSha256:hash(restored),...(edited?{edited:true}:{})});
   }
   return {kind:'behavior-scan',schemaVersion:1,base:snap.baseSha,head:snap.headSha,candidates,
-    verdict:candidates.length?'review':'inconclusive',scope:'Literal it/test titles in deletion-only hunks of modified src test files. No code executed.'};
+    verdict:candidates.length?'review':'inconclusive',scope:'Deleted literal it/test cases or simple single-line .toBe edits in modified src test files. No code executed.'};
 }
 
 function file(path,max=1_000_000){
@@ -117,7 +168,8 @@ export function replay(cwd,policy,runtime){
   if(!snap.changes.some(c=>c.path===p.test&&c.status==='M'))throw Error('Expected a modified test file');
   const [before,head,fixed]=revisions.map(s=>sourceTree(cwd,s));
   const current=head.get(p.test).toString();
-  const {restored,names}=recover(filePatch(cwd,snap,p.test),current);
+  const {restored,names,edited}=restoration(filePatch(cwd,snap,p.test),current,()=>before.get(p.test).toString());
+  if(edited&&confirm)throw Error('Edited expectations support behavior comparison only');
   if(!names.length||!same(names,p.expected)||new Set(names).size!==names.length||
      (confirm&&!fixed.get(p.test).equals(Buffer.from(restored))))throw Error('Restoration must match reviewed repair exactly');
   const source=fixed?.get(p.source).toString();
@@ -130,7 +182,7 @@ export function replay(cwd,policy,runtime){
   }
   const runs=[];
   const out={kind:'behavior-replay',schemaVersion:1,verdict:'inconclusive',policySha256:hash(raw),
-    base:p.base,head:p.head,fixed:p.fixed,test:p.test,restoredSha256:hash(restored),names,runs,
+    base:p.base,head:p.head,fixed:p.fixed,test:p.test,...(edited?{edited:true}:{}),restoredSha256:hash(restored),names,runs,
     scope:'One trusted Vitest suite. Review requirement changes independently.'};
   let stage;
   function run(id,tree,test,impl,selected){
@@ -144,8 +196,9 @@ export function replay(cwd,policy,runtime){
     const a=run('before',before),b=run('head',head),f=confirm?run('fixed',fixed):null;
     stage='test-inventory';
     const added=a.tests.filter(([,title])=>names.includes(title));
+    const present=b.tests.filter(([,title])=>names.includes(title));
     if(a.failed.length||b.failed.length||!same(added.map(t=>t[1]),names)||
-       b.tests.some(t=>names.includes(t[1]))||(f&&(f.failed.length||!same([...b.tests,...added],f.tests))))throw Error();
+       (edited?!same(added,present):present.length!==0)||(f&&(f.failed.length||!same([...b.tests,...added],f.tests))))throw Error();
     function check(id,tree,test,impl,expected,inventory,selected){
       const r=run(id,tree,test,impl,selected);
       if(!same(r.tests,inventory)||!same(r.failed,expected))throw Error();

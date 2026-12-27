@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, lstatSync } from 'node:fs';
 import { hash, rootOf, snapshot, git, filePatch, hunkLines } from './git.mjs';
 import { VERSION } from './verify.mjs';
 
@@ -13,10 +13,16 @@ function overlaps(m,lines){
 // Imported report assessment, not mutation execution or attestation.
 export function assessMutations({cwd=process.cwd(),base,head='HEAD',reportPath,requiredFiles}={}){
   if(!base||!reportPath)throw Error('Mutations requires --base and --report');
-  if(statSync(reportPath).size>32*1024*1024)throw Error('Mutation report exceeds 32 MiB');
+  return assessStryker({cwd,base,head,requiredFiles},readMutationReport(reportPath));
+}
+export function readMutationReport(reportPath){
+  const stat=lstatSync(reportPath);
+  if(!stat.isFile()||stat.size>32*1024*1024)throw Error('Mutation report must be a regular file <=32 MiB');
   const raw=readFileSync(reportPath);
   if(raw.length>32*1024*1024)throw Error('Mutation report exceeds 32 MiB');
-  const report=JSON.parse(raw);
+  return {raw,report:JSON.parse(raw)};
+}
+export function assessStryker({cwd,base,head,requiredFiles},{raw,report}){
   if(!report||typeof report.schemaVersion!=='string'||!(/^[12](?:\.\d+){0,2}$/.test(report.schemaVersion))||!report.files||typeof report.files!=='object'||Array.isArray(report.files))throw Error('Unsupported mutation report format');
   const root=rootOf(cwd),snap=snapshot(root,{mode:'range',base,head});
   const changes=new Map(snap.changes.filter(x=>x.status!=='D').map(x=>[x.path,x]));

@@ -19,6 +19,21 @@ This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS
 
 Start collecting independent cases now. The table orders engineering work, while the milestones below govern release decisions. CLI, MCP, skills, hooks and CI deliver the findings. Defer new interfaces, generic AI review, dashboards and additional language adapters unless a measured blocker warrants one.
 
+### Autonomous loop · 2026-12-27
+
+The owner made the [autonomous improvement loop](docs/strategy.md#primary-execution-the-autonomous-improvement-loop) the key execution path. Work is chosen by the loop's score on open-source history, not by waiting for pilot users. Nothing below exists yet. Build in this order and keep each step small.
+
+| Order | Deliverable | Acceptance test |
+| --- | --- | --- |
+| A0 | Miner for reverted or fix-linked merged PRs in public Vitest and Node test repositories | From ten repositories outside Hono, Fastify and D3, emit cases with buggy and fixed revisions and the fixing test. No project code runs. Output is digest-bound and reproducible. |
+| A1 | Machine label check in the [isolated worker](benchmarks/sandbox/Dockerfile) | The fixing test fails on the buggy revision and passes on the fixed one, twice, with no secrets and no network. Anything else is dropped and counted. |
+| A2 | Frozen split and matched presumed-clean controls | Training and held-out repository lists are committed by digest before any Lumi run. Each defect has two same-repository controls. |
+| A3 | Blind paired run and score | CI, Lumi and one agent baseline run on identical inputs and budgets. [The scorer](benchmarks/score.mjs) reports incremental detections, agent overlap, false alarms, unknowns and runtime. |
+| A4 | Accept-or-discard gate | A change merges only when training detection rises or noise falls with nothing worse, all CI passes and no protected file changed. A deliberately worse change and a change that edits the scorer are both rejected in a test. |
+| A5 | Scheduled run | The loop runs on a schedule inside a fixed budget, opens one small PR per accepted change and appends each result, including discards, to a ledger. |
+
+The loop is read-only upstream and sends nothing to other repositories. Held-out results are read only at release checkpoints. M1 and M4 stay open because the loop cannot measure whether people adopt Lumi. Stop conditions are in the strategy.
+
 ### Mutation experiment · 2026-12-27
 
 The owner requested zero-config testing and the repair loop together. Steps 1, 3 and 4 now ship together in the source CLI. The [reproduction record](benchmarks/auto-mutation/README.md) covers 34 injected changes across seven packages. Existing tests killed 15, missed 15 and left four unknown. After adopting four generated tests in disposable copies, 19 were killed, 11 survived and four remained unknown. Stryker confirmed the three overlapping D3 Array changes and went from 9/12 to 12/12 on that line. One D3 Array skip and incomplete samples remain explicit.

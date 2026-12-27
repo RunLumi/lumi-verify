@@ -2,23 +2,22 @@
 
 This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS](AGENTS.md) and [pilot](docs/pilot.md). Old iteration notes are archived in [development history](docs/development-history.md).
 
-## Proposal audit · 2026-12-27
+## Flagship priorities · 2026-12-27
 
-Reviewed main at 2e9646b. The owner requested end-to-end agent verification now. The optional browser adapter moves ahead of M6 to test the specific offline verification claim. It leaves default discovery, installation and enforcement unchanged. M1, M3 and M4 remain open.
+**Catch regressions that green CI misses.** Lead with behavioral replay. Make mutation testing practical on everyday changes. Track [confirmed defects missed by existing CI per 100 PRs](docs/strategy.md#5-metrics-and-gates), false alarms, reviewer minutes, runtime and repeat use. M1 remains open. The number of reports alone does not establish value.
 
-| Proposed capability | Implementation and gap | Next acceptance evidence |
+### Engineering sequence within M1 and M3
+
+| Order | Current baseline | Next deliverable and acceptance test |
 | --- | --- | --- |
-| One local command, no account | Source CLI, Git review, manifest discovery, trusted Node/Go and configured commands already exist. npm package remains private. | Confirm registry ownership and release approval before testing npx on a clean machine. Never run an unverified namesake. |
-| Independent intent | Existing external command, acceptance, property, mutation, regression proposal and composite policies. New web assertions require an external policy and explicit trust. | Owner-approved requirements and fixtures for each product. Same-user policy files cannot establish independent custody. |
-| Build, types, tests, API | Existing gate commands and contracts can run project tools. New web --gate combines them with a static flow. | Exercise real product API compatibility and prove a breaking change fails. No automatic runner for arbitrary stacks. |
-| Browser, runtime, offline, artifact | [Static Chromium flow](docs/web.md), request blocking, JS errors, visible text, uploads and PDF text. | Replay a real converter and known defect. Validate format, pages, layout and offline service-worker lifecycle separately. The PDF control round-trips an input. |
-| Visual, accessibility, performance | Viewport baseline, axe rules and load budget with positive and negative controls. | Establish stable baselines across pinned browser/font environments. Measure variance before enforcing. No physical devices or full accessibility audit. |
-| Agent ergonomics and evidence | Compact stdout, JSON, HTML and optional screenshot. Stdio MCP discovery/review and pinned browser execution. Manual web skill. Existing Git hooks and advisory PR Action remain separate. | Validate native hosts and measure tokens on real tasks. No automatic skill deployment or hosted evidence service. |
-| Fast, reproducible reruns | Existing diff planning and comparison. Asset, fixture and policy digests. Full declared flow reruns. | Before skipping tests, compare selection against full runs and invalidate on unknown dependencies. No cache-based pass or latency guarantee. |
-| Benchmark and adoption | [Paired scorer](benchmarks/README.md#score-reviewed-pairs) and ten existing case directories, including provisional training material. | Freeze 30 real defects and 60 matched controls, then compare CI, agent and agent plus Lumi. Seek ≥30% relative gain over nonzero agent baseline, <5% false blocks and <20% median paired overhead alongside M3 criteria. Observe 3 of 10 independent developers voluntarily returning within seven days, then apply M4. No external results claimed. |
-| Portfolio, isolation and history | Static web only for new adapter. Existing benchmark sandbox does not isolate this CLI. | M5 before enforcement. Separate authorized pilots for mobile, desktop, games, telemetry and production evidence. No cross-repository deployment or unattended trust. |
+| 1. Zero-config mutation discovery | Stryker report import and policy-driven execution | On one supported JS/TS project, identify the runner and changed lines without executing code. After explicit trust, run a bounded baseline and mutations without a hand-written project config. Demonstrate a kill, a survivor and an unsupported or timed-out run that stays inconclusive. |
+| 2. Automatic behavioral replay | Read-only deleted-test discovery and scoped trusted Vitest replay | Turn eligible deletions into isolated replay cases. Preserve new tests. Reproduce [Hono #5636](benchmarks/cases/ho5636/README.md) from base and head alone, then check the repair separately. Include unchanged, intentionally retired and flaky controls. |
+| 3. Test proposals from survivors | Reviewed regression proposals and targeted experiments | Generate one focused test from an independently specified behavior in a disposable workspace. Defer equivalent mutants and ambiguous requirements. Leave project files untouched. |
+| 4. Independent validation | Separate execution checks | Require every proposed test to pass on correct code and fail on the targeted fault for the expected reason. Repeat, rerun the relevant suite and report unresolved survivors. Cap attempts and wall time. Ship steps 3 and 4 together. |
+| 5. Behavioral history | Revision-bound reports | Retain reviewed expectations, provenance and reproduction commands locally. Recheck on later changes. Require owner review for changed requirements and reject stale evidence. |
+| 6. Public replication | One selected Hono incident and three synthetic controls | Freeze labels before tuning. Seek independent reproductions across ten unrelated repositories. Publish misses, unknowns, matched controls and costs alongside successes. Apply M3 thresholds to the held-out corpus. |
 
-Local evidence on Linux, Node 24.24.0, Chromium 158.0.8127.0 and alpha.9 source with these changes. Baseline 127 tests passed. Updated npm test passed 130/130. npm run demo showed both verdicts. npm run smoke:install and agent-contract-smoke passed. Optional runtime smoke passed 15 CLI report cases plus trust refusal and both SDK client modes. The successful combined fixture reported 1,539 ms. The built site snapshot at 390 × 844 passed heading, axe and runtime checks in 1,914 ms at the synthetic origin where production analytics are disabled. Single-run timings exclude installation and CLI startup. Hosted CI and external validation are separate.
+Start collecting independent cases now. The table orders engineering work, while the milestones below govern release decisions. CLI, MCP, skills, hooks and CI deliver the findings. Defer new interfaces, generic AI review, dashboards and additional language adapters unless a measured blocker warrants one.
 
 ## Previous baseline — 2026-12-20
 
@@ -68,8 +67,8 @@ Time windows are planning targets from the start of each stage, not guaranteed d
 
 M0 and M2 passed. M1 is the first unmet gate; keep report-only dogfood active and record human time and decision effect on the next distinct real PR. Since M2 is ready, M3 benchmark and proposal work can proceed in parallel. Keep first-party mechanics checks separate from scored external cases.
 
-1. Retain dogfood evidence as reviewable artifacts with a separately pinned verifier. Retrieval and identity checks succeeded for PRs #6 and #7. Review the next distinct real PR before merge, capture actual human time and findings, and deduplicate reruns.
-2. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
+1. On the next eligible PR, capture ordinary CI first. Record which tests disappeared and whether a changed-line mutant survives. Record unsupported execution as unknown. Retain dogfood evidence as reviewable artifacts with a separately pinned verifier. Retrieval and identity checks succeeded for PRs #6 and #7. Review the next distinct real PR before merge, capture actual human time and findings, and deduplicate reruns.
+2. Start step 1 above on one supported JS/TS project. Measure setup time and compare against running Stryker directly. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
 3. With owner authorization, select at most two more active repositories with existing tests. Observe at least ten distinct real PRs; compare baseline and Lumi results. Do not create artificial PRs to inflate adoption metrics.
 4. Freeze external defect labels and matched clean controls before scored comparisons. The proposal workflow's LV-H01 demonstration is first-party and ordinary CI caught that defect; it is not an M3 score.
 
@@ -86,6 +85,24 @@ Use the [Rattle design notes](docs/landscape.md#rattle) within the existing gate
 - Reports state exact scope, evidence identity, expected/actual behavior, unknowns and reproduction. No false pass on missing required evidence.
 - Performance, noise and adoption claims require measured data and denominators; do not invent or silently change targets.
 - SECURITY and current docs agree with implementation. Known limitations and rollback are visible.
+
+## Archived proposal audit · 2026-12-27
+
+Reviewed main at 2e9646b. The owner requested end-to-end agent verification now. The optional browser adapter moves ahead of M6 to test the specific offline verification claim. It leaves default discovery, installation and enforcement unchanged. M1, M3 and M4 remain open.
+
+| Proposed capability | Implementation and gap | Next acceptance evidence |
+| --- | --- | --- |
+| One local command, no account | Source CLI, Git review, manifest discovery, trusted Node/Go and configured commands already exist. npm package remains private. | Confirm registry ownership and release approval before testing npx on a clean machine. Never run an unverified namesake. |
+| Independent intent | Existing external command, acceptance, property, mutation, regression proposal and composite policies. New web assertions require an external policy and explicit trust. | Owner-approved requirements and fixtures for each product. Same-user policy files cannot establish independent custody. |
+| Build, types, tests, API | Existing gate commands and contracts can run project tools. New web --gate combines them with a static flow. | Exercise real product API compatibility and prove a breaking change fails. No automatic runner for arbitrary stacks. |
+| Browser, runtime, offline, artifact | [Static Chromium flow](docs/web.md), request blocking, JS errors, visible text, uploads and PDF text. | Replay a real converter and known defect. Validate format, pages, layout and offline service-worker lifecycle separately. The PDF control round-trips an input. |
+| Visual, accessibility, performance | Viewport baseline, axe rules and load budget with positive and negative controls. | Establish stable baselines across pinned browser/font environments. Measure variance before enforcing. No physical devices or full accessibility audit. |
+| Agent ergonomics and evidence | Compact stdout, JSON, HTML and optional screenshot. Stdio MCP discovery/review and pinned browser execution. Manual web skill. Existing Git hooks and advisory PR Action remain separate. | Validate native hosts and measure tokens on real tasks. No automatic skill deployment or hosted evidence service. |
+| Fast, reproducible reruns | Existing diff planning and comparison. Asset, fixture and policy digests. Full declared flow reruns. | Before skipping tests, compare selection against full runs and invalidate on unknown dependencies. No cache-based pass or latency guarantee. |
+| Benchmark and adoption | [Paired scorer](benchmarks/README.md#score-reviewed-pairs) and ten existing case directories, including provisional training material. | Freeze 30 real defects and 60 matched controls, then compare CI, agent and agent plus Lumi. Seek ≥30% relative gain over nonzero agent baseline, <5% false blocks and <20% median paired overhead alongside M3 criteria. Observe 3 of 10 independent developers voluntarily returning within seven days, then apply M4. No external results claimed. |
+| Portfolio, isolation and history | Static web only for new adapter. Existing benchmark sandbox does not isolate this CLI. | M5 before enforcement. Separate authorized pilots for mobile, desktop, games, telemetry and production evidence. No cross-repository deployment or unattended trust. |
+
+Local evidence on Linux, Node 24.24.0, Chromium 158.0.8127.0 and alpha.9 source with these changes. Baseline 127 tests passed. Updated npm test passed 130/130. npm run demo showed both verdicts. npm run smoke:install and agent-contract-smoke passed. Optional runtime smoke passed 15 CLI report cases plus trust refusal and both SDK client modes. The successful combined fixture reported 1,539 ms. The built site snapshot at 390 × 844 passed heading, axe and runtime checks in 1,914 ms at the synthetic origin where production analytics are disabled. Single-run timings exclude installation and CLI startup. Hosted CI and external validation are separate.
 
 ## Work log template
 

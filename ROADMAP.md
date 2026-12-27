@@ -42,6 +42,12 @@ Local evidence on Linux, Node 24.24.0, Chromium 158.0.8127.0 and alpha.9 source 
 - Open work includes two independent reviews per PR, a richer sample of assertion replacements, calibration on labeled training examples and a fresh evaluation project. Jev is import-only and was not evaluated. Never transmit PRs or provision keys in fork CI.
 - Reject a model that adds no confirmed catches. Absolute false flags cannot fall under the add-only constraint. Compare false flags per true catch and reviewer effort while requiring no additional false flags. Keep M1 and M3 independent of these experiments.
 
+## Behavioral replay · 2026-12-27
+
+[HO-5636 evidence and reproduction](benchmarks/cases/ho5636/README.md). Hono's successful PR workflow missed a regression in three useActionState behaviors. Replaying only deleted test hunks on the merged implementation reproduced all three failures twice. A separate confirmation matched the later upstream restoration byte for byte. Seven surviving hooks tests missed three targeted mutants of repaired code, and the corresponding restored tests detected all three. One historical incident, three synthetic controls. This selected case was examined after the fix and is excluded from blind M3 and prospective M1 claims.
+
+The source CLI supports read-only discovery and explicitly trusted Vitest replay. Review a changed requirement before treating a failure as a defect. Next measure removed-test replay on unseen PRs with independently labeled intentional removals, test relocations and genuine regressions. Track setup failures and runtime alongside incremental catches. Keep merge enforcement disabled.
+
 ## Execute in this order
 
 Time windows are planning targets from the start of each stage, not guaranteed deadlines. Work on one primary gate at a time. A failure in current CI or evidence correctness preempts all expansion.

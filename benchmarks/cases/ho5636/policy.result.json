@@ -1,0 +1,147 @@
+{
+  "kind": "behavior-replay",
+  "schemaVersion": 1,
+  "verdict": "regression-reproduced",
+  "policySha256": "a384e53757654e8e3d0385d8abc7ab3976b50003806cbb214f4fd6b99345468a",
+  "base": "0d43a7472ae406b0e8e6a0d9d4095c7476d9b406",
+  "head": "354836132e32d87637b30e8c3a60fd2d997ba2a8",
+  "fixed": "e86bdaf4c98035b6a0fa8b76e84061e518813ce1",
+  "test": "src/jsx/dom/hooks/index.test.tsx",
+  "restoredSha256": "e6a8f69c17526391caf32fe02cf2d26243d7b34b2071668e45e956e2506cbd6c",
+  "names": [
+    "should return isPending while the action is running",
+    "should return the same dispatch function across renders",
+    "should run queued actions in order with the previous state"
+  ],
+  "runs": [
+    {
+      "id": "before",
+      "total": 8,
+      "failed": [],
+      "durationMs": 2006
+    },
+    {
+      "id": "head",
+      "total": 7,
+      "failed": [],
+      "durationMs": 1664
+    },
+    {
+      "id": "fixed",
+      "total": 10,
+      "failed": [],
+      "durationMs": 1702
+    },
+    {
+      "id": "head-restored-1-0",
+      "selected": "should return isPending while the action is running",
+      "total": 1,
+      "failed": [
+        "should return isPending while the action is running"
+      ],
+      "durationMs": 1483
+    },
+    {
+      "id": "head-restored-1-1",
+      "selected": "should return the same dispatch function across renders",
+      "total": 1,
+      "failed": [
+        "should return the same dispatch function across renders"
+      ],
+      "durationMs": 1220
+    },
+    {
+      "id": "head-restored-1-2",
+      "selected": "should run queued actions in order with the previous state",
+      "total": 1,
+      "failed": [
+        "should run queued actions in order with the previous state"
+      ],
+      "durationMs": 1913
+    },
+    {
+      "id": "head-restored-2-0",
+      "selected": "should return isPending while the action is running",
+      "total": 1,
+      "failed": [
+        "should return isPending while the action is running"
+      ],
+      "durationMs": 2581
+    },
+    {
+      "id": "head-restored-2-1",
+      "selected": "should return the same dispatch function across renders",
+      "total": 1,
+      "failed": [
+        "should return the same dispatch function across renders"
+      ],
+      "durationMs": 1848
+    },
+    {
+      "id": "head-restored-2-2",
+      "selected": "should run queued actions in order with the previous state",
+      "total": 1,
+      "failed": [
+        "should run queued actions in order with the previous state"
+      ],
+      "durationMs": 1500
+    },
+    {
+      "id": "fixed-surviving",
+      "total": 7,
+      "failed": [],
+      "durationMs": 1783
+    },
+    {
+      "id": "pending-surviving",
+      "total": 7,
+      "failed": [],
+      "durationMs": 1200
+    },
+    {
+      "id": "pending-restored",
+      "selected": "should return isPending while the action is running",
+      "total": 1,
+      "failed": [
+        "should return isPending while the action is running"
+      ],
+      "durationMs": 1892
+    },
+    {
+      "id": "identity-surviving",
+      "total": 7,
+      "failed": [],
+      "durationMs": 1818
+    },
+    {
+      "id": "identity-restored",
+      "selected": "should return the same dispatch function across renders",
+      "total": 1,
+      "failed": [
+        "should return the same dispatch function across renders"
+      ],
+      "durationMs": 1854
+    },
+    {
+      "id": "queue-surviving",
+      "total": 7,
+      "failed": [],
+      "durationMs": 1783
+    },
+    {
+      "id": "queue-restored",
+      "selected": "should run queued actions in order with the previous state",
+      "total": 1,
+      "failed": [
+        "should run queued actions in order with the previous state"
+      ],
+      "durationMs": 1718
+    }
+  ],
+  "scope": "One trusted Vitest suite. Review requirement changes independently.",
+  "repeatedFailures": [
+    "should return isPending while the action is running",
+    "should return the same dispatch function across renders",
+    "should run queued actions in order with the previous state"
+  ]
+}

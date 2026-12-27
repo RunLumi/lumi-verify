@@ -98,6 +98,16 @@ Combine existing commands, acceptance, property and mutation checks using an ext
 
 The gate is not a sandbox; use the documented protected trust boundary.
 
+## Replay removed tests
+
+From a directory containing a Git repository, run the current source CLI from its repository root or use an absolute CLI path inside the project being reviewed.
+
+```sh
+node /path/to/lumi-verify/bin/lumi-verify.mjs behavior --base origin/main --head HEAD --json
+```
+
+This read-only scan finds literal test titles in deletion-only hunks of modified test files under src. It never runs project code. The [Hono case and trusted Vitest replay guide](benchmarks/cases/ho5636/README.md) show how to review expected behavior, replay deleted tests and compare mutation results. Experimental source feature. The older quickstart pin predates this command.
+
 ## Current capabilities
 
 - [Optional browser verification and MCP](docs/web.md) on current source. Run an offline static flow, check PDF text, pixels, accessibility and load time, and combine with a trusted gate. [Agent skill](integrations/skills/lumi-web/SKILL.md) for manual use.

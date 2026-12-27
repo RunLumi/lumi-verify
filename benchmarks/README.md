@@ -2,6 +2,8 @@
 
 The benchmark is the project quality anchor, not marketing decoration. No measured corpus results exist as of 2026-12-14. [Candidate cases](candidates.md) are leads, not completed runs.
 
+[Zero-config mutation runs](auto-mutation/README.md) exercise seven open-source packages with injected changes. Keep them outside the real-defect score.
+
 ## Build and freeze the corpus
 
 Use licensed public bug-fix histories or explicitly authorized real changes. Include at least 30 in-scope actual defects and >=60 matched clean controls from several projects. Split by repository before tuning: hold out at least one project and label train/holdout. Include ordinary correctness regressions, changed behavior, boundary conditions, test weakening, skipped/deleted tests, existing flaky tests, configuration changes, coverage/mutation gaps and harmless refactors. Record eligibility and supported stack before observing Lumi outputs. Do not remove misses or difficult cases after seeing results.

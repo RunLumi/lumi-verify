@@ -10,14 +10,20 @@ This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS
 
 | Order | Current baseline | Next deliverable and acceptance test |
 | --- | --- | --- |
-| 1. Zero-config mutation discovery | Stryker report import and policy-driven execution | On one supported JS/TS project, identify the runner and changed lines without executing code. After explicit trust, run a bounded baseline and mutations without a hand-written project config. Demonstrate a kill, a survivor and an unsupported or timed-out run that stays inconclusive. |
+| 1. Zero-config mutation discovery | [Implemented for Node and Vitest](docs/auto-mutation.md). Read-only discovery, committed diff, bounded trusted execution, repeat controls and explicit unknowns. | Measure cold time to first useful finding on independently selected PRs. Keep project setup separate from discovery. |
 | 2. Automatic behavioral replay | Read-only deleted-test discovery and scoped trusted Vitest replay | Turn eligible deletions into isolated replay cases. Preserve new tests. Reproduce [Hono #5636](benchmarks/cases/ho5636/README.md) from base and head alone, then check the repair separately. Include unchanged, intentionally retired and flaky controls. |
-| 3. Test proposals from survivors | Reviewed regression proposals and targeted experiments | Generate one focused test from an independently specified behavior in a disposable workspace. Defer equivalent mutants and ambiguous requirements. Leave project files untouched. |
-| 4. Independent validation | Separate execution checks | Require every proposed test to pass on correct code and fail on the targeted fault for the expected reason. Repeat, rerun the relevant suite and report unresolved survivors. Cap attempts and wall time. Ship steps 3 and 4 together. |
+| 3. Test proposals from survivors | Verified new-file patches from external examples or provisional characterization. Four proposed tests detected four surviving changes in [seven real packages](benchmarks/auto-mutation/README.md). | Record which tests maintainers keep, edit or reject. Never count a generated expectation as independent intent. |
+| 4. Independent validation | Repeated controls and final combined replay, clean adoption on two disposable checkouts, real Vitest and Stryker controls. | Measure flakiness, setup costs and missed detections on a frozen cohort. Require independent reviewer approval before use as policy. |
 | 5. Behavioral history | Revision-bound reports | Retain reviewed expectations, provenance and reproduction commands locally. Recheck on later changes. Require owner review for changed requirements and reject stale evidence. |
 | 6. Public replication | One selected Hono incident and three synthetic controls | Freeze labels before tuning. Seek independent reproductions across ten unrelated repositories. Publish misses, unknowns, matched controls and costs alongside successes. Apply M3 thresholds to the held-out corpus. |
 
 Start collecting independent cases now. The table orders engineering work, while the milestones below govern release decisions. CLI, MCP, skills, hooks and CI deliver the findings. Defer new interfaces, generic AI review, dashboards and additional language adapters unless a measured blocker warrants one.
+
+### Mutation experiment · 2026-12-27
+
+The owner requested zero-config testing and the repair loop together. Steps 1, 3 and 4 now ship together in the source CLI. The [reproduction record](benchmarks/auto-mutation/README.md) covers 34 injected changes across seven packages. Existing tests killed 15, missed 15 and left four unknown. After adopting four generated tests in disposable copies, 19 were killed, 11 survived and four remained unknown. Stryker confirmed the three overlapping D3 Array changes and went from 9/12 to 12/12 on that line. One D3 Array skip and incomplete samples remain explicit.
+
+Treat this as development evidence. Four projects share the D3 ecosystem. No independently confirmed product defect or maintainer adoption was established. Repeat use, setup time for a new developer, the prospective defect metric and M1/M3 gates remain open. The next engineering step is automatic replay of eligible deletions with intentional retirement and flaky controls.
 
 ## Previous baseline — 2026-12-20
 
@@ -68,7 +74,7 @@ Time windows are planning targets from the start of each stage, not guaranteed d
 M0 and M2 passed. M1 is the first unmet gate; keep report-only dogfood active and record human time and decision effect on the next distinct real PR. Since M2 is ready, M3 benchmark and proposal work can proceed in parallel. Keep first-party mechanics checks separate from scored external cases.
 
 1. On the next eligible PR, capture ordinary CI first. Record which tests disappeared and whether a changed-line mutant survives. Record unsupported execution as unknown. Retain dogfood evidence as reviewable artifacts with a separately pinned verifier. Retrieval and identity checks succeeded for PRs #6 and #7. Review the next distinct real PR before merge, capture actual human time and findings, and deduplicate reruns.
-2. Start step 1 above on one supported JS/TS project. Measure setup time and compare against running Stryker directly. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
+2. Time first use on a new team. Compare setup, runtime, useful retained tests and reviewer minutes with direct Stryker on the same preselected changes. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
 3. With owner authorization, select at most two more active repositories with existing tests. Observe at least ten distinct real PRs; compare baseline and Lumi results. Do not create artificial PRs to inflate adoption metrics.
 4. Freeze external defect labels and matched clean controls before scored comparisons. The proposal workflow's LV-H01 demonstration is first-party and ordinary CI caught that defect; it is not an M3 score.
 

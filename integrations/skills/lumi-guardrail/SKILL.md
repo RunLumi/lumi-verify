@@ -48,6 +48,21 @@ secret-free disposable worker for untrusted code. Lumi provides no sandbox.
 For the last two, use a common earlier base and run each revision as REV in
 its own clean checkout. Keep the same reviewed expectation for both runs.
 
+## Strengthen a weak test
+
+Run `lumi-verify mutate --json` for read-only discovery on a clean Git revision.
+Report the runner, scope and sampled lines. With explicit execution trust, use
+`lumi-verify mutate --trust-project --improve --json` on a disposable worker.
+This can invoke current and historical exports with synthetic data. Require
+trusted side-effect-free code or supply owner-approved external examples with
+`--examples FILE` to disable probing. Never expand the scope or budget silently.
+
+Separate the original kills, survivors, skips and unknowns from the proposed
+result. Prior behavior can encode a bug. Check each expected result against
+the owner's requirement. Return the test, tests.patch and report.json paths.
+Never apply the patch automatically. After independent adoption, repeat the same
+scope and verify the previously surviving mutations now fail.
+
 ## Handoff
 
 Report the layer, why earlier layers fell short, the failing evidence and the

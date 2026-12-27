@@ -1,0 +1,37 @@
+diff --git a/test/lumi-generated-test.js b/test/lumi-generated-test.js
+new file mode 100644
+--- /dev/null
++++ b/test/lumi-generated-test.js
+@@ -0,0 +1,32 @@
++// Generated characterization tests. Review the expected behavior before adopting.
++import assert from 'node:assert/strict';
++import {test} from 'vitest';
++import * as api0 from "../src/ticks.js";
++
++function observe(read) {
++  try {
++    const value = read();
++    if (value instanceof Promise) throw new Error();
++    return value;
++  } catch {
++    throw new Error("Expected a synchronous return value");
++  }
++}
++
++// prior-agreement
++test("Lumi f8b39cbe6a227c87 tickIncrement boundary at src/ticks.js:9", () => {
++  const actual = observe(() => api0.tickIncrement(0, Math.sqrt(50), 1));
++  assert.deepStrictEqual(actual, 10);
++});
++
++// prior-agreement
++test("Lumi ab758fd679777efe tickIncrement boundary at src/ticks.js:9", () => {
++  const actual = observe(() => api0.tickIncrement(0, Math.sqrt(10), 1));
++  assert.deepStrictEqual(actual, 5);
++});
++
++// prior-agreement
++test("Lumi f971b1a9dd0f6f81 tickIncrement boundary at src/ticks.js:9", () => {
++  const actual = observe(() => api0.tickIncrement(0, Math.sqrt(2), 1));
++  assert.deepStrictEqual(actual, 2);
++});

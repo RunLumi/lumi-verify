@@ -6,7 +6,7 @@ Lumi reads your Git diff and suggests what to test. It highlights changes such a
 
 **Early alpha** · Node.js 22+ and Git · No runtime dependencies, account or model · Source install only
 
-[First review](#first-review) · [Agent prompt](#agent-prompt) · [Guardrail skill](#compile-corrections-into-guardrails) · [GitHub PRs](#put-lumi-in-every-pull-request) · [Security](SECURITY.md)
+[First review](#first-review) · [Mutation testing](#find-tests-that-miss-a-fault) · [Agent prompt](#agent-prompt) · [Guardrail skill](#compile-corrections-into-guardrails) · [GitHub PRs](#put-lumi-in-every-pull-request) · [Security](SECURITY.md)
 
 ## First review
 
@@ -37,6 +37,22 @@ For a confirmed correction, see the [optional guardrail skill](#compile-correcti
 ## Use the short command
 
 Examples below use `lumi-verify`. Substitute `node ../lumi-verify/bin/lumi-verify.mjs` or run `npm --prefix ../lumi-verify link` once to add the CLI to your global PATH. To undo the link, run `npm unlink --global lumi-verify` after removing any hooks.
+
+## Find tests that miss a fault
+
+On supported Node and Vitest projects, Lumi can change one operator at a time in disposable copies, run the existing suite and propose a focused test for a surviving change. No mutation config, new dependency, hosted model or account is needed.
+
+The general review pin above predates this feature. In a sibling Lumi source clone, review and select the mutation implementation first. Run the last command only on trusted projects with side-effect-free exports and trusted history.
+
+```sh
+git -C ../lumi-verify checkout --detach d764d8a2f6b97746c79719a5549eb9d0e9db39b2
+node ../lumi-verify/bin/lumi-verify.mjs mutate
+node ../lumi-verify/bin/lumi-verify.mjs mutate --trust-project --improve
+```
+
+The plan is read-only. The trusted run checks a clean HEAD and exports a test, patch and report outside the project. Review the expected behavior before applying it. The original score stays visible. Sampling, skipped tests and missing evidence stay inconclusive. Lumi provides no sandbox.
+
+In [seven open-source runs](benchmarks/auto-mutation/README.md), four proposed tests caught four previously surviving mutations on separate D3 checkouts. Stryker independently went from 9/12 to 12/12 on the same D3 Array line. These were injected changes. No product defect was established. See [usage, evidence and independent examples](docs/auto-mutation.md).
 
 ## Optional Git hooks and checks
 

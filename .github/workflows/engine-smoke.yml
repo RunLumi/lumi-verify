@@ -21,3 +21,17 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/lumi-stryker" --no-audit --no-fund --ignore-scripts --save-exact @stryker-mutator/core@9.6.1
       - name: Run real weak and strong mutation controls
         run: node integration-tests/stryker-smoke.mjs "$RUNNER_TEMP/lumi-stryker/node_modules/@stryker-mutator/core"
+  vitest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare isolated Vitest dependency
+        run: npm install --prefix "$RUNNER_TEMP/lumi-vitest" --no-audit --no-fund --ignore-scripts --save-exact vitest@5.1.0
+      - name: Confirm mutation, proposed test and independent adoption
+        run: node integration-tests/vitest-mutate-smoke.mjs "$RUNNER_TEMP/lumi-vitest/node_modules"

@@ -1,0 +1,25 @@
+diff --git a/test/lumi-generated-test.js b/test/lumi-generated-test.js
+new file mode 100644
+--- /dev/null
++++ b/test/lumi-generated-test.js
+@@ -0,0 +1,20 @@
++// Generated characterization tests. Review the expected behavior before adopting.
++import assert from 'node:assert/strict';
++import {test} from 'vitest';
++import * as api0 from "../src/cubehelix.js";
++
++function observe(read) {
++  try {
++    const value = read();
++    if (value instanceof Promise) throw new Error();
++    return value;
++  } catch {
++    throw new Error("Expected a synchronous return value");
++  }
++}
++
++// prior-agreement
++test("Lumi a80a1a10ea13aa3f default boundary at src/cubehelix.js:29", () => {
++  const actual = observe(() => api0.default(0, 0, 1).h);
++  assert.deepStrictEqual(actual, 0);
++});

@@ -76,7 +76,7 @@ test('weak suite → verified draft → separate adoption → independently kill
   assert.equal(r.loop.verified[0].basis,'prior-agreement');
   assert.deepEqual(r.loop.newlyDetected,[r.mutants[0].id]);
   const file=readFileSync(r.proposal.path,'utf8');
-  assert.match(file,/assert.deepStrictEqual\(api0.adult\(18\), true\)/);
+  assert.match(file,/api0\.adult\(18\)\);\s+assert\.deepStrictEqual\(actual, true\)/);
   assert.equal(hash(file),r.proposal.sha256);
   assert.equal(r.proposal.reviewRequired,true);
   assert.deepEqual(JSON.parse(readFileSync(join(dirname(r.proposal.path),'report.json'))),r);
@@ -199,7 +199,7 @@ test('object fields are checked without getters. Adoption with explicit file lis
   assert.equal(r.loop.verified[0].property,'ok');
   const file=readFileSync(r.proposal.path,'utf8');
   assert.doesNotMatch(file,/privateValue/);
-  assert.match(file,/check\(18\).ok, true/);
+  assert.match(file,/check\(18\)\.ok\);\s+assert\.deepStrictEqual\(actual, true/);
   write(r.runner.proposal,file);
   write('package.json',JSON.stringify({type:'module',scripts:{test:'node --test test.js '+r.runner.proposal}}));
   commit();
@@ -258,4 +258,16 @@ test('external examples bind the revision, never fall back to probes, and supply
   git('apply','--check',r.proposal.patch);
   git('apply',r.proposal.patch);
   assert.equal(hash(readFileSync(join(cwd,r.runner.proposal))),r.proposal.sha256);
+});
+
+test('an assertion thrown inside the project cannot impersonate a failing generated comparison',t=>{
+  const code="import assert from 'node:assert/strict';\nexport function adult(n){assert(n >= 18);return true;}\n";
+  const suite=imports+"test('above',()=>assert.equal(adult(19),true));";
+  const {run,git,parent}=fixture(t,{code,suite});
+  const path=join(parent,'examples.json');
+  writeFileSync(path,JSON.stringify({schemaVersion:1,head:git('rev-parse','HEAD'),
+    examples:[{path:'lib.js',export:'adult',args:[18],expected:true}]}));
+  const r=run(1,trust,draft,'--examples',path,'--out',parent);
+  assert.equal(r.loop.unresolved[0].reason,'nonassertion-or-runner-failure');
+  assert.equal(r.proposal,undefined);
 });

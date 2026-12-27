@@ -99,11 +99,20 @@ export function render(runner,proposals){
     const rel=posix.relative(posix.dirname(runner.proposal),path);
     lines.push('import * as api'+i+' from '+JSON.stringify(rel.startsWith('../')?rel:'./'+rel)+';');
   }
+  // A throw from project code, including an AssertionError, cannot stand in
+  // for the generated comparison. Escalate it as an inconclusive runner error.
+  const typed=/\.[cm]?ts$/.test(runner.proposal);
+  lines.push('', 'function observe(read'+(typed?': () => unknown':'')+') {',
+    '  try {', '    const value = read();',
+    '    if (value instanceof Promise) throw new Error();',
+    '    return value;', '  } catch {',
+    '    throw new Error("Expected a synchronous return value");', '  }', '}');
   for(const w of proposals){
     const member=/^[a-zA-Z_$][\w$]*$/.test(w.name)?'.'+w.name:'['+JSON.stringify(w.name)+']';
     const call='api'+paths.indexOf(w.site.path)+member+'('+w.args.map(literal).join(', ')+')'+(w.property?'.'+w.property:'');
     lines.push('','// '+w.basis,'test('+JSON.stringify(title(w))+', () => {',
-      '  assert.deepStrictEqual('+call+', '+JSON.stringify(w.value)+');','});');
+      '  const actual = observe(() => '+call+');',
+      '  assert.deepStrictEqual(actual, '+JSON.stringify(w.value)+');','});');
   }
   return lines.join('\n')+'\n';
 }

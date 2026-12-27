@@ -45,7 +45,7 @@ test('above minimum',()=>expect(free(51)).toBe(true));
   assert.equal(git('status','--porcelain'),'');
   assert.equal(weak.runner.proposal,'test/lumi-generated-test.ts');
   const proposal=readFileSync(weak.proposal.path,'utf8');
-  assert.match(proposal,/assert.deepStrictEqual\(api0.free\(50\), true\)/);
+  assert.match(proposal,/api0\.free\(50\)\);\s+assert\.deepStrictEqual\(actual, true\)/);
   write(weak.runner.proposal,proposal);
   commit();
   const strong=run(0);

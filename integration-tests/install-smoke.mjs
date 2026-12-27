@@ -42,11 +42,20 @@ try{
   const logic=join(cwd,'payment.mjs'),good='export function add(a,b){return a+b;}\n',bad='export function add(a,b){return a-b;}\n';
   writeFileSync(logic,good);
   writeFileSync(join(cwd,'payment.test.mjs'),
-    'import test from "node:test";import assert from "node:assert/strict";import {writeFileSync} from "node:fs";import {add} from "./payment.mjs";test("sum",()=>{writeFileSync(process.env.LUMI_SMOKE_MARKER,"ran");assert.equal(add(2,2),4);});\n');
+    'import test from "node:test";import assert from "node:assert/strict";import {writeFileSync} from "node:fs";import {add} from "./payment.mjs";test("sum",()=>{if(process.env.LUMI_SMOKE_MARKER)writeFileSync(process.env.LUMI_SMOKE_MARKER,"ran");assert.equal(add(2,2),4);});\n');
   timed('installMs',()=>npm(['install','--save-dev','--save-exact','--package-lock=false','--ignore-scripts','--offline','--no-audit','--no-fund',tarball]));
   assert.equal(lumi(['--version']).stdout.trim(),pack[0].version);
   git('init','-q','-b','main','--template=');git('config','user.name','Lumi Install Smoke');git('config','user.email','test@example.invalid');git('config','commit.gpgsign','false');git('config','core.autocrlf','false');
   git('add','.');git('commit','-qm','baseline');const base=git('rev-parse','HEAD');
+  const mutations=json(['mutate','--json'],2);
+  assert.equal(mutations.mode,'plan');
+  assert.equal(mutations.runner.name,'node');
+  assert.equal(mutations.mutants[0].from,'+');
+  assert.equal(existsSync(marker),false);
+  const measured=json(['mutate','--trust-project','--json']);
+  assert.equal(measured.before.killed,1);
+  assert.equal(measured.baseline.passed,1);
+  assert.equal(existsSync(marker),false);
   const discovery=json(['doctor','--json']);assert.equal(discovery.projects.find(p=>p.directory==='.'&&p.kind==='node')?.state,'candidate');
   writeFileSync(logic,bad);
   const first=timed('firstReviewMs',()=>lumi());
@@ -93,6 +102,6 @@ try{
   assert.equal(existsSync(join(cwd,'node_modules','lumi-verify')),false);
   assert.equal(existsSync(join(cwd,'node_modules','.bin',process.platform==='win32'?'lumi-verify.cmd':'lumi-verify')),false);
   console.log(JSON.stringify({kind:'packed-install-smoke',status:'passed',version:pack[0].version,platform:process.platform,node:process.version,
-    timings,controls:['real-bin','read-only','explicit-trust','dirty-refusal','real-pre-commit','native-fail','native-pass','hook-preservation','agent-config-roundtrip','skill-ownership','package-uninstall'],
+    timings,controls:['real-bin','read-only','mutation-plan','mutation-kill','explicit-trust','dirty-refusal','real-pre-commit','native-fail','native-pass','hook-preservation','agent-config-roundtrip','skill-ownership','package-uninstall'],
     limitations:['Synthetic local fixture; timing includes npm invocation where applicable; not customer activation, native agent runtime or comparative defect benchmark.']},null,2));
 }finally{rmSync(dir,{recursive:true,force:true});}

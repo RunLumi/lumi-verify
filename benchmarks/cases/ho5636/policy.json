@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "base": "0d43a7472ae406b0e8e6a0d9d4095c7476d9b406",
+  "head": "354836132e32d87637b30e8c3a60fd2d997ba2a8",
+  "fixed": "e86bdaf4c98035b6a0fa8b76e84061e518813ce1",
+  "test": "src/jsx/dom/hooks/index.test.tsx",
+  "source": "src/jsx/dom/hooks/index.ts",
+  "expected": [
+    "should return isPending while the action is running",
+    "should return the same dispatch function across renders",
+    "should run queued actions in order with the previous state"
+  ],
+  "mutants": [
+    {"id":"pending","from":"pendingCount > 0","to":"false","detectedBy":"should return isPending while the action is running"},
+    {"id":"identity","from":"return [state, actionState,","to":"return [state, actionState.bind(null),","detectedBy":"should return the same dispatch function across renders"},
+    {"id":"queue","from":"current.pending++ ? current.queue.then(run) : run()","to":"(current.pending++, run())","detectedBy":"should run queued actions in order with the previous state"}
+  ]
+}

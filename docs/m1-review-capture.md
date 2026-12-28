@@ -13,6 +13,9 @@ Record the observation whether Lumi helps, adds noise, or makes no difference. D
 - Ordinary CI: checks that ran, outcome, and whether they already exposed the issue:
 - Reviewer’s intended decision or next step before reading Lumi:
 - Lumi output: exact finding/signal or none; priority; changed path:
+- First question or silence, additional evidence found only in full review, and strongest alternative:
+- Disposition (confirmed regression, intentional change, moved test, equivalent fault, setup, unknown):
+- Repair and 14-day follow-up (retained, edited, rejected, removed, pending):
 - Confirmation: source/test/evidence checked and result:
 - Incremental value: new issue surfaced beyond ordinary CI or existing review? State yes/no/unknown and why:
 - Decision effect: what changed, if anything; otherwise say none or unknown:

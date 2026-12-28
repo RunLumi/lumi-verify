@@ -12,6 +12,13 @@ missing evidence. For users integrating Lumi elsewhere, follow the
 
 **Catch regressions that green CI misses.** Behavioral replay and mutation testing are the two flagship capabilities. Give developers and agents a reproducible example of what broke or what the suite failed to detect.
 
+## Before adding a feature
+
+1. Name the decision a maintainer can make sooner. Reproduce the cheapest substitute with Git, the existing suite and a competent agent. For replay compare Goalline, for mutation compare a supported specialist on overlapping sites. See the [competitive review](docs/landscape.md).
+2. Prefer a concrete failing example or one question worth asking. Show the revision, location, independent expectation, next check and what remains unknown. Keep the full report available. Never infer a pass from a quiet or compressed response.
+3. State the cost in added setup, reviewer minutes and CI runtime. Preserve an offline, no-write first run with no project execution. Keep the existing checks and provide a reversible adoption path.
+4. Reject scope expansion when the same result is cheaper upstream. A retained test or a changed decision earns more weight than a higher mutation percentage. Track misses and deliberate behavior changes as carefully as successes.
+
 ## How to work on a change
 
 - **Behavioral replay** asks what yesterday’s tests protected. When tests disappear or weaken, identify the requirement owner and check for equivalent coverage. Run the smallest relevant prior test on the base and head in isolation after trust is granted. Keep new tests intact. Repeat failures and distinguish intentional changes, flaky tests and setup errors from regressions.
@@ -41,6 +48,13 @@ The code and current CI establish what exists. ROADMAP establishes the next prio
 - Before proposing a fix, state the preconditions, expected behavior and who owns that requirement. Flag any change to the requirement for separate review.
 - Keep the expectation fixed through repair. Check that a failure exercises the intended behavior. Report setup failures and missing evidence separately.
 - Hand the next developer or agent a reproducible check, the observed result, its assumptions and the smallest unresolved question. Respect existing trust and disclosure limits.
+
+## Evidence used to choose work
+
+- Follow the [autonomous loop](ROADMAP.md#autonomous-loop--2026-12-27). For A0 use the [offline miner](benchmarks/historical/README.md) on pinned Git objects. Verify merged PR identity separately. A fix parent may differ from both the PR branch base and the original regression. Record each role separately.
+- Public fixtures and any test seen while tuning stay in training. Keep unseen repositories, labels, fixing tests, future commits and caches outside evaluated workspaces. Report failed setup and unsupported cases. Count an original CI miss only with evidence for that revision.
+- Run the [paired replay controls](benchmarks/replay-comparison/README.md) when changing replay. For report changes, test exact merge base, stale and mismatched imports, a silent control, omitted evidence and untrusted strings. Protect the full report and exit contract even when the short view changes.
+- Keep the first-review source pin reachable from main. Check it in a fresh clone with the commands on both product pages. Distinguish the source CLI from released Action tags. Preserve all protected-file and owner-review rules below.
 
 ## GitHub workflow
 

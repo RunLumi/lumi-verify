@@ -1,15 +1,33 @@
-# Historical defect corpus (A0 seed)
+# A0 · Mining public regression tests
 
-This is an incomplete, unscored mining record, not an A0 acceptance result. See [ROADMAP](../../ROADMAP.md). One upstream-reported case, zero independent reproductions, zero matched historical controls. No project code was executed. The Vitest seed is training-only; its fixing test is public and already inspected. Base ancestry, dependency pins and patch digest remain unverified.
+**11 merged fixes, 12 test files, zero independently reproduced defects.** The [training manifest](training.json) records candidate pairs. Only Git objects and public PR metadata were read. No upstream code ran. Every published case is training-only. No benchmark score, clean controls or original CI result is implied.
 
-## Next mining queue
+## Reproduce the export
 
-vitejs/vite, prettier/prettier, eslint/eslint, axios/axios, colinhacks/zod, sindresorhus/execa, rollup/rollup, webpack/webpack, date-fns/date-fns, markedjs/marked. Initial connector searches returned no records; these are candidates, not verified defects. Check existing benchmark work before expansion.
+Use Node 22+ and Git on a trusted host. Supply local, complete clones under `CLONES_ROOT/owner/repository` with the commits in [inputs.json](inputs.json), including first parents. No checkout is needed. Start from the Lumi root.
+
+```sh
+node benchmarks/historical/mine.mjs discover ../mining/vitest-dev/vitest dd1caa81f19efaa06a51b8c6af626b55513cda2e
+node benchmarks/historical/mine.mjs build ../mining > ../training.json
+cmp benchmarks/historical/training.json ../training.json
+node --test test/historical-mine.test.mjs
+```
+
+`discover` reads up to 500 first-parent commit subjects for fix or revert leads with a PR number. For this review we checked the PR on GitHub, including merged state, head, actual merge commit and time. Confirm those fields independently for every new input. The local reader cannot authenticate GitHub metadata. The build requires a matching PR number in Git and reads the actual first parent even after a squash. It identifies added case lines and assertion markers in changed JS/TS test files alongside source changes. These are file-level heuristics. Dynamic titles, fixtures, generated tests, partial fixes and unrelated assertions require manual review.
+
+The case includes exact blob content and patch digests, runtime hints, lockfile digests where available, and the Git paths needed to recover the tests without vendoring source. Obtain the test by reading the fixed blob at the recorded path and checking its SHA-256. Derive the patch with the pinned Git diff flags in [mine.mjs](mine.mjs). Inspect the hunks before using them. The two manifest digests hash UTF-8 `JSON.stringify` of the ordered inputs and cases arrays respectively. An unavailable object or unsupported reviewed record stops the build. The initial two exports matched byte for byte.
+
+## Provenance and limits
+
+The December 28 convenience sample prioritizes small merged fixes with both source and test changes across ten Vitest projects and one Node test project. These are distinct repositories with shared dependencies. The selection is biased toward fixes with explicit tests. It cannot measure how frequently real defects occur. Candidate examples include localized formatting, cache behavior, boundary validation, rendering and asynchronous state. See each manifest row for a permalink.
+
+- The [Vitest seed](corpus.a0.json) preserves the original PR branch and upstream report. The merged commit is `dd1caa81` with parent `47e2eb18`. The branch head `19aea591` and its proposed base describe a different pair. The two records count once.
+- Excluded [date-fns #4194](https://github.com/date-fns/date-fns/pull/4194). The commit title referred to the PR but GitHub did not identify that PR as merged. The h3 repository moved to [h3js/h3](https://github.com/h3js/h3). Use the canonical name. Jest-only candidates and the Hono, Fastify and D3 development sets are outside this sample.
+- A fix parent is a **candidate failing revision**. It may be far newer than the change that introduced the defect. A0 remains open for verified links to the introducing PR or revert, with contemporaneous CI evidence. Retain unmatched fixes as unscored. Do not infer original CI was green.
 
 ## Admission and custody
 
-A0 requires ten unrelated repositories, exact buggy/fixed revisions, fixing tests, reproducible digest-bound mining and no project execution. Record rejected candidates and provenance. A1 requires two fail/pass repetitions in the isolated worker without secrets or network. A2 requires two same-repository presumed-clean historical controls per defect, matched by date, subsystem, size and test framework, selected without Lumi output. Compatibility assertions are not substitutes. Original CI evidence must be separately verified before claiming incremental detection.
-
-Proposed repository-level split: 70% training, 30% held-out, frozen before Lumi runs. Keep held-out labels and tests in separately restricted custody; publish only the digest commitment. Exposed cases are training-only. Evaluate held-out cases only at release checkpoints. A digest is not confidentiality. Do not expose future fixes through history or caches. Preserve unknowns and do not score incomplete records.
-
-Miner, schema validator, freeze implementation, regression tests and complete corpus remain outstanding. No thresholds or production settings are changed.
+1. Recover the original change and requirement. Check that a test patch applied to the older source tests the same behavior. Obtain dependency versions, build steps and required runtime independently. Treat absent inputs as unknown.
+2. A1 runs the test in a secret-free, network-disabled worker. Require a consistent assertion failure before the fix and pass after, twice each. Record build failures, flakes, skips and rejected rows. Do not give later tests or history to a tool under evaluation.
+3. A2 freezes new repositories in separate custody by digest before testing. Supply two same-project presumed-clean PRs per defect matched on date, subsystem, size, runner and availability of tests. Report independent clean labels separately. The published cases can never be held out. A digest alone provides no confidentiality.
+4. Follow the [paired benchmark protocol](../README.md) and [roadmap](../../ROADMAP.md). Keep matched clean controls, verified defects, synthetic faults and prospective catches in separate denominators.

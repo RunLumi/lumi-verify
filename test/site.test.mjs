@@ -134,6 +134,11 @@ test('the pinned quickstart and agent handoff contain read-only commands only', 
     assert.ok(guide.includes(command));
     assert.ok(prompt.includes(command+' --json'));
   }
+  // Review can report zero signals even when a whole test block was removed.
+  assert.match(prompt, /input\.base is a full commit SHA/);
+  assert.ok(prompt.includes('node ../lumi-verify/bin/lumi-verify.mjs behavior --base BASE --head HEAD --json'));
+  assert.match(prompt, /test diff for deletions/);
+  assert.match(read('llms.txt'), /deletion-only hunks of modified test files under src\//);
   assert.ok(read('llms.txt').includes(prompt));
   assert.ok(read('llms.txt').includes('/tree/'+pin));
   assert.doesNotMatch(page.split('id="try"')[1].split('</section>')[0], /npm link|init --|--trust-project/);

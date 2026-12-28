@@ -4,7 +4,15 @@ export const BASE = '/verify/';
 export const ORIGIN = 'https://runlumi.app';
 export const REPO = 'https://github.com/RunLumi/lumi-verify';
 export const PIN = 'bfc61771b151b6999b45f3028a92abed71dc765a';
-const PROMPT = 'From my project root, use the reviewed Lumi Verify checkout at ../lumi-verify. If it is missing or unreviewed, stop and show me https://runlumi.app/verify/#try. Run node ../lumi-verify/bin/lumi-verify.mjs review --json and node ../lumi-verify/bin/lumi-verify.mjs mutate --json in read-only mode. Report the base, removed tests, highest-risk behavior and one boundary case to check. Distinguish suggested mutations from executed tests. Stay read-only. Do not install anything, run project code, change files or approve a merge.';
+const cli = 'node ../lumi-verify/bin/lumi-verify.mjs';
+const PROMPT = [
+  'If ../lumi-verify is missing or unreviewed, stop and show https://runlumi.app/verify/#try.',
+  `From my project root run ${cli} review --json.`,
+  `If input.base is a full commit SHA, substitute it for BASE in ${cli} behavior --base BASE --head HEAD --json and run it.`,
+  `Separately run ${cli} mutate --json. Exit 2 calls for review.`,
+  'Check the test diff for deletions the scan may miss. Report the base, lost coverage, one boundary to test and any unknowns.',
+  'These are plans only. Stay read-only. Never install, run project code, edit files or approve a merge.'
+].join(' ');
 
 export function render(template, vars) {
   return template.replace(/\{\{([A-Z]+)\}\}/g, (_, key) => {
@@ -50,7 +58,7 @@ export function agentGuide() {
 
 ## Deeper checks
 
-- [Behavioral replay](${REPO}/tree/${PIN}/benchmarks/cases/ho5636) includes one retrospective Hono regression affecting three behaviors. For candidate discovery replace origin/main with the local integration ref and run node ../lumi-verify/bin/lumi-verify.mjs behavior --base origin/main --head HEAD --json
+- [Behavioral replay](${REPO}/tree/${PIN}/benchmarks/cases/ho5636) includes one retrospective Hono regression affecting three behaviors. The scan looks for literal it/test titles in deletion-only hunks of modified test files under src/. A missing base or an empty scan leaves behavior unverified.
 - [Mutation testing and verified proposals](${REPO}/blob/${PIN}/docs/auto-mutation.md) for supported Node and Vitest projects. Always review expected behavior with the owner before applying a proposed test.
 - [Trust boundaries](${REPO}/blob/${PIN}/SECURITY.md) require explicit authorization before project execution. Never run untrusted code on a credentialed host. Never edit protected policies to make a check pass.
 - [Current commands](${REPO}#readme) may differ from this pin. Treat unstable, unsupported, missing or partial evidence as inconclusive.

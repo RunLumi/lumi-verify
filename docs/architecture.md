@@ -28,6 +28,12 @@ One portable deterministic CLI; thin adapters; versioned evidence. See [strategy
 
 Alpha.9 adds doctor and test-run (Node/Go). PR #4 corrected the nested Node runner and passed all six matrix jobs, real Go and Stryker controls and packed-install smoke. Native runner counts do not establish meaningful assertions. See ROADMAP for evidence and remaining release gates.
 
+## Source CLI after alpha.9
+
+`plan` reuses test patches to find replay candidates. `review` prefers a working-tree question and suppresses a committed question if its file has changed again. `pr-report` fixes a unique merge base and head, reads optional reports, checks diff identity and calls the same ranking code. It first considers eligible replay, then a reported covered survivor, other survivors, reported no coverage, integrity signals and LCOV misses. This is a fixed order, with no risk calibration. The compact view can hide a more important finding.
+
+`behavior` and `mutate` separate read-only discovery from trusted experiments. The narrow edited-case path substitutes only the old primitive expectation, confirms matching test identity and repeats selected cases. Only deletion replay can use the separate historical confirmation protocol. A native result imported by `pr-report` is checked against the planned sample at the requested head even if the checkout differs. The fresh-policy mutation gate remains separate. See [report limits](github-action.md#bring-existing-evidence).
+
 ## Evidence semantics
 
 A heuristic review signal is not a reproduced defect. A runner exit zero is not proof expected meaningful assertions executed. A scoped pass means only that the configured check passed under its actual assumptions. Fail means observed failure; unknown includes missing or incomplete execution, unsupported scope, timeout and invalidated evidence. Advisory exit zero can only mean the report was produced, not merge approval. Required checks cannot silently map unknown to pass.

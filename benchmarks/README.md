@@ -1,6 +1,6 @@
 # Benchmark protocol
 
-The benchmark is the project quality anchor, not marketing decoration. No measured corpus results exist as of 2026-12-14. [Candidate cases](candidates.md) are leads, not completed runs.
+See the [A0 training export](historical/README.md), [paired replay and 200-PR experiment](replay-comparison/README.md) and [case leads](candidates.md). No independent held-out detection rate has been established.
 
 [Zero-config mutation runs](auto-mutation/README.md) exercise seven open-source packages with injected changes. Keep them outside the real-defect score.
 

@@ -2,45 +2,46 @@
 
 This is the execution source of truth. See [strategy](docs/strategy.md), [AGENTS](AGENTS.md) and [pilot](docs/pilot.md). Old iteration notes are archived in [development history](docs/development-history.md).
 
-## Flagship priorities · 2026-12-27
+## Flagship priorities · 2026-12-28
 
-**Catch regressions that green CI misses.** Lead with behavioral replay. Make mutation testing practical on everyday changes. Track [confirmed defects missed by existing CI per 100 PRs](docs/strategy.md#5-metrics-and-gates), false alarms, reviewer minutes, runtime and repeat use. M1 remains open. The number of reports alone does not establish value.
+**Catch regressions that green CI misses.** On an ordinary diff, offer one useful check. With trust and a runnable suite, replay the old requirement or challenge changed code. Show the reviewer what failed twice and which proposed test detects the fault. Keep routine CI intact. The [market review](docs/landscape.md) explains why replay or mutation alone is easy to substitute.
 
-### Engineering sequence within M1 and M3
-
-| Order | Current baseline | Next deliverable and acceptance test |
+| Priority | Available on main | Next decision and evidence |
 | --- | --- | --- |
-| 1. Zero-config mutation discovery | [Implemented for Node and Vitest](docs/auto-mutation.md). Read-only discovery, committed diff, bounded trusted execution, repeat controls and explicit unknowns. | Measure cold time to first useful finding on independently selected PRs. Keep project setup separate from discovery. |
-| 2. Automatic behavioral replay | Read-only deleted-test discovery and scoped trusted Vitest replay | Turn eligible deletions into isolated replay cases. Preserve new tests. Reproduce [Hono #5636](benchmarks/cases/ho5636/README.md) from base and head alone, then check the repair separately. Include unchanged, intentionally retired and flaky controls. |
-| 3. Test proposals from survivors | Verified new-file patches from external examples or provisional characterization. Four proposed tests detected four surviving changes in [seven real packages](benchmarks/auto-mutation/README.md). | Record which tests maintainers keep, edit or reject. Never count a generated expectation as independent intent. |
-| 4. Independent validation | Repeated controls and final combined replay, clean adoption on two disposable checkouts, real Vitest and Stryker controls. | Measure flakiness, setup costs and missed detections on a frozen cohort. Require independent reviewer approval before use as policy. |
-| 5. Behavioral history | Revision-bound reports | Retain reviewed expectations, provenance and reproduction commands locally. Recheck on later changes. Require owner review for changed requirements and reject stale evidence. |
-| 6. Public replication | One selected Hono incident and three synthetic controls | Freeze labels before tuning. Seek independent reproductions across ten unrelated repositories. Publish misses, unknowns, matched controls and costs alongside successes. Apply M3 thresholds to the held-out corpus. |
+| P0 · Can we find a real miss? | [11 public training projects](benchmarks/historical/README.md), a selected [Hono incident](benchmarks/cases/ho5636/README.md) and an existing isolated worker design | Verify original PR links and CI, then run the A1 fail/pass controls. Keep published material outside blind scoring. |
+| P0 · Can a maintainer act quickly? | [Compact local and PR reports](README.md#review-committed-and-working-changes) surface one lead. The [200-PR repeat](benchmarks/replay-comparison/README.md) found leads in nine PRs, with the other 191 silent. | Check first-choice relevance against the full report. Sample quiet PRs for misses. Measure time and changed decisions on consecutive eligible PRs. |
+| P0 · Replay | Deleted tests and simple one-line edits in modified src suites. The Goalline comparison exposed a same-title miss that now has a test. | Compare case-level replay with whole-file replay on unseen edits, moves, splits, deliberate changes and flaky controls. Keep intent separate from observed disagreement. |
+| P0 · Mutation and repair | Bounded Node and Vitest experiments, proposed tests, Stryker import and same-line LCOV correlation | Compare direct Stryker and equal-budget sampling. Measure setup, equivalent mutants, test retention after 14 days and newly exposed real faults. |
+| P1 · Team rollout | Read-only local review and Action, no protected enforcement | After demonstrated value, validate isolation, exact merge candidate, merge queues, identity, redaction, bypass audit and rollback. Expand only for measured demand. |
 
-Start collecting independent cases now. The table orders engineering work, while the milestones below govern release decisions. CLI, MCP, skills, hooks and CI deliver the findings. Defer new interfaces, generic AI review, dashboards and additional language adapters unless a measured blocker warrants one.
+The [strategy](docs/strategy.md#5-metrics-and-gates) counts confirmed incremental defects per 100 enrolled PRs. The earlier [32-PR ledger](docs/pilot-log.md) contains zero confirmed incremental catches and no measured independent retention. The numerator for the new prospective workflow is unknown. Use two separate tracks. Historical evidence chooses engineering work. Real teams determine adoption and release scope.
 
 ### Autonomous loop · 2026-12-27
 
-The owner made the [autonomous improvement loop](docs/strategy.md#primary-execution-the-autonomous-improvement-loop) the key execution path. Work is chosen by the loop's score on open-source history, not by waiting for pilot users. Nothing below exists yet. Build in this order and keep each step small.
+The owner made the [autonomous improvement loop](docs/strategy.md#primary-execution-the-autonomous-improvement-loop) the key execution path. Work is chosen by the loop's score on open-source history, not by waiting for pilot users. The first read-only miner exists. Build the rest in order and keep each step small.
 
 | Order | Deliverable | Acceptance test |
 | --- | --- | --- |
-| A0 | Miner for reverted or fix-linked merged PRs in public Vitest and Node test repositories | From ten repositories outside Hono, Fastify and D3, emit cases with buggy and fixed revisions and the fixing test. No project code runs. Output is digest-bound and reproducible. |
+| A0 · active | [Read-only miner and public training export](benchmarks/historical/README.md) for reverted or fix-linked merged PRs in public Vitest and Node test repositories | From ten repositories outside Hono, Fastify and D3, emit cases with buggy and fixed revisions and the fixing test. No project code runs. Output is digest-bound and reproducible. |
 | A1 | Machine label check in the [isolated worker](benchmarks/sandbox/Dockerfile) | The fixing test fails on the buggy revision and passes on the fixed one, twice, with no secrets and no network. Anything else is dropped and counted. |
 | A2 | Frozen split and matched presumed-clean controls | Training and held-out repository lists are committed by digest before any Lumi run. Each defect has two same-repository controls. |
 | A3 | Blind paired run and score | CI, Lumi and one agent baseline run on identical inputs and budgets. [The scorer](benchmarks/score.mjs) reports incremental detections, agent overlap, false alarms, unknowns and runtime. |
 | A4 | Accept-or-discard gate | A change merges only when training detection rises or noise falls with nothing worse, all CI passes and no protected file changed. A deliberately worse change and a change that edits the scorer are both rejected in a test. |
 | A5 | Scheduled run | The loop runs on a schedule inside a fixed budget, opens one small PR per accepted change and appends each result, including discards, to a ledger. |
 
+**A0 progress, 28 December.** Two identical exports from eleven distinct repositories, twelve test files and eleven paired merge parents and fixes. Ten projects have Vitest hints and one uses Node test. PR metadata was checked separately. Original introducing changes and ordinary CI results still need verification. No independent fail/pass runs, matched controls or scores. The earlier Vitest seed counts once. See the [exact manifest](benchmarks/historical/training.json).
+
 The loop is read-only upstream and sends nothing to other repositories. Held-out results are read only at release checkpoints. M1 and M4 stay open because the loop cannot measure whether people adopt Lumi. Stop conditions are in the strategy.
 
 ### Mutation experiment · 2026-12-27
 
-The owner requested zero-config testing and the repair loop together. Steps 1, 3 and 4 now ship together in the source CLI. The [reproduction record](benchmarks/auto-mutation/README.md) covers 34 injected changes across seven packages. Existing tests killed 15, missed 15 and left four unknown. After adopting four generated tests in disposable copies, 19 were killed, 11 survived and four remained unknown. Stryker confirmed the three overlapping D3 Array changes and went from 9/12 to 12/12 on that line. One D3 Array skip and incomplete samples remain explicit.
+The source CLI includes zero-config mutation discovery, bounded experiments and a verified proposal loop. The [reproduction record](benchmarks/auto-mutation/README.md) covers 34 injected changes across seven packages. Existing tests killed 15, missed 15 and left four unknown. After adopting four generated tests in disposable copies, 19 were killed, 11 survived and four remained unknown. Stryker confirmed the three overlapping D3 Array changes and went from 9/12 to 12/12 on that line. One D3 Array skip and incomplete samples remain explicit.
 
-Treat this as development evidence. Four projects share the D3 ecosystem. No independently confirmed product defect or maintainer adoption was established. Repeat use, setup time for a new developer, the prospective defect metric and M1/M3 gates remain open. The next engineering step is automatic replay of eligible deletions with intentional retirement and flaky controls.
+Treat this as development evidence. Four projects share the D3 ecosystem. No independently confirmed product defect or maintainer adoption was established. Repeat use, setup time for a new developer, the prospective defect metric and M1/M3 gates remain open. Review and PR reports now identify a subset of replay candidates. Trusted execution still requires a reviewed policy and runtime.
 
 ## Previous baseline — 2026-12-20
+
+Historical snapshot. See the priorities above for current capabilities and the combined pilot sample.
 
 | Area | State | Evidence / limitation |
 | --- | --- | --- |
@@ -86,13 +87,10 @@ Time windows are planning targets from the start of each stage, not guaranteed d
 
 ## Immediate next work (P0)
 
-M0 and M2 passed. M1 is the first unmet gate; keep report-only dogfood active and record human time and decision effect on the next distinct real PR. Since M2 is ready, M3 benchmark and proposal work can proceed in parallel. Keep first-party mechanics checks separate from scored external cases.
-
-1. On the next eligible PR, capture ordinary CI first. Record which tests disappeared and whether a changed-line mutant survives. Record unsupported execution as unknown. Retain dogfood evidence as reviewable artifacts with a separately pinned verifier. Retrieval and identity checks succeeded for PRs #6 and #7. Review the next distinct real PR before merge, capture actual human time and findings, and deduplicate reruns.
-2. Time first use on a new team. Compare setup, runtime, useful retained tests and reviewer minutes with direct Stryker on the same preselected changes. Use the reviewed source quickstart, observe real installation friction and correct the largest observed blocker. Keep Claude and AGENTS.md instructions aligned through the relative Git symlink. Native host validation remains separate.
-3. With owner authorization, select at most two more active repositories with existing tests. Observe at least ten distinct real PRs; compare baseline and Lumi results. Do not create artificial PRs to inflate adoption metrics.
-4. Freeze external defect labels and matched clean controls before scored comparisons. The proposal workflow's LV-H01 demonstration is first-party and ordinary CI caught that defect; it is not an M3 score.
-
+1. **A0 then A1.** Link each candidate to the original merged change and verify its actual CI on that revision. Keep missing evidence explicit. Start isolated label checks with the Vitest seed only after validating offline prerequisites. Never tune on future fixes or held-out repositories.
+2. **M1 in parallel.** Run the [seven-day pilot](docs/strategy.md#seven-day-test-and-30-day-decision) on authorized real work. Record a baseline decision before revealing the report, each false alarm, actual minutes and which tests survive review. Existing PR count is sufficient. Independent usefulness and adoption are unresolved.
+3. **M3 then M4.** Preselect the competent agent and the strongest specialist combination. Match runner, revisions, budget and cost accounting. Freeze labels and controls before comparison. Compare with doing nothing extra. Apply the thresholds in the table above. If evidence is short, keep the milestone open.
+4. **Later expansion.** Add a runner only after a pilot records a repeated unsupported need. Preserve Git-only operation and scope declarations for other stacks. Keep model experiments, hosted execution, new dashboards and formal proof off the P0 path.
 
 ### Applying the Rattle model
 

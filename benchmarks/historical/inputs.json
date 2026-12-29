@@ -1,0 +1,79 @@
+[
+  {
+    "repository": "TanStack/query",
+    "fix_pr": 12926,
+    "fixed": "c8678f38d853c34836639710d62613cdefc8bc77",
+    "merged_at": "2026-12-28T10:08:55Z",
+    "pr_head": "d5bbc4f6bfd7935142d1c0faf947b69f59d9fced"
+  },
+  {
+    "repository": "colinhacks/zod",
+    "fix_pr": 6849,
+    "fixed": "80ebcbb5ca662712a500bfbe111cf3ef17fc8ff9",
+    "merged_at": "2026-12-19T21:59:13Z",
+    "pr_head": "0f237159725efe6d736d0f16e73d64224595398b"
+  },
+  {
+    "repository": "faker-js/faker",
+    "fix_pr": 4365,
+    "fixed": "c9a7d0021b247a4f54947a9cb849eb7e202f163a",
+    "merged_at": "2026-12-22T13:08:38Z",
+    "pr_head": "5c7a49a43b57ee58223f5da1cdebedc3673dc843"
+  },
+  {
+    "repository": "h3js/h3",
+    "fix_pr": 1740,
+    "fixed": "3d0a43c09327ae8bd3f289b8e23d642c411efefc",
+    "merged_at": "2026-12-18T23:09:50Z",
+    "pr_head": "9e93af186d9702c94a3235da52f98b352a68934d"
+  },
+  {
+    "repository": "immerjs/immer",
+    "fix_pr": 1354,
+    "fixed": "1d7a9ad7eeb4b4d2c6d3dcb872a3426f174194ac",
+    "merged_at": "2026-12-22T15:36:38Z",
+    "pr_head": "473407155f4e8609bd6cfdafb66e96d272cb811c"
+  },
+  {
+    "repository": "nodejs/undici",
+    "fix_pr": 6381,
+    "fixed": "e5cacdd15b48b7d5944eced515221cdb87dfde20",
+    "merged_at": "2026-12-16T13:46:38Z",
+    "pr_head": "5eb4a56472eadfb99dfa9dec1b6ef5c14bf9de39"
+  },
+  {
+    "repository": "pmndrs/zustand",
+    "fix_pr": 3583,
+    "fixed": "e33b194cb216f400bd5a54f8e428103d449b1c64",
+    "merged_at": "2026-11-06T12:19:20Z",
+    "pr_head": "1e885155b0b91da4bd09cf6b30d6b3459f4f99c8"
+  },
+  {
+    "repository": "sveltejs/svelte",
+    "fix_pr": 20035,
+    "fixed": "90d4772c9809476eda1daa6a22a19c9d1d471c30",
+    "merged_at": "2026-12-27T12:06:53Z",
+    "pr_head": "b10727fef05dc27e962c737587c57e35616d7a6e"
+  },
+  {
+    "repository": "vitejs/vite",
+    "fix_pr": 24589,
+    "fixed": "4ad9d1814565a4238e6d4096c097e224074b86a1",
+    "merged_at": "2026-12-24T02:43:44Z",
+    "pr_head": "550cfb1e14ab1949e0b8a406561f8759b920cea4"
+  },
+  {
+    "repository": "vitest-dev/vitest",
+    "fix_pr": 12284,
+    "fixed": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+    "merged_at": "2026-12-16T09:31:29Z",
+    "pr_head": "19aea591c447f2bf3b957ab0496065a743521fb0"
+  },
+  {
+    "repository": "vuejs/core",
+    "fix_pr": 16871,
+    "fixed": "79fb253e7fc416c8d38f2473cec57aa9527a74df",
+    "merged_at": "2026-12-28T00:40:18Z",
+    "pr_head": "415d51488013911a0eb4f2d17fc674b7d5f209c2"
+  }
+]

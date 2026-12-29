@@ -2,9 +2,17 @@
 
 Purpose: determine whether Lumi improves real developer decisions enough to earn repeated use. [Pilot log](pilot-log.md) is the living run ledger; append observed outcomes instead of creating a new plan. Run the pilot before broadening engine scope. All targets are hypotheses. No users, measurements, or defects are claimed here until recorded.
 
+## Register a trial before seeing the answers
+
+Record the project, reviewer, start and end, eligibility, existing checks, ordinary agent, strongest specialist and compute budget. Enroll the next ten consecutive eligible PRs across authorized projects. A quiet report, unsupported stack, failed install or expired artifact remains in the denominator. Never replace those with interesting changes.
+
+For each PR, save the normal decision first. Show one short question and record what the reviewer would change. Open the full report and check whether another signal matters more. Audit silent changes against ordinary review and later fixes. Keep observed triage time separate from estimated savings. Use [the capture form](m1-review-capture.md).
+
+To test time savings, give independent reviewers the same changes under the same budget. Alternate who gets each tool across different changes to limit familiarity bias. Include setup and rework. Without paired timing, report only observed overhead. Check adopted tests again after 14 days. Stop an unsafe trial, remove the optional workflow or hooks and retain only approved evidence. See [decision criteria](strategy.md#seven-day-test-and-30-day-decision).
+
 ## Stage A — internal dogfood, report-only
 
-Start with Lumi Verify itself. The pinned advisory workflow in .github/workflows/dogfood.yml uses the independently selected validated alpha.9 merge from a separate checkout. It retains Markdown/JSON for 14 days and logs bounded counts with exact revision identities. It is advisory, does not execute target code, and uses read-only permissions. Artifacts include changed filenames: keep them within authorized repository access. The new artifact workflow requires CI validation. Previous successful reports are not adjudicated findings.
+Start with Lumi Verify itself. The pinned advisory workflow in .github/workflows/dogfood.yml uses the independently selected validated alpha.9 merge from a separate checkout. It retains Markdown/JSON for 14 days and logs bounded counts with exact revision identities. It is advisory, does not execute target code, and uses read-only permissions. Artifacts include changed filenames: keep them within authorized repository access. The pinned release predates compact ranking, trusted replay and native mutation experiments. Record the separate source SHA for any such run. Previous successful reports are not adjudicated findings.
 
 With maintainer authorization, select up to two more active JS/TS or validated Go repositories that already run tests. Do not install hooks, edit CI, add telemetry, read private code or publish findings from other repositories without authorization. Record consent and use a local private log when necessary.
 

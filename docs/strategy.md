@@ -2,15 +2,27 @@
 
 **Lumi Verify helps developers catch regressions that green CI misses.**
 
-Reviewed 2026-12-27. Our first test of value is whether a maintainer changes a decision after seeing a reproducible failure. Day-to-day execution is the [autonomous improvement loop](#primary-execution-the-autonomous-improvement-loop).
+Reviewed 2026-12-28. Our first test of value is whether a maintainer changes a decision after seeing a reproducible failure. Day-to-day execution is the [autonomous improvement loop](#primary-execution-the-autonomous-improvement-loop).
 
 ## 1. The problem and customer
 
 Code generation is increasingly cheap. The expensive part is knowing that a change satisfies requirements, does not regress important behavior, and has tests that would fail if it were wrong. Existing CI is necessary but frequently checks only the tests someone chose to write. Coding agents can produce the implementation and its tests, so the same mistaken assumption can appear in both.
 
-The first user is a developer or maintainer shipping AI-assisted code several times a week in an existing Git/GitHub repository with a runnable JS/TS test suite. The developer installs and benefits directly; a small-team maintainer can approve adoption. The initial wedge is a developer-side verification harness, not a new company-wide QA platform. Go test discovery and execution already ship as a small adjacent adapter. Keep it working and add no further language until pilot demand justifies the maintenance. Large enterprises, mobile UI automation, arbitrary languages and general-purpose formal verification are later markets, not launch requirements.
+Start with maintainers of busy JavaScript and TypeScript projects where the same PR changes implementation and tests. They already run CI, see frequent agent-authored patches and can trial a local tool without a company rollout. The urgent question is **which previously required behavior could disappear while this PR stays green?**
 
-The user is hiring Lumi for one recurring job: **before I accept this change, find the missing verification and help me prove the important behavior.** The best first success is a real defect their existing workflow missed, with a reproduction they or their agent can act on.
+Git review is the common entry point. Executable coverage grows one verified runner at a time. A repository without runnable tests can still inspect changes. It cannot get mutation evidence from an empty suite. Teams with a well-run existing specialist should keep it.
+
+### Who adopts, who pays, who can say no
+
+| Person | Reason to decline | What would earn continued use |
+| --- | --- | --- |
+| Developer or coding agent | Another install, long logs, retry loops | One read-only command, bounded JSON, a location and one input to try. No worktree edits, signup or model requirement. |
+| Maintainer | Expected changes presented as bugs | Recover the specific prior expectation, show the repeated result and let the owner explain a deliberate change. Measure false alarms per 100 PRs and minutes spent. |
+| Platform lead | Slow queues, monorepos, flaky tests, another runner to own | Import existing reports, record unmapped packages, sample changed sites within budget, compare against existing CI and provide removal in one change. |
+| Security and compliance | PR-controlled commands, data export, authority to approve code | Pinned read-only verifier, no secrets or uploads, explicit execution trust. Require isolated execution and independently protected policy before enforcement. |
+| Engineering buyer | Existing tools already cover the problem | Show a case CI missed or a measured reduction in total review effort after setup, compute, rejected suggestions and maintenance. Obtain a concrete pilot commitment before building a managed product. |
+
+A company-wide default is earned repository by repository. Recommend against installation when the workflow is unsupported or the incremental value is below the maintenance burden.
 
 ## 2. The product
 
@@ -18,12 +30,18 @@ The user is hiring Lumi for one recurring job: **before I accept this change, fi
 
 | Question | What Lumi does today | Next product goal |
 | --- | --- | --- |
-| **Behavioral replay** · What protection disappeared? | The `behavior` scan identifies a subset of deleted tests. Trusted Vitest replay can compare selected cases across revisions. | Recover eligible tests automatically, preserve the new suite and explain which requirement changed. |
+| **Behavioral replay** · What protection disappeared? | The `behavior` scan identifies deleted tests and a narrow set of edited expectations. Trusted Vitest replay compares selected cases twice on head after checking both baselines. | Recover eligible tests automatically, preserve the new suite and explain which requirement changed. |
 | **Mutation testing** · Which mistakes could still pass? | [`mutate`](auto-mutation.md) discovers Node and Vitest, runs bounded trusted experiments and verifies proposed tests. `mutations` imports reports and `mutation-run` runs a reviewed Stryker policy. | Measure which proposed tests maintainers keep and which expose real faults in prospective changes. |
 
 Lead with replay in the demo. In [Hono #5636](../benchmarks/cases/ho5636/README.md), restoring deleted tests exposed three broken behaviors in one historical incident. On repaired code, the seven surviving tests missed three deliberately introduced faults. The restored tests detected all three. This selected case explains why the techniques belong together. It cannot estimate how often Lumi will help on a new PR.
 
 Use mutation testing even when no test was removed. For example, if changing `>=` to `>` survives, ask whether equality should succeed. Only a requirement owner or independent specification can supply that answer. A proposed equality test earns review when it passes on the intended implementation and fails on the changed comparison.
+
+### The first useful minute
+
+The [source CLI](../README.md#first-review) can show a single lead with `review --brief`. For a committed PR, `pr-report` can combine an existing LCOV report with an existing Lumi or Stryker result. The [200-PR review](../benchmarks/replay-comparison/README.md) found 59 integrity signals across nine PRs. Both replay leads were already signaled. The test of ranking is how often the first question changes a decision and what important evidence the shorter view hides.
+
+If a candidate fails twice, ask who still requires the old behavior. If the requirement changed, document the replacement and close the question. If it stands, show the smallest falsifying input, keep the new tests and verify the repair. A test derived only from current output stays provisional. A human must decide whether to keep it.
 
 ### Delivery and cost
 
@@ -69,21 +87,25 @@ Writing a contract adds work and a weak contract can reward the wrong fix. Compa
 
 ## 3. Why this can win — and why it may not
 
-The strongest counterargument is that frontier coding agents, existing CI and dedicated review/mutation tools can already generate tests, orchestrate workflows, and improve rapidly. A collection of prompts, wrappers or generic checklists is easy to copy. Even independent verification is not automatically a moat.
+[Goalline, Treft, Reapr and established engines](landscape.md) already cover key parts of the proposed workflow. An agent can also restore tests in a separate Git worktree and run Stryker. Our strongest competitor is that combination inside the team's existing CI. A combined CLI earns its cost only if it catches something extra or shortens the path to a justified decision.
 
-Our hypothesis: **a maintained, model-independent evidence protocol, low-friction integrations, a protected verification boundary, and a growing corpus of reproducible defects make it cheaper and more reliable to use Lumi than to recreate the process for every repository.** This is valuable only if measured. AI can create a verifier; it must still run real checks under an independently controlled policy, and evidence must be trustworthy.
+Build the missing connection between a lost expectation, a surviving fault and a repair that changes the result. Reuse existing test runners and reports. Invest in a reproducible public corpus, a separately protected evaluation, locally owned expectations and small handoffs that work across agents. Avoid proprietary lock-in. Keep a no-install comparison in every pilot.
 
-Learn from relevant reference projects in [landscape](landscape.md); reproduce their actual workflows, read licenses and contribute/reuse when possible. Compare against plain CI, a competent coding agent using the same time budget, and the strongest relevant specialist. Don't manufacture a weaker baseline to win.
+| Assumption at risk | Cheapest way to disprove it | Decision |
+| --- | --- | --- |
+| Historical failures are useful | Classify intentional changes, moves, equivalent rewrites and unreliable setups beside real regressions. | If most questions are deliberate changes, improve selection and intent capture before adding languages. |
+| The combined workflow adds value | Compare CI plus an agent, that agent with Goalline and direct Stryker, and that agent with Lumi on identical revisions and budgets. | If the strongest baseline is cheaper with equal detection and no more noise, publish the simpler recipe and contribute the useful parts upstream. |
+| Teams keep the repair | Ask for an independently reviewed test and inspect whether it is still present and meaningful 14 days later. Count rejected drafts and deletions. | If proposals merely preserve current output, restrict them to independent examples. |
 
-Failure modes: noisy heuristics become ignored; slow hooks get disabled; setup costs exceed the value; native runner outputs overstate test quality; policy and report tampering undermine trust; existing tools solve the problem more cheaply; broad language support becomes a maintenance burden. Measure and address these before expanding.
+The [pilot ledger](pilot-log.md) records 32 distinct earlier PRs and no confirmed incremental catch. This predates the current replay and mutation pairing. The next decision needs prospective results. Repeated retrospective successes cannot establish retention.
 
 ## 4. Execution, adoption and distribution
 
 ### Primary execution: the autonomous improvement loop
 
-Decided 2026-12-27. Lumi improves itself against public open-source history, without waiting for a user, a maintainer or a reviewer. This is the main way work gets chosen and accepted. It is a plan, not a shipped system. The first deliverables are in the [roadmap](../ROADMAP.md#autonomous-loop--2026-12-27).
+Decided 2026-12-27. Lumi improves itself against public open-source history, without waiting for a user, a maintainer or a reviewer. This is the main way work gets chosen and accepted. Read-only mining is implemented. Automated validation, scoring and acceptance remain incomplete. The first deliverables are in the [roadmap](../ROADMAP.md#autonomous-loop--2026-12-27).
 
-**Why it can run alone.** Open-source history already holds the answer key. When a merged PR passed CI and a later upstream commit reverted it or fixed a regression it caused, the maintainers have confirmed a defect that green CI missed. No one needs to label it for us.
+**Why history helps.** A merged fix and its test can supply an independently written expectation. A revert can also reflect a policy change, feature withdrawal or flaky environment. Require an explicit link to the original change and inspect what actually ran there. A commit title, a green badge or a failing setup cannot label a defect. The [current training export](../benchmarks/historical/README.md) records unscored candidates only.
 
 **The loop.**
 
@@ -105,6 +127,14 @@ Decided 2026-12-27. Lumi improves itself against public open-source history, wit
 **What it proves and what it cannot.** The loop measures detection on past defects. Report it as *retrospective incremental detection on held-out, upstream-confirmed defects*. It is not the north star below, which counts defects caught before merge on live PRs, and it says nothing about whether a developer installs Lumi or comes back. Those still need people. Selection also matters: defects that were later fixed and linked are the visible ones, so the rate will flatter us.
 
 **Stop conditions.** If 200 scored held-out cases yield no defect that Lumi finds and the agent baseline misses, stop and narrow the wedge or contribute the useful parts upstream. Stop any run that exceeds its budget, loses a previous detection or changes a protected file.
+
+### Seven-day test and 30-day decision
+
+**Days 1–2.** The benchmark maintainer checks provenance, setup and rejection reasons for the first ten training projects. The pilot maintainer separately registers the next ten consecutive eligible PRs with permission. Include silent runs and CI failures. No intervention in another repository by default.
+
+**Days 3–7.** Reproduce eligible cases only in the A1 worker. Independently capture baseline decisions before showing Lumi. Record whether the first question helped, evidence the short view missed, repair status and added time. If isolation is absent, continue read-only mining and report execution as unknown. Resolve the two largest measured sources of friction.
+
+**By day 30.** Apply M3 and M4 only when their sample requirements are met. Report shortfalls and keep adoption advisory. As an additional effort hypothesis, require a 20% reduction in median total review minutes on paired tasks with no loss of detections and no more noise before claiming a time advantage. Pre-register the cohort and budget. If neither detection nor effort improves, narrow the target task. If trust fails, disable the affected execution path immediately, retain evidence privately and recheck controls before restoring it.
 
 ### Human adoption
 
@@ -140,6 +170,8 @@ Continue if developers return and defect detection or reviewer effort improves m
 ## 6. Sustainable business (after adoption)
 
 Core CLI, local hooks, evidence format, and self-hosted verification remain MIT/open and useful without payment. Potential paid value is managed isolated execution, team policy distribution, auditable evidence history and service/support, not withholding basic correctness features. Test willingness to pay with actual maintainers only after recurring use is demonstrated. No dashboard, enterprise SaaS or pricing project is on the critical path today.
+
+For a team trial, price the actual time and compute consumed. Compare observed reviewer time saved with setup, triage, upkeep and extra CI spend. Record averted incident costs separately as uncertain estimates. Avoid pricing a survivor as a production outage. After retention, ask ten qualified platform owners for a time-bounded pilot. Prioritize a paid operational feature only after two independent teams commit budget and a named owner. These are proposed thresholds, not sales results.
 
 ## 7. Decisions and constraints
 

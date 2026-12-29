@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "milestone": "A0",
+  "status": "unscored",
+  "inputs_sha256": "3606181dc3e086e6e88d04ce24a360d8f1c8fb1a527a293eba931b11d9b769d0",
+  "cases_sha256": "07a1031c7247d349980bcd23d3c9346e9405abcaf2c3a660d6a49551593a31a2",
+  "cases": [
+    {
+      "id": "TanStack/query#12926",
+      "provenance": {
+        "repository": "TanStack/query",
+        "fix_pr": 12926,
+        "fixed": "c8678f38d853c34836639710d62613cdefc8bc77",
+        "merged_at": "2026-12-28T10:08:55Z",
+        "pr_head": "d5bbc4f6bfd7935142d1c0faf947b69f59d9fced",
+        "url": "https://github.com/TanStack/query/pull/12926"
+      },
+      "revisions": {
+        "buggy_candidate": "9d9909666f9da3b25e944b85fac9c3d2d9255546",
+        "fixed": "c8678f38d853c34836639710d62613cdefc8bc77"
+      },
+      "source_paths": [
+        "packages/vue-query/src/queryClient.ts",
+        "packages/vue-query/src/queryOptions.ts"
+      ],
+      "regression": [
+        {
+          "path": "packages/vue-query/src/__tests__/queryClient.test.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            247,
+            283
+          ],
+          "file_sha256": "e2a0e7005722197ada8485600f010d866aa60a62223ffb73eaba13c768132e1b",
+          "test_patch_sha256": "694737ca3502ce6f5adf5016c1cfa50f468f9c7b1d8a7b8273664e79443686e0"
+        }
+      ],
+      "prerequisites": {
+        "node": null,
+        "package_manager": "pnpm@12.18.0",
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "a7a68e14f3c015d5320d5e0d06252aad8e5736b8899cb7adfe00d9f6ca047cc4"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "colinhacks/zod#6849",
+      "provenance": {
+        "repository": "colinhacks/zod",
+        "fix_pr": 6849,
+        "fixed": "80ebcbb5ca662712a500bfbe111cf3ef17fc8ff9",
+        "merged_at": "2026-12-19T21:59:13Z",
+        "pr_head": "0f237159725efe6d736d0f16e73d64224595398b",
+        "url": "https://github.com/colinhacks/zod/pull/6849"
+      },
+      "revisions": {
+        "buggy_candidate": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+        "fixed": "80ebcbb5ca662712a500bfbe111cf3ef17fc8ff9"
+      },
+      "source_paths": [
+        "packages/zod/src/v4/core/util.ts"
+      ],
+      "regression": [
+        {
+          "path": "packages/zod/src/v4/classic/tests/catch.test.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            606
+          ],
+          "file_sha256": "3ccb4cc37e0031c0e4accd70f0aac13da12e6686733a0edab528b7acb5b04ddb",
+          "test_patch_sha256": "f448c0194d4cf6c5947a24271161239e89430b6858f724996582ac9c6fd77b9e"
+        }
+      ],
+      "prerequisites": {
+        "node": null,
+        "package_manager": "nub@0.8.3",
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "bec0555747ce12585fee24b9e8fe1b27562fd164d9dd4d6403ce684e8f2d2dbd"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "faker-js/faker#4365",
+      "provenance": {
+        "repository": "faker-js/faker",
+        "fix_pr": 4365,
+        "fixed": "c9a7d0021b247a4f54947a9cb849eb7e202f163a",
+        "merged_at": "2026-12-22T13:08:38Z",
+        "pr_head": "5c7a49a43b57ee58223f5da1cdebedc3673dc843",
+        "url": "https://github.com/faker-js/faker/pull/4365"
+      },
+      "revisions": {
+        "buggy_candidate": "f52e20d31183852670af79ca68918eedf516a4f8",
+        "fixed": "c9a7d0021b247a4f54947a9cb849eb7e202f163a"
+      },
+      "source_paths": [
+        "src/modules/internet/_char-mappings.ts"
+      ],
+      "regression": [
+        {
+          "path": "test/modules/internet.spec.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            423,
+            431
+          ],
+          "file_sha256": "617f702de2f4df025e293cfb56a0e87c3582bba93ac8fec23c95d27d7355b8da",
+          "test_patch_sha256": "a3d427b8ae59a9775eb7de17126fd463cac37ac875ab494ff400c95464c2d444"
+        }
+      ],
+      "prerequisites": {
+        "node": "^22.13.0 || ^23.5.0 || >=24.0.0",
+        "package_manager": "pnpm@12.27.0",
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "81e50fd6dfc320eed39ce70c6ecb591c3844d33bcef1a8561be46045535aea71"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "h3js/h3#1740",
+      "provenance": {
+        "repository": "h3js/h3",
+        "fix_pr": 1740,
+        "fixed": "3d0a43c09327ae8bd3f289b8e23d642c411efefc",
+        "merged_at": "2026-12-18T23:09:50Z",
+        "pr_head": "9e93af186d9702c94a3235da52f98b352a68934d",
+        "url": "https://github.com/h3js/h3/pull/1740"
+      },
+      "revisions": {
+        "buggy_candidate": "bb281043873c6e4ab345c6dc9d19f8e18c6ffd24",
+        "fixed": "3d0a43c09327ae8bd3f289b8e23d642c411efefc"
+      },
+      "source_paths": [
+        "src/utils/body.ts",
+        "src/utils/internal/validate.ts",
+        "src/utils/request.ts"
+      ],
+      "regression": [
+        {
+          "path": "test/validate.test.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            82
+          ],
+          "file_sha256": "977646a2929a8696b48dd6c4dd5d4068cb9dcaa6da62b4d1ac67de1a7b537df2",
+          "test_patch_sha256": "d85d18e034adbbab988131c7f28d4d01c959ac40f0861bbbada6f7f3a2a74980"
+        }
+      ],
+      "prerequisites": {
+        "node": ">=20.19.0",
+        "package_manager": null,
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "b03ba4a35d494a8a49028a64507e58f0bfdc94e74424a196cf81c7f71615f03e"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "immerjs/immer#1354",
+      "provenance": {
+        "repository": "immerjs/immer",
+        "fix_pr": 1354,
+        "fixed": "1d7a9ad7eeb4b4d2c6d3dcb872a3426f174194ac",
+        "merged_at": "2026-12-22T15:36:38Z",
+        "pr_head": "473407155f4e8609bd6cfdafb66e96d272cb811c",
+        "url": "https://github.com/immerjs/immer/pull/1354"
+      },
+      "revisions": {
+        "buggy_candidate": "7372e9ecf3e10b0d62efa0474db9418a9e45de69",
+        "fixed": "1d7a9ad7eeb4b4d2c6d3dcb872a3426f174194ac"
+      },
+      "source_paths": [
+        "src/plugins/patches.ts"
+      ],
+      "regression": [
+        {
+          "path": "__tests__/patch.js",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            1830,
+            1882
+          ],
+          "file_sha256": "6558aa69b22efe1f627c6a33a6e2b5c3fc50ff59e374fffeabdd5d951d745981",
+          "test_patch_sha256": "ed56141677cb19e9f3a8a4fb4b3e3a111ec3c711547f95d495a7483c610736b5"
+        }
+      ],
+      "prerequisites": {
+        "node": null,
+        "package_manager": null,
+        "lockfiles": [
+          {
+            "path": "yarn.lock",
+            "sha256": "6962f46c7b8afd3b940d5274f2d2edfba9df4548d7f46236afe7b7ca254bc8e7"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "nodejs/undici#6381",
+      "provenance": {
+        "repository": "nodejs/undici",
+        "fix_pr": 6381,
+        "fixed": "e5cacdd15b48b7d5944eced515221cdb87dfde20",
+        "merged_at": "2026-12-16T13:46:38Z",
+        "pr_head": "5eb4a56472eadfb99dfa9dec1b6ef5c14bf9de39",
+        "url": "https://github.com/nodejs/undici/pull/6381"
+      },
+      "revisions": {
+        "buggy_candidate": "da952bb5559342b4f340dbe42d9108096777103f",
+        "fixed": "e5cacdd15b48b7d5944eced515221cdb87dfde20"
+      },
+      "source_paths": [
+        "lib/core/inflate.js",
+        "lib/interceptor/decompress.js",
+        "lib/web/fetch/util.js"
+      ],
+      "regression": [
+        {
+          "path": "test/fetch/util.js",
+          "runner_hint": "node:test",
+          "added_test_lines": [
+            317
+          ],
+          "file_sha256": "fd6e02682a02fdd7033223977eb1be2df1165b5937f613b92d41fd5aa3c4f4e0",
+          "test_patch_sha256": "d30810607dd8816fed51e8da76c58bd07098b4759cf2650dd7b50f019cf4a0ed"
+        },
+        {
+          "path": "test/interceptors/decompress.js",
+          "runner_hint": "node:test",
+          "added_test_lines": [
+            366,
+            374
+          ],
+          "file_sha256": "b4e04468677126ac34eeb9c58eddb8d84ca86e393659b4ffc5af8576d22c591f",
+          "test_patch_sha256": "563add9419b096339a17c5b85e701b31db9be9ed59d0092bbfb62c5334069bef"
+        }
+      ],
+      "prerequisites": {
+        "node": ">=22.19.0",
+        "package_manager": null,
+        "lockfiles": [
+          {
+            "path": "package-lock.json",
+            "sha256": "fd52adfb83e9e817227248ed43e41082333cd2606fec40f43ccce462233c0209"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "pmndrs/zustand#3583",
+      "provenance": {
+        "repository": "pmndrs/zustand",
+        "fix_pr": 3583,
+        "fixed": "e33b194cb216f400bd5a54f8e428103d449b1c64",
+        "merged_at": "2026-11-06T12:19:20Z",
+        "pr_head": "1e885155b0b91da4bd09cf6b30d6b3459f4f99c8",
+        "url": "https://github.com/pmndrs/zustand/pull/3583"
+      },
+      "revisions": {
+        "buggy_candidate": "382d29c485e67018c06e75ec7235130d0968522c",
+        "fixed": "e33b194cb216f400bd5a54f8e428103d449b1c64"
+      },
+      "source_paths": [
+        "src/middleware/persist.ts"
+      ],
+      "regression": [
+        {
+          "path": "tests/persistPromiseLike.test.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            47,
+            61,
+            75,
+            97,
+            118,
+            141,
+            163,
+            175
+          ],
+          "file_sha256": "0b4f76afb566dae5ecde1d90983654f9c214c95a06fc4486368e05d1d62b5549",
+          "test_patch_sha256": "d85b7313a9e019d738a38380b804cb89d1a0a304c4fb59db278f2c130eeac8f3"
+        }
+      ],
+      "prerequisites": {
+        "node": ">=12.20.0",
+        "package_manager": "pnpm@11.3.0+sha512.2c403d6594527287672b1f7056343a1f7c3634036a67ffabfcc2b3d7595d843768f8787148d1b57cf7956c90606bbd192857c363af19e96d2d0ec9ec5741d215",
+        "lockfiles": [
+          {
+            "path": "package-lock.json",
+            "sha256": "f9bd0ca397d3af6ba8f0b3e4d7a7fac1945762be1a7cab3c3cf135cf066153d9"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "ff0fbac2ba33ca6a2c807054a00da8d506cf5daa95607836ee0dc687897c5890"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "sveltejs/svelte#20035",
+      "provenance": {
+        "repository": "sveltejs/svelte",
+        "fix_pr": 20035,
+        "fixed": "90d4772c9809476eda1daa6a22a19c9d1d471c30",
+        "merged_at": "2026-12-27T12:06:53Z",
+        "pr_head": "b10727fef05dc27e962c737587c57e35616d7a6e",
+        "url": "https://github.com/sveltejs/svelte/pull/20035"
+      },
+      "revisions": {
+        "buggy_candidate": "92c71b8e84e5b08eef2f587254258944ab7f0a8b",
+        "fixed": "90d4772c9809476eda1daa6a22a19c9d1d471c30"
+      },
+      "source_paths": [
+        "packages/svelte/src/transition/index.js"
+      ],
+      "regression": [
+        {
+          "path": "packages/svelte/src/transition/index.test.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            12,
+            19
+          ],
+          "file_sha256": "91cab7376f99e6168e9657ac7ce0ea8c13ba171f05fc9f02aeca242f1d08f441",
+          "test_patch_sha256": "e1312671b43368c4723edda49b94011a49cf74ad5acb3f8c7d879fb8caa7c8e3"
+        }
+      ],
+      "prerequisites": {
+        "node": null,
+        "package_manager": "pnpm@10.33.4+sha512.1c67b3b359b2d408119ba1ed289f34b8fc3c6873412bec6fd264fbdc82489e510fcbecb9ce9d22dae7f3b76269d8441046014bdca53b9979cd7a561ad631b800",
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "b60d1de9a458d65950d8abc81d3a7c057796ba09a28d6d099ebe2dfff847c1e0"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "vitejs/vite#24589",
+      "provenance": {
+        "repository": "vitejs/vite",
+        "fix_pr": 24589,
+        "fixed": "4ad9d1814565a4238e6d4096c097e224074b86a1",
+        "merged_at": "2026-12-24T02:43:44Z",
+        "pr_head": "550cfb1e14ab1949e0b8a406561f8759b920cea4",
+        "url": "https://github.com/vitejs/vite/pull/24589"
+      },
+      "revisions": {
+        "buggy_candidate": "46e06b19a2c4052e51b7a40f60644c0a1e2eccda",
+        "fixed": "4ad9d1814565a4238e6d4096c097e224074b86a1"
+      },
+      "source_paths": [
+        "packages/vite/src/node/utils.ts"
+      ],
+      "regression": [
+        {
+          "path": "packages/vite/src/node/__tests__/config.spec.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            673
+          ],
+          "file_sha256": "7c4d5ff41aee697d751dfa71d561d007a4276ad6ecd857093569f71647d74d46",
+          "test_patch_sha256": "a203775f112b094cf01c18194dd5532d3d8c1c5e62ecb73169e54b5d4887db89"
+        }
+      ],
+      "prerequisites": {
+        "node": "^20.19.0 || >=22.12.0",
+        "package_manager": "pnpm@12.30.1",
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "924170b544e0aefd2e565b3280d6e0cb2aee36079aeb56f240c1758ba7aa419d"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "vitest-dev/vitest#12284",
+      "provenance": {
+        "repository": "vitest-dev/vitest",
+        "fix_pr": 12284,
+        "fixed": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+        "merged_at": "2026-12-16T09:31:29Z",
+        "pr_head": "19aea591c447f2bf3b957ab0496065a743521fb0",
+        "url": "https://github.com/vitest-dev/vitest/pull/12284"
+      },
+      "revisions": {
+        "buggy_candidate": "47e2eb18524ee3e14b0422c7b9765e07a3af607b",
+        "fixed": "dd1caa81f19efaa06a51b8c6af626b55513cda2e"
+      },
+      "source_paths": [
+        "packages/vitest/src/node/cli/cac.ts"
+      ],
+      "regression": [
+        {
+          "path": "test/unit/test/cli-test.test.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            634
+          ],
+          "file_sha256": "fad878c46b9c93b98072c3578ec66d3a755f73ac914fc7759aeef3e8ca5e84b3",
+          "test_patch_sha256": "47aca3a8ab89146fa1100d410e946093c78262128d976e9b6086f73c047ab107"
+        }
+      ],
+      "prerequisites": {
+        "node": "^22.12.0 || ^24.0.0 || >=26.0.0",
+        "package_manager": "pnpm@11.29.0",
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "4596f8fbbf1fe404c5fa5aa200db20dff1b8f29035ce28b996045094abc59e43"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    },
+    {
+      "id": "vuejs/core#16871",
+      "provenance": {
+        "repository": "vuejs/core",
+        "fix_pr": 16871,
+        "fixed": "79fb253e7fc416c8d38f2473cec57aa9527a74df",
+        "merged_at": "2026-12-28T00:40:18Z",
+        "pr_head": "415d51488013911a0eb4f2d17fc674b7d5f209c2",
+        "url": "https://github.com/vuejs/core/pull/16871"
+      },
+      "revisions": {
+        "buggy_candidate": "2f58b13776679d67f1de87f45e148d72ea73ef9e",
+        "fixed": "79fb253e7fc416c8d38f2473cec57aa9527a74df"
+      },
+      "source_paths": [
+        "packages/compiler-sfc/src/script/definePropsDestructure.ts"
+      ],
+      "regression": [
+        {
+          "path": "packages/compiler-sfc/__tests__/compileScript/definePropsDestructure.spec.ts",
+          "runner_hint": "vitest",
+          "added_test_lines": [
+            185
+          ],
+          "file_sha256": "18d9e08bfa55c81e42ae4ae50528544225588ebffdec7603a0e975a3d93a55c8",
+          "test_patch_sha256": "5ee1cf950c4676346e648a500690fe675754d562960329f05e8443f1b5d13700"
+        }
+      ],
+      "prerequisites": {
+        "node": ">=20.0.0",
+        "package_manager": "pnpm@12.29.0",
+        "lockfiles": [
+          {
+            "path": "pnpm-lock.yaml",
+            "sha256": "b4580fa0c44057a1d1303ddc4d77b3307e83535a574a9b23386772e4cc3da586"
+          }
+        ]
+      },
+      "introducing_pr": null,
+      "original_ci": "unknown",
+      "reproduced": false,
+      "matched_controls": [],
+      "split": "training",
+      "eligible_for_scoring": false
+    }
+  ]
+}

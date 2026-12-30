@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "milestone": "A2",
+  "status": "screening-incomplete",
+  "score_eligible": false,
+  "lumi_outputs_observed_for_controls": false,
+  "target": {
+    "repository": "colinhacks/zod",
+    "fix_pr": 6849,
+    "fix_pr_url": "https://github.com/colinhacks/zod/pull/6849",
+    "merged_at": "2026-12-19T21:59:13Z",
+    "pr_base": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+    "pr_head": "0f237159725efe6d0f16e73d64224595398b",
+    "fixed_merge": "80ebcbb5ca662712a500bfbe111cf3ef17fc8ff9",
+    "candidate_base": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+    "source_paths": ["packages/zod/src/v4/core/util.ts"],
+    "test_path": "packages/zod/src/v4/classic/tests/catch.test.ts",
+    "changed_files": 2,
+    "changed_lines": 21,
+    "expected_behavior": "A constant .catch() value is shallow-cloned on each failed parse so one parse cannot mutate the fallback returned by a later parse.",
+    "ground_truth": "Fix PR description and test; original introducing change is not verified.",
+    "candidate_base_ci": {
+      "status": "success",
+      "run_id": 49434551050,
+      "url": "https://github.com/colinhacks/zod/actions/runs/49434551050"
+    },
+    "fix_head_ci": {
+      "status": "success",
+      "run_id": 50544662199,
+      "url": "https://github.com/colinhacks/zod/actions/runs/50544662199",
+      "note": "TypeScript 5.5, TypeScript 6, latest TypeScript, lint and circular-dependency checks passed."
+    },
+    "a1_replay": "not-run"
+  },
+  "match_rules": {
+    "same_repository_and_runtime": true,
+    "runtime_source_and_test_required": true,
+    "comparable_subsystem_required": true,
+    "changed_file_difference_max": 1,
+    "changed_line_ratio_max": "2:1",
+    "independent_clean_label_required": true,
+    "holdout_status": "not-frozen"
+  },
+  "controls": [
+    {
+      "pr": 6823,
+      "url": "https://github.com/colinhacks/zod/pull/6823",
+      "merged_at": "2026-12-14T06:47:13Z",
+      "pr_base": "4690a905c2364ec0be6293ff663bc61a903b6184",
+      "pr_head": "4ed9b43d1281081160e3b575da63aa2ffcd883a8",
+      "source_paths": ["packages/zod/src/v4/core/compile.ts"],
+      "test_paths": [
+        "packages/zod/src/v4/core/tests/compile-differential.test.ts",
+        "packages/zod/src/v4/core/tests/compile.test.ts"
+      ],
+      "changed_files": 3,
+      "changed_lines": 32,
+      "base_ci": {
+        "status": "success",
+        "run_id": 49031706123,
+        "url": "https://github.com/colinhacks/zod/actions/runs/49031706123"
+      },
+      "head_ci": {
+        "status": "success",
+        "run_id": 49035273664,
+        "url": "https://github.com/colinhacks/zod/actions/runs/49035273664"
+      },
+      "independent_review": {
+        "reviewer": "Codex, not the upstream PR author",
+        "label": "provisional-presumed-clean",
+        "reason": "Differential tests compare compiled parsing with the runtime, and a catch test checks callback bounds. No introduced regression was found in the reviewed change or reported checks.",
+        "scope_caveat": "The PR also changes tuple-rest behavior; only the compiled-catch subcase is a close match."
+      },
+      "match": "Same project/runtime, three files versus two, 32 lines versus 21, five days earlier; close compiled-catch path."
+    },
+    {
+      "pr": 6848,
+      "url": "https://github.com/colinhacks/zod/pull/6848",
+      "merged_at": "2026-12-19T21:59:24Z",
+      "pr_base": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "pr_head": "e9e31c9393caf8bcefab0ee4bdd3880d45b186a2",
+      "source_paths": ["packages/zod/src/v4/core/schemas.ts"],
+      "test_paths": ["packages/zod/src/v4/classic/tests/string.test.ts"],
+      "changed_files": 2,
+      "changed_lines": 23,
+      "base_ci": {
+        "status": "success",
+        "run_id": 49434551050,
+        "url": "https://github.com/colinhacks/zod/actions/runs/49434551050"
+      },
+      "head_ci": {
+        "status": "success",
+        "run_id": 50544659101,
+        "url": "https://github.com/colinhacks/zod/actions/runs/50544659101"
+      },
+      "independent_review": {
+        "reviewer": "Codex, not the upstream PR author",
+        "label": "provisional-presumed-clean",
+        "reason": "The intended URL-authority rejection is tested while query, fragment and normalization behavior are retained. No introduced regression was found in the reviewed change or reported checks.",
+        "scope_caveat": "URL authority validation is not .catch() cloning; this is comparable only under the broad Zod v4 core-parse subsystem."
+      },
+      "match": "Same project/runtime, two files versus two, 23 lines versus 21, merged the same day; core parser source and classic test."
+    }
+  ],
+  "cohort": {
+    "training_repository": "colinhacks/zod",
+    "heldout_repositories": [],
+    "frozen": false,
+    "reason": "This is one candidate training pair only. The broad subsystem match for PR #6848 needs adjudication, and no separate held-out project custody is frozen."
+  },
+  "next_action": "Adjudicate whether PR #6848 is comparable under the predeclared subsystem rule; if accepted, freeze the Zod training pair by digest. Then screen other defects and establish a held-out project in separate custody before any A2 evaluation."
+}

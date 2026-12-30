@@ -24,6 +24,10 @@ The fifth attempt, [run 52762053668](https://github.com/RunLumi/lumi-verify/acti
 
 The accepted run, [52763388369](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369), rebuilt A0 byte for byte and reported `failed, failed` on candidate `47e2eb1` and `passed, passed` on fix `dd1caa8`. It used Node 22.14.0, pnpm 11.29.0, no network during tests and no worker secrets. The run artifact is [18246301620](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369/artifacts/18246301620); the committed [A1 evidence](review.a1.json) preserves its summary, report hashes and raw reports. The baseline CI is still unknown, so this is not an incremental catch or a score.
 
+## A2 control screen · 2026-12-30
+
+The first control screen is [Zod PR #6849](a2-screen-zod-6849.json). Its candidate-base test CI and fix-head tests are green. PRs #6823 and #6848 are provisional controls by file/line/date shape and independent source review. PR #6848 is comparable only if the broad Zod v4 core-parse subsystem is accepted. No Lumi output has been shown to either candidate. No pair is frozen, no held-out project is in separate custody, and A2 remains open.
+
 ## Reproduce the export
 
 Use Node 22+ and Git on a trusted host. Supply local, complete clones under `CLONES_ROOT/owner/repository` with the commits in [inputs.json](inputs.json), including first parents. No checkout is needed. Start from the Lumi root.

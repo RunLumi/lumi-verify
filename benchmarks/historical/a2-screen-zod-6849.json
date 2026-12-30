@@ -10,12 +10,14 @@
     "fix_pr_url": "https://github.com/colinhacks/zod/pull/6849",
     "merged_at": "2026-12-19T21:59:13Z",
     "pr_base": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
-    "pr_head": "0f237159725efe6d0f16e73d64224595398b",
+    "pr_head": "0f237159725efe6d736d0f16e73d64224595398b",
     "fixed_merge": "80ebcbb5ca662712a500bfbe111cf3ef17fc8ff9",
     "candidate_base": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
     "source_paths": ["packages/zod/src/v4/core/util.ts"],
-    "test_path": "packages/zod/src/v4/classic/tests/catch.test.ts",
+    "test_paths": ["packages/zod/src/v4/classic/tests/catch.test.ts"],
     "changed_files": 2,
+    "additions": 19,
+    "deletions": 2,
     "changed_lines": 21,
     "expected_behavior": "A constant .catch() value is shallow-cloned on each failed parse so one parse cannot mutate the fallback returned by a later parse.",
     "ground_truth": "Fix PR description and test; original introducing change is not verified.",
@@ -34,11 +36,11 @@
   },
   "match_rules": {
     "same_repository_and_runtime": true,
-    "runtime_source_and_test_required": true,
+    "runtime_source_and_tests_required": true,
     "comparable_subsystem_required": true,
     "changed_file_difference_max": 1,
     "changed_line_ratio_max": "2:1",
-    "independent_clean_label_required": true,
+    "clean_label_requires_independent_review": true,
     "holdout_status": "not-frozen"
   },
   "controls": [
@@ -48,12 +50,16 @@
       "merged_at": "2026-12-14T06:47:13Z",
       "pr_base": "4690a905c2364ec0be6293ff663bc61a903b6184",
       "pr_head": "4ed9b43d1281081160e3b575da63aa2ffcd883a8",
+      "fixed_merge": "e328b69964754c751f3d4f5353776cb29463e048",
+      "merge_parent": "4e12d593189e6fcc7f43b2624eeb85e527d9d213",
       "source_paths": ["packages/zod/src/v4/core/compile.ts"],
       "test_paths": [
         "packages/zod/src/v4/core/tests/compile-differential.test.ts",
         "packages/zod/src/v4/core/tests/compile.test.ts"
       ],
       "changed_files": 3,
+      "additions": 23,
+      "deletions": 9,
       "changed_lines": 32,
       "base_ci": {
         "status": "success",
@@ -79,9 +85,13 @@
       "merged_at": "2026-12-19T21:59:24Z",
       "pr_base": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
       "pr_head": "e9e31c9393caf8bcefab0ee4bdd3880d45b186a2",
+      "fixed_merge": "a68a1aee7b3b4c189bac19680dd6f0a1ac9e9e9f",
+      "merge_parent": "80ebcbb5ca662712a500bfbe111cf3ef17fc8ff9",
       "source_paths": ["packages/zod/src/v4/core/schemas.ts"],
       "test_paths": ["packages/zod/src/v4/classic/tests/string.test.ts"],
       "changed_files": 2,
+      "additions": 23,
+      "deletions": 0,
       "changed_lines": 23,
       "base_ci": {
         "status": "success",
@@ -108,5 +118,5 @@
     "frozen": false,
     "reason": "This is one candidate training pair only. The broad subsystem match for PR #6848 needs adjudication, and no separate held-out project custody is frozen."
   },
-  "next_action": "Adjudicate whether PR #6848 is comparable under the predeclared subsystem rule; if accepted, freeze the Zod training pair by digest. Then screen other defects and establish a held-out project in separate custody before any A2 evaluation."
+  "next_action": "Check whether #6848 is comparable and independent given that its merge parent is #6849. Review the broader subsystem match and held-out custody before freezing."
 }

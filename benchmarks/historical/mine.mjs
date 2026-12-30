@@ -18,9 +18,43 @@ function read(cwd,...args){
       GIT_NO_LAZY_FETCH:'1',GIT_OPTIONAL_LOCKS:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0',LC_ALL:'C'}
   });
 }
+function pullNumber(subject){
+  return /\(#(\d+)\)\s*$/.exec(subject)?.[1]??/^Merge pull request #(\d+)\b/.exec(subject)?.[1];
+}
 function entry(subject){
-  const n=/\(#(\d+)\)\s*$/.exec(subject)?.[1]??/^Merge pull request #(\d+)\b/.exec(subject)?.[1];
+  const n=pullNumber(subject);
   return n&&/\b(?:fix|fixes|fixed|revert|reverts|regression)\b/i.test(subject)?Number(n):null;
+}
+
+export function fileClass(path){
+  if(typeof path!=='string'||!validPath(path))throw Error('Invalid changed path');
+  if(!code.test(path))return 'other';
+  if(tests.test(path))return 'test';
+  return /(^|\/)(?:docs|fixtures|examples|benchmarks|scripts|dist)\/|\.d\.ts$|\.config\./.test(path)?'other':'source';
+}
+
+// PR statistics use the branch merge base. Historical replay uses the first
+// parent of the actual merge. These can differ even for a squash merge.
+export function inspectPull(root,repository,number,{pr_base,pr_head,fixed_merge}){
+  if(!/^[-\w.]+\/[-\w.]+$/.test(repository)||!validPath(repository)||![pr_base,pr_head,fixed_merge].every(sha))
+    throw Error('Invalid PR pin');
+  const cwd=join(root,repository);
+  const [parents,subject]=read(cwd,'show','-s','--format=%P%n%s',fixed_merge,'--').toString().split('\n');
+  const parent=parents.split(' ')[0];
+  if(!sha(parent)||Number(pullNumber(subject))!==number)throw Error('Missing first parent or mismatched merge PR');
+  const base=read(cwd,'merge-base','--all',pr_base,pr_head).toString().trim();
+  if(!sha(base))throw Error('Ambiguous PR merge base');
+  const stats=read(cwd,'diff',...flags,'--numstat','-z',base,pr_head,'--').toString();
+  const files=[], rows=stats.split('\0').filter(Boolean);
+  let additions=0,deletions=0;
+  for(const row of rows){
+    const match=/^(\d+)\t(\d+)\t([^\t\n]+)$/.exec(row);
+    if(!match)throw Error('Unsupported PR file statistics');
+    additions+=Number(match[1]);
+    deletions+=Number(match[2]);
+    files.push(match[3]);
+  }
+  return {parent,additions,deletions,files:files.sort()};
 }
 
 // Suggestions only. Confirm each actual merged PR and its exact merge SHA
@@ -62,7 +96,7 @@ export function extract(root,row){
   const files=read(cwd,'diff',...flags,'--name-only','--diff-filter=AM','-z',base,fixed,'--').toString().split('\0').filter(Boolean);
   if(files.length>100)throw Error('Fix too broad');
   const paths=files.filter(p=>validPath(p)&&code.test(p));
-  const source_paths=paths.filter(p=>!tests.test(p)&&!/(^|\/)(?:docs|fixtures|examples|benchmarks|scripts|dist)\/|\.d\.ts$|\.config\./.test(p));
+  const source_paths=paths.filter(p=>fileClass(p)==='source');
   if(!source_paths.length)throw Error('No runtime source change');
   const pkg=JSON.parse(read(cwd,'cat-file','blob',fixed+':package.json'));
   const vitest=Boolean(pkg.devDependencies?.vitest||pkg.dependencies?.vitest||/\bvitest\b/.test(pkg.scripts?.test));

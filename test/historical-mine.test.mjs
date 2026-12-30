@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {build,discover,validateInputs} from '../benchmarks/historical/mine.mjs';
+import {build,discover,inspectPull,validateInputs} from '../benchmarks/historical/mine.mjs';
 import {gitText} from '../integration-tests/git-fixture.mjs';
 import {hash} from '../src/git.mjs';
 
@@ -88,6 +88,20 @@ test('the miner reads immutable Git objects and cannot execute a test or count t
   assert.throws(()=>build(root,[{...row,fix_pr:1}]),/matching fix/);
   const next=commit('fix: only test changes (#13)');
   assert.throws(()=>build(root,[{...row,fixed:next,fix_pr:13}]),/runtime source/);
+  // A separate change lands before the squash. Exclude it from PR statistics.
+  git('switch','-qc','other',base);
+  write('readme.md','unrelated\n');
+  const other=commit('unrelated');
+  write('a.js','export const a=1\n');
+  write('a.test.js',"require('node:fs').writeFileSync('executed','bad')\nit('one',()=>expect(a).toBe(1))\n");
+  const squash=commit('fix: correct a (#12)');
+  const pins={pr_base:base,pr_head:fixed,fixed_merge:squash};
+  assert.deepEqual(inspectPull(root,repository,12,pins),{
+    parent:other,additions:3,deletions:1,files:['a.js','a.test.js']
+  });
+  assert.throws(()=>inspectPull(root,repository,13,pins),/mismatched/);
+  assert.throws(()=>inspectPull(root,repository,12,{...pins,pr_base:'HEAD'}),/Invalid PR pin/);
+  git('switch','-q','main');
   write('a.js','export const a=2\n');
   write('a.test.js',"it('nothing',()=>{})\n");
   const empty=commit('fix: no assertion (#14)');

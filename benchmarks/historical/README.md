@@ -24,11 +24,27 @@ The fifth attempt, [run 52762053668](https://github.com/RunLumi/lumi-verify/acti
 
 The accepted run, [52763388369](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369), rebuilt A0 byte for byte and reported `failed, failed` on candidate `47e2eb1` and `passed, passed` on fix `dd1caa8`. It used Node 22.14.0, pnpm 11.29.0, no network during tests and no worker secrets. The run artifact is [18246301620](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369/artifacts/18246301620); the committed [A1 evidence](review.a1.json) preserves its summary, report hashes and raw reports. The baseline CI is still unknown, so this is not an incremental catch or a score.
 
-## A2 control screen · 2026-12-30
+## A2 control screen
 
-The first control screen is [Zod PR #6849](a2-screen-zod-6849.json). Its candidate-base test CI and fix-head tests are green. PRs #6823 and #6848 are provisional controls by file/line/date shape and independent source review. PR #6848 is comparable only if the broad Zod v4 core-parse subsystem is accepted. No Lumi output has been shown to either candidate. No pair is frozen, no held-out project is in separate custody, and A2 remains open.
+On 31 December 2026 the [offline audit](check-a2.mjs) checked three targets and six proposed comparisons against Git objects using Node 24.24.0. Rebuilding all eleven A0 cases produced a byte-identical training export. [The retained report](review.a2.json) lists nine A0 cases with no screen. Only two of the eleven A0 targets have a screen. None of the pairs is frozen. The extra Vue target is public training material outside the A0 export.
 
-The [Vue #16885 screen](a2-screen-vue-16885.json) records two same-module source/test controls. PR #16871 is a related follow-up; PR #16195 is older and its exact base CI is unknown. The target base tree matches the passing PR #16871 head tree. No A1 replay or held-out project is frozen, so this pair remains a training candidate only.
+| Target | Comparison PRs | Review needed |
+| --- | --- | --- |
+| [Vitest #12284](a2-screen-vitest-12284.json) | #11896 and #11707 both change CLI option handling and the same unit test file | These changes predate the target by 41 and 51 days. Both PR base CI results and the first PR head CI are unknown. Review the later #12384 change to option normalization. #12378 and #12384 both exceed the size limits. |
+| [Zod #6849](a2-screen-zod-6849.json) | #6823 and #6848 | #6848 shares a branch base with the target but merged directly after it. Review that dependency and whether URL validation is comparable to fallback cloning. The target head now matches the full A0 SHA. |
+| [Vue #16885](a2-screen-vue-16885.json) | #16871 and #16195 | #16871 is both an A0 fix and the exact base of #16885. Review this overlap and the older #16195 match. The latter lacks exact base CI. |
+
+From the Lumi root, use Node 22+ to reproduce the metadata report. The second command also checks local Git objects.
+
+```sh
+node benchmarks/historical/check-a2.mjs
+node benchmarks/historical/check-a2.mjs --git CLONES_ROOT
+node --test test/historical-a2.test.mjs test/historical-mine.test.mjs
+```
+
+Both audit commands return **2** with an incomplete JSON report. Invalid input or missing requested Git objects return **3** without a partial report. The tests check the retained report against all current screen files. For Git verification supply trusted local clones under `CLONES_ROOT/owner/repository` with the pinned PR bases, heads, merge history and common ancestors. The checker reads Git objects only. It compares each PR head against its branch merge base for file counts, paths, additions and deletions. It separately checks the first parent of the merged commit. No upstream code ran and Lumi has not evaluated the controls.
+
+The audit checks recorded metadata offline. It cannot authenticate CI, prove two changes are independent or decide whether they exercise comparable behavior. An empty issue list means the automated checks found no concern. It grants no clean label. Keep public screens out of blind scoring. Resolve missing evidence and review match quality before freezing pairs. Keep held-out projects in separate custody.
 
 ## Reproduce the export
 

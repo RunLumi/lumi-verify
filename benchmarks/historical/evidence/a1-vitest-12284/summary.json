@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "milestone": "A1",
+  "case_id": "vitest-dev/vitest#12284",
+  "status": "demonstrated",
+  "split": "training",
+  "score_eligible": false,
+  "unique_case_count": 1,
+  "repetitions_per_revision": 2,
+  "candidate_base": "47e2eb18524ee3e14b0422c7b9765e07a3af607b",
+  "fixed_merge": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+  "test_path": "test/unit/test/cli-test.test.ts",
+  "test_name": "public parseCLI validates options and required arguments like the CLI",
+  "vitest_project": "threads",
+  "test_file_sha256": "fad878c46b9c93b98072c3578ec66d3a755f73ac914fc7759aeef3e8ca5e84b3",
+  "test_patch_sha256": "47aca3a8ab89146fa1100d410e946093c78262128d976e9b6086f73c047ab107",
+  "inputs_sha256": "3606181dc3e086e6e88d04ce24a360d8f1c8fb1a527a293eba931b11d9b769d0",
+  "cases_sha256": "07a1031c7247d349980bcd23d3c9346e9405abcaf2c3a660d6a49551593a31a2",
+  "worker_image_id": "sha256:d74e46df6995cae646faca3b5611c7ee7c289859f90b46450d37add1a9746d22",
+  "worker_node_version": "v22.14.0",
+  "pnpm_version": "11.29.0",
+  "network": "none during all test runs",
+  "project_code_execution": "isolated container only",
+  "secrets_in_worker": false,
+  "original_ci_on_candidate_base": "unknown",
+  "runs": [
+    {
+      "revision": "candidate_base",
+      "repetition": 1,
+      "exit_code": 1,
+      "target_test_status": "failed",
+      "node_version": "v22.14.0",
+      "passed_tests": 0,
+      "failed_tests": 1,
+      "pending_tests": 42,
+      "report_sha256": "637428a230b5537344ef0130e0d1e72e34358f2ed94841994da9adaf826d6ea7"
+    },
+    {
+      "revision": "candidate_base",
+      "repetition": 2,
+      "exit_code": 1,
+      "target_test_status": "failed",
+      "node_version": "v22.14.0",
+      "passed_tests": 0,
+      "failed_tests": 1,
+      "pending_tests": 42,
+      "report_sha256": "409b3b34e97cae291799f71f5ae4dbd8613b04340ad3f7f31a3add6e83f7550a"
+    },
+    {
+      "revision": "fixed_merge",
+      "repetition": 1,
+      "exit_code": 0,
+      "target_test_status": "passed",
+      "node_version": "v22.14.0",
+      "passed_tests": 1,
+      "failed_tests": 0,
+      "pending_tests": 42,
+      "report_sha256": "8a503690361d989daff8d70fe5f78ee0242dc515d0966142f3529927ef4d4722"
+    },
+    {
+      "revision": "fixed_merge",
+      "repetition": 2,
+      "exit_code": 0,
+      "target_test_status": "passed",
+      "node_version": "v22.14.0",
+      "passed_tests": 1,
+      "failed_tests": 0,
+      "pending_tests": 42,
+      "report_sha256": "6177673cdc0b9f6309ace0a362d9208edfa1c4f20fd5acb64ebd55571f0d63e2"
+    }
+  ],
+  "a0_export": {
+    "status": "byte-identical",
+    "training_json_sha256": "e3c09634eaf66a5305075d49e1b9e5e599ecc320c218a1090e2cbc64a90bd9a3",
+    "case_count": 11
+  }
+}

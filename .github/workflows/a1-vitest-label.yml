@@ -101,7 +101,9 @@ jobs:
           set -euo pipefail
           root="$RUNNER_TEMP/lumi-a1-vitest"
           results="$RUNNER_TEMP/lumi-a1-results"
-          repo="$root/vitest"
+          repository="$(jq -r '.repository' benchmarks/historical/a1-vitest.json)"
+          repo="$root/clones/$repository"
+          test -d "$repo/test/unit"
           test_name="$(jq -r '.test_name' benchmarks/historical/a1-vitest.json)"
 
           run_one() {

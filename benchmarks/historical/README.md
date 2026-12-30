@@ -14,6 +14,8 @@ The [A1 case manifest](a1-vitest.json) binds the Vitest fixing test to the A0 ex
 
 The first hosted attempt, [run 52756493682](https://github.com/RunLumi/lumi-verify/actions/runs/52756493682), rebuilt A0 byte for byte and validated the Vitest pair, but Docker could not start the read-only worker because it tried to create the repository path as the container working directory. The worker now starts at `/` and changes to its mounted test directory itself. The attempt did not execute the fixing test and supplies no A1 label.
 
+The second attempt, [run 52757964374](https://github.com/RunLumi/lumi-verify/actions/runs/52757964374), rebuilt A0 and built the worker image, but the worker path pointed to a nonexistent sibling instead of the checkout under `clones/`. It also did not execute the fixing test. The next run derives the path from the manifest and checks the directory before launch.
+
 ## Reproduce the export
 
 Use Node 22+ and Git on a trusted host. Supply local, complete clones under `CLONES_ROOT/owner/repository` with the commits in [inputs.json](inputs.json), including first parents. No checkout is needed. Start from the Lumi root.

@@ -12,7 +12,7 @@ buildSite(out);
 const read = name => readFileSync(join(out, name), 'utf8');
 
 test('emits the expected files', () => {
-  assert.deepEqual(readdirSync(out).sort(), ['404.html', '_headers', 'favicon.svg', 'fonts', 'index.html', 'landing-analytics.js', 'lumi-logo.svg', 'lumi-tokens.css', 'style.css']);
+  assert.deepEqual(readdirSync(out).sort(), ['404.html', '_headers', 'favicon.svg', 'fonts', 'index.html', 'landing-analytics.js', 'llms.txt', 'lumi-logo.svg', 'lumi-tokens.css', 'style.css', 'verify.js']);
 });
 
 test('index is canonical for /verify/ and leaves no placeholders', () => {
@@ -76,14 +76,15 @@ test('analytics sends path-only locations and referrers only on allowed hosts', 
   assert.equal(blocked.window.dataLayer, undefined);
 });
 
-test('the CSP allows only the external analytics script, with no inline styles or scripts', () => {
+test('CSP allows only reviewed local scripts and the analytics origin, with no inline styles or scripts', () => {
   assert.match(headersFile(), /default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'/);
   assert.match(headersFile(), /script-src 'self' https:\/\/www\.googletagmanager\.com/);
   assert.match(headersFile(), /connect-src https:\/\/www\.google-analytics\.com/);
   for (const page of ['index.html', '404.html']) {
     const html = read(page);
     const scripts = [...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((match) => match[0]);
-    assert.deepEqual(scripts, ['<script defer src="/verify/landing-analytics.js"></script>']);
+    const expected = page === 'index.html' ? ['verify.js', 'landing-analytics.js'] : ['landing-analytics.js'];
+    assert.deepEqual(scripts, expected.map(name => `<script defer src="/verify/${name}"></script>`));
     assert.doesNotMatch(html, /\sstyle=|<style/i);
   }
 });
@@ -93,12 +94,10 @@ test('the page does not claim shipped features the repo says are unestablished',
   assert.match(html, /Early alpha/);
   assert.match(html, /Not published to npm/);
   assert.match(html, /0\.1\.0-alpha\.9 is a published early advisory prerelease/);
-  assert.match(html, /Seven Lumi PRs reported/);
-  assert.match(html, /no incremental defect confirmed/i);
+  assert.match(html, /Lumi is not a sandbox/);
+  assert.match(html, /reviewed policy, a compatible Vitest project and explicit trust/);
   assert.doesNotMatch(html, /sandbox(ed)? (execution|runner)/i);
-  const landing = readFileSync(new URL('../landing/src/pages/index.astro', import.meta.url), 'utf8');
-  assert.match(landing, /v0\.1\.0-alpha\.9 is a published early advisory prerelease/);
-  assert.match(landing, /No independent adoption or comparative latency result is established. Human review time is unmeasured./);
+  assert.match(html, /No independent adoption or comparative latency result is established. Human review time is unmeasured./);
 });
 
 test('unknown template variables fail loudly', () => {
@@ -120,16 +119,59 @@ test('uses the canonical Lumi colour contract and stays light only', () => {
   assert.ok(read('index.html').includes('lumi-logo.svg'));
 });
 
-test('both quickstarts match the read-only README workflow', () => {
-  const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-  const normalize = text => text.replaceAll('\r\n', '\n');
-  const guide = normalize(source('README.md'));
-  const commands = guide.split('## First review\n')[1].split('```sh\n')[1].split('\n```')[0];
-  assert.match(commands, /checkout --detach [a-f0-9]{40}\nnode ..\/lumi-verify\/bin\/lumi-verify.mjs review$/);
-  for (const page of [read('index.html'), source('landing/src/pages/index.astro')].map(normalize)) {
-    assert.ok(page.includes('<code>' + commands + '</code>'));
-    assert.match(page, /id="agents"/);
-    assert.ok(page.includes('node ../lumi-verify/bin/lumi-verify.mjs review --json'));
-    assert.doesNotMatch(page.split('id="try"')[1].split('<\/section>')[0], /npm link|init --/);
+const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replaceAll('\r\n','\n');
+
+test('the pinned quickstart and agent handoff contain read-only commands only', () => {
+  const page = read('index.html').replaceAll('\r\n','\n');
+  const guide = source('README.md');
+  const checkout = page.match(/<code id="checkout">([^<]+)<\/code>/)[1];
+  const review = page.match(/<code id="review">([^<]+)<\/code>/)[1];
+  const pin = 'bfc61771b151b6999b45f3028a92abed71dc765a';
+  assert.equal(checkout, 'git clone https://github.com/RunLumi/lumi-verify.git ../lumi-verify &amp;&amp;\ngit -C ../lumi-verify checkout --detach ' + pin);
+  assert.equal(review, 'node ../lumi-verify/bin/lumi-verify.mjs review\nnode ../lumi-verify/bin/lumi-verify.mjs mutate');
+  const prompt = page.match(/<p id="agent-prompt">([^<]+)<\/p>/)[1];
+  for (const command of review.split('\n')) {
+    assert.ok(guide.includes(command));
+    assert.ok(prompt.includes(command+' --json'));
+  }
+  // Review can report zero signals even when a whole test block was removed.
+  assert.match(prompt, /input\.base is a full commit SHA/);
+  assert.ok(prompt.includes('node ../lumi-verify/bin/lumi-verify.mjs behavior --base BASE --head HEAD --json'));
+  assert.match(prompt, /test diff for deletions/);
+  assert.match(read('llms.txt'), /deletion-only hunks of modified test files under src\//);
+  assert.ok(read('llms.txt').includes(prompt));
+  assert.ok(read('llms.txt').includes('/tree/'+pin));
+  assert.doesNotMatch(page.split('id="try"')[1].split('</section>')[0], /npm link|init --|--trust-project/);
+  assert.doesNotMatch(read('llms.txt'), /--trust-project|--improve/);
+});
+
+test('historical replay and synthetic claims match checked-in evidence', () => {
+  const html = read('index.html');
+  const replay = JSON.parse(source('benchmarks/cases/ho5636/policy.result.json'));
+  assert.equal(replay.verdict, 'regression-reproduced');
+  assert.equal(replay.repeatedFailures.length, 3);
+  assert.equal(replay.runs.filter(run=>run.id.startsWith('head-restored-') && run.failed.length === 1).length, 6);
+  assert.equal(replay.runs.find(run=>run.id === 'head').total, 7);
+  assert.equal(replay.runs.find(run=>run.id === 'fixed').total, 10);
+  assert.equal((html.match(/<span class="fail">/g) ?? []).length, 3);
+  assert.match(html, /One historical regression|Historical regression/);
+  const {changes} = JSON.parse(source('benchmarks/auto-mutation/stryker.json'));
+  for (const key of ['before','after']) {
+    const killed = changes.filter(c=>c[key] === 'Killed').length;
+    assert.ok(html.includes(killed+'/'+changes.length+' detected'));
+  }
+  const runs = source('benchmarks/auto-mutation/runs.jsonl').trim().split('\n').map(row => JSON.parse(row));
+  assert.equal(runs.length, 7);
+  assert.equal(runs.reduce((sum,r)=>sum+r.before.survived,0),15);
+  assert.equal(runs.reduce((sum,r)=>sum+(r.independentAdoption?.before ?? r.before).survived,0),11);
+  assert.match(html,/synthetic faults.+four of 15 surviving mutations/);
+});
+
+test('fragment navigation, copy controls and drawing references resolve uniquely', () => {
+  const html = read('index.html');
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.length, new Set(ids).size);
+  for (const m of html.matchAll(/(?:href="#|url\(#|data-copy="|aria-controls=")([\w-]+)/g)) {
+    assert.ok(ids.includes(m[1]), m[1]);
   }
 });

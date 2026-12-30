@@ -12,6 +12,8 @@ The candidate-base push history contains completed test CI for eight cases. TanS
 
 The [A1 case manifest](a1-vitest.json) binds the Vitest fixing test to the A0 export digests, merge parent, fixed merge, source/test blob IDs and lockfile. The [isolated workflow](../../.github/workflows/a1-vitest-label.yml) first rebuilds the 11-repository A0 export from exact Git objects and byte-compares it with `training.json`. It then runs the one fixing test twice on the candidate base and twice on the fixed merge in the pinned no-network worker. This is training-only evidence; Vitest's original candidate-base CI was cancelled, so the test result cannot establish an incremental catch over green CI.
 
+The first hosted attempt, [run 52756493682](https://github.com/RunLumi/lumi-verify/actions/runs/52756493682), rebuilt A0 byte for byte and validated the Vitest pair, but Docker could not start the read-only worker because it tried to create the repository path as the container working directory. The worker now starts at `/` and changes to its mounted test directory itself. The attempt did not execute the fixing test and supplies no A1 label.
+
 ## Reproduce the export
 
 Use Node 22+ and Git on a trusted host. Supply local, complete clones under `CLONES_ROOT/owner/repository` with the commits in [inputs.json](inputs.json), including first parents. No checkout is needed. Start from the Lumi root.

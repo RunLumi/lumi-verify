@@ -129,7 +129,7 @@ jobs:
               --mount "type=bind,src=$root,dst=$root,readonly" \
               --mount "type=bind,src=$directory,dst=/results" \
               --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/historical/a1-worker.sh,dst=/a1-worker.sh,readonly" \
-              --workdir "$repo/test/unit" \
+              --workdir / \
               --entrypoint /bin/sh \
               lumi-a1-vitest-worker \
               /a1-worker.sh

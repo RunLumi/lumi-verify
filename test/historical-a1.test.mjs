@@ -43,8 +43,12 @@ test('A1 worker uses the manifest checkout under a read-only container root', ()
   assert.match(workflow, /repo="\$clones\/\$repository"/);
   assert.ok(workflow.includes('printf \'A1_REPO=%s\\n\' "$repo" >> "$GITHUB_ENV"'));
   assert.ok(workflow.includes('repo="${A1_REPO:?A1_REPO missing from setup step}"'));
+  assert.match(workflow, /--env A1_REPO=\/repo/);
+  assert.match(workflow, /--mount "type=bind,src=\$repo,dst=\/repo"/);
+  assert.match(workflow, /--mount "type=bind,src=\$pnpm_root,dst=\/pnpm,readonly"/);
   assert.match(workflow, /A1 test directory missing:/);
   assert.match(workflow, /--workdir \//);
+  assert.match(worker, /pnpm --offline run build/);
   assert.match(worker, /cd "\$A1_REPO\/test\/unit"/);
 });
 

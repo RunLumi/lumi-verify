@@ -114,7 +114,9 @@ jobs:
             local revision="$1"
             local repetition="$2"
             local directory="$results/$revision-$repetition"
+            local pnpm_root="$(dirname "$PNPM_HOME")"
             mkdir -p "$directory"
+            test -x "$PNPM_HOME/pnpm"
             set +e
             docker run --rm \
               --network none \
@@ -128,11 +130,14 @@ jobs:
               --user "$(id -u):$(id -g)" \
               --env HOME=/tmp/lumi-a1-tmp \
               --env TMPDIR=/tmp/lumi-a1-tmp \
-              --env A1_REPO="$repo" \
+              --env PNPM_HOME=/pnpm/.bin \
+              --env A1_REPO=/repo \
               --env A1_TEST_NAME="$test_name" \
               --env A1_REVISION="$revision" \
               --env A1_REPETITION="$repetition" \
               --mount "type=bind,src=$root,dst=$root,readonly" \
+              --mount "type=bind,src=$repo,dst=/repo" \
+              --mount "type=bind,src=$pnpm_root,dst=/pnpm,readonly" \
               --mount "type=bind,src=$directory,dst=/results" \
               --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/historical/a1-worker.sh,dst=/a1-worker.sh,readonly" \
               --workdir / \

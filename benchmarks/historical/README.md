@@ -16,7 +16,9 @@ The first hosted attempt, [run 52756493682](https://github.com/RunLumi/lumi-veri
 
 The second attempt, [run 52757964374](https://github.com/RunLumi/lumi-verify/actions/runs/52757964374), rebuilt A0 and built the worker image, but the worker path pointed to a nonexistent sibling instead of the checkout under `clones/`. It also did not execute the fixing test. The next run derives the path from the manifest and checks the directory before launch.
 
-The third attempt, [run 52759415700](https://github.com/RunLumi/lumi-verify/actions/runs/52759415700), rebuilt A0 and built the worker image, but the test-directory preflight failed before Docker or Vitest. The next run passes the validated checkout path through `GITHUB_ENV` and keeps the preflight diagnostic.
+The third attempt, [run 52759415700](https://github.com/RunLumi/lumi-verify/actions/runs/52759415700), rebuilt A0 and built the worker image; the worker started but could not load `packages/vitest/dist/cli.js`, which was absent because host installation used `--ignore-scripts`. The target test did not run.
+
+The fourth attempt, [run 52760637053](https://github.com/RunLumi/lumi-verify/actions/runs/52760637053), reached the same missing CLI before test collection. The next run builds upstream packages inside the no-network worker, with the temporary clone writable and the pinned pnpm toolchain mounted read-only.
 
 ## Reproduce the export
 

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "milestone": "A2",
+  "status": "incomplete",
+  "score_eligible": false,
+  "training_cases_sha256": "07a1031c7247d349980bcd23d3c9346e9405abcaf2c3a660d6a49551593a31a2",
+  "screens_sha256": "d846d295e9f7217eea5468ecdf1a507d7f2c81f40e45456f8cd10b9dbd69f284",
+  "training_cases": 11,
+  "unscreened": [
+    "TanStack/query#12926",
+    "faker-js/faker#4365",
+    "h3js/h3#1740",
+    "immerjs/immer#1354",
+    "nodejs/undici#6381",
+    "pmndrs/zustand#3583",
+    "sveltejs/svelte#20035",
+    "vitejs/vite#24589",
+    "vuejs/core#16871"
+  ],
+  "groups": [
+    {
+      "id": "vitest-dev/vitest#12284",
+      "in_a0": true,
+      "a1_seed": true,
+      "missing_candidates": 0,
+      "controls": [
+        {
+          "id": "vitest-dev/vitest#11896",
+          "review": "pending",
+          "issues": [
+            "base-ci-unknown",
+            "head-ci-unknown"
+          ]
+        },
+        {
+          "id": "vitest-dev/vitest#11707",
+          "review": "pending",
+          "issues": [
+            "base-ci-unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vuejs/core#16885",
+      "in_a0": false,
+      "a1_seed": false,
+      "missing_candidates": 0,
+      "controls": [
+        {
+          "id": "vuejs/core#16871",
+          "review": "provisional-presumed-clean",
+          "issues": [
+            "also-fix-target",
+            "control-is-target-base",
+            "base-ci-unknown"
+          ]
+        },
+        {
+          "id": "vuejs/core#16195",
+          "review": "provisional-presumed-clean",
+          "issues": [
+            "base-ci-unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colinhacks/zod#6849",
+      "in_a0": true,
+      "a1_seed": false,
+      "missing_candidates": 0,
+      "controls": [
+        {
+          "id": "colinhacks/zod#6823",
+          "review": "provisional-presumed-clean",
+          "issues": []
+        },
+        {
+          "id": "colinhacks/zod#6848",
+          "review": "provisional-presumed-clean",
+          "issues": [
+            "target-is-control-base"
+          ]
+        }
+      ]
+    }
+  ],
+  "frozen_pairs": 0,
+  "heldout_custody": "unverified"
+}

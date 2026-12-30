@@ -1,6 +1,16 @@
 # A0 · Mining public regression tests
 
-**11 merged fixes, 12 test files, zero independently reproduced defects.** The [training manifest](training.json) records candidate pairs. Only Git objects and public PR metadata were read. No upstream code ran. Every published case is training-only. No benchmark score, clean controls or original CI result is implied.
+**11 merged fixes, 12 test files, zero independently reproduced defects.** The [training manifest](training.json) records candidate pairs. Only Git objects and public PR metadata were read. No upstream code ran. Every published case is training-only. No benchmark score or clean controls are claimed. Candidate-base CI evidence and unknowns are listed in the [A0 review](review.a0.json).
+
+## Upstream metadata recheck · 2026-12-30
+
+`[review.a0.json](review.a0.json)` records a `gh` recheck of all 11 fixing PRs. For every row, the PR is merged and its head SHA, merge SHA, merge time and merge first parent match `inputs.json` and `training.json`. The candidate first parent is therefore bound to the exact merged fix object.
+
+The candidate-base push history contains completed test CI for eight cases. TanStack Query has no test workflow on that candidate commit; Immer's successful run contained a build job but no test job; Vitest's candidate-base CI run was cancelled before tests completed. Those three baseline results remain unknown. Fix-PR head checks are recorded separately; they do not stand in for baseline CI. The original bug-introducing PR or revert is still unverified for all 11 cases.
+
+## A1 · Vitest seed label check
+
+The [A1 case manifest](a1-vitest.json) binds the Vitest fixing test to the A0 export digests, merge parent, fixed merge, source/test blob IDs and lockfile. The [isolated workflow](../../.github/workflows/a1-vitest-label.yml) first rebuilds the 11-repository A0 export from exact Git objects and byte-compares it with `training.json`. It then runs the one fixing test twice on the candidate base and twice on the fixed merge in the pinned no-network worker. This is training-only evidence; Vitest's original candidate-base CI was cancelled, so the test result cannot establish an incremental catch over green CI.
 
 ## Reproduce the export
 

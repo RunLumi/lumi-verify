@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "case_id": "vitest-dev/vitest#12284",
+  "repository": "vitest-dev/vitest",
+  "issue": 12252,
+  "fix_pr": 12284,
+  "pr_base": "6b747fc286a25ffdabb799b0f977783cc29865b9",
+  "pr_head": "19aea591c447f2bf3b957ab0496065a743521fb0",
+  "candidate_base": "47e2eb18524ee3e14b0422c7b9765e07a3af607b",
+  "fixed_merge": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+  "source_path": "packages/vitest/src/node/cli/cac.ts",
+  "source_blobs": {
+    "candidate_base": "8691a9211445cfa4fb71ae4a6a8185b869395269",
+    "fixed_merge": "1a2b2e9130e77932cb7961c9d580342734a3a4c7"
+  },
+  "test_path": "test/unit/test/cli-test.test.ts",
+  "test_name": "public parseCLI validates options and required arguments like the CLI",
+  "test_blobs": {
+    "candidate_base": "520be6ac87dd3ff06ab2ad86411d8b343e5177df",
+    "fixed_merge": "2290d80d66bd70224502b588b7f11fc29f3f4f0d"
+  },
+  "test_file_sha256": "fad878c46b9c93b98072c3578ec66d3a755f73ac914fc7759aeef3e8ca5e84b3",
+  "test_patch_sha256": "47aca3a8ab89146fa1100d410e946093c78262128d976e9b6086f73c047ab107",
+  "pnpm_version": "11.29.0",
+  "pnpm_lock_blob": "33408c81fa96c3c48d226009bf4518d9b41e2fc6",
+  "pnpm_lock_sha256": "4596f8fbbf1fe404c5fa5aa200db20dff1b8f29035ce28b996045094abc59e43",
+  "vitest_version": "5.2.0-beta.2",
+  "node_range": "^22.12.0 || ^24.0.0 || >=26.0.0",
+  "buggy_candidate_ci": {
+    "status": "unknown",
+    "run_id": 49764661499,
+    "reason": "The push CI run on the candidate base was cancelled before test jobs completed."
+  },
+  "training_inputs_sha256": "3606181dc3e086e6e88d04ce24a360d8f1c8fb1a527a293eba931b11d9b769d0",
+  "training_cases_sha256": "07a1031c7247d349980bcd23d3c9346e9405abcaf2c3a660d6a49551593a31a2",
+  "repetitions_per_revision": 2,
+  "expected": {
+    "candidate_base": { "exit_code": 1, "test_status": "failed" },
+    "fixed_merge": { "exit_code": 0, "test_status": "passed" }
+  },
+  "split": "training",
+  "score_eligible": false,
+  "baseline_ci": "unknown: candidate-base CI run 49764661499 was cancelled before tests completed"
+}

@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {summarizeA1Runs, validateA0Manifest} from '../benchmarks/historical/a1-vitest.mjs';
+
+const lumiRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const testName = 'public parseCLI validates options and required arguments like the CLI';
+
+function run(revision, repetition, status) {
+  const passed = status === 'passed';
+  const report = {
+    success: passed,
+    numPassedTests: passed ? 1 : 0,
+    numFailedTests: passed ? 0 : 1,
+    numPendingTests: 0,
+    testResults: [{
+      assertionResults: [{fullName: testName, status}],
+    }],
+  };
+  return {
+    revision,
+    repetition,
+    exit_code: passed ? 0 : 1,
+    node_version: 'v22.14.0',
+    report,
+    report_bytes: Buffer.from(JSON.stringify(report)),
+  };
+}
+
+test('A1 Vitest case is bound to the digest-checked A0 training export', () => {
+  const result = validateA0Manifest(lumiRoot);
+  assert.equal(result.case_id, 'vitest-dev/vitest#12284');
+  assert.match(result.inputs_sha256, /^[0-9a-f]{64}$/);
+  assert.match(result.cases_sha256, /^[0-9a-f]{64}$/);
+});
+
+test('A1 requires the fixing test to fail twice on base and pass twice on fixed', () => {
+  const runs = [
+    run('candidate_base', 1, 'failed'),
+    run('candidate_base', 2, 'failed'),
+    run('fixed_merge', 1, 'passed'),
+    run('fixed_merge', 2, 'passed'),
+  ];
+  const result = summarizeA1Runs(lumiRoot, runs, 'sha256:fixture-worker-image', '11.29.0');
+  assert.equal(result.status, 'demonstrated');
+  assert.equal(result.unique_case_count, 1);
+  assert.equal(result.repetitions_per_revision, 2);
+  assert.equal(result.score_eligible, false);
+});
+
+test('A1 rejects a wrong polarity and an incomplete repetition set', () => {
+  const wrong = [
+    run('candidate_base', 1, 'passed'),
+    run('candidate_base', 2, 'failed'),
+    run('fixed_merge', 1, 'passed'),
+    run('fixed_merge', 2, 'passed'),
+  ];
+  assert.throws(() => summarizeA1Runs(lumiRoot, wrong, 'sha256:fixture-worker-image', '11.29.0'), /target test status/);
+
+  const incomplete = [
+    run('candidate_base', 1, 'failed'),
+    run('candidate_base', 2, 'failed'),
+    run('fixed_merge', 1, 'passed'),
+  ];
+  assert.throws(() => summarizeA1Runs(lumiRoot, incomplete, 'sha256:fixture-worker-image', '11.29.0'), /expected 4 runs/);
+});

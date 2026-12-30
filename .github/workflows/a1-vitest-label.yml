@@ -92,6 +92,8 @@ jobs:
           git -C "$repo" show "$fixed:$source" > "$root/cac-fixed-merge.ts"
           cp "$root/cac-candidate-base.ts" "$repo/$source"
           test "$(git -C "$repo" hash-object "$repo/$source")" = "$(jq -r '.source_blobs.candidate_base' "$GITHUB_WORKSPACE/benchmarks/historical/a1-vitest.json")"
+          printf 'A1_REPO=%s\n' "$repo" >> "$GITHUB_ENV"
+          printf 'repo=%s\n' "$repo" > "$results/a1-repo-path.txt"
       - name: Build the pinned isolated worker
         run: docker build --pull --tag lumi-a1-vitest-worker --file benchmarks/sandbox/Dockerfile benchmarks/sandbox
       - name: Run the exact fixing test twice on each revision
@@ -101,9 +103,11 @@ jobs:
           set -euo pipefail
           root="$RUNNER_TEMP/lumi-a1-vitest"
           results="$RUNNER_TEMP/lumi-a1-results"
-          repository="$(jq -r '.repository' benchmarks/historical/a1-vitest.json)"
-          repo="$root/clones/$repository"
-          test -d "$repo/test/unit"
+          repo="${A1_REPO:?A1_REPO missing from setup step}"
+          if [ ! -d "$repo/test/unit" ]; then
+            printf 'A1 test directory missing: %s/test/unit\n' "$repo" >&2
+            exit 1
+          fi
           test_name="$(jq -r '.test_name' benchmarks/historical/a1-vitest.json)"
 
           run_one() {

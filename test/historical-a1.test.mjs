@@ -40,8 +40,10 @@ test('A1 worker uses the manifest checkout under a read-only container root', ()
   const workflow = readFileSync(resolve(lumiRoot, '.github/workflows/a1-vitest-label.yml'), 'utf8');
   const worker = readFileSync(resolve(lumiRoot, 'benchmarks/historical/a1-worker.sh'), 'utf8');
   assert.match(workflow, /repository="\$\(jq -r '\.repository' benchmarks\/historical\/a1-vitest\.json\)"/);
-  assert.match(workflow, /repo="\$root\/clones\/\$repository"/);
-  assert.match(workflow, /test -d "\$repo\/test\/unit"/);
+  assert.match(workflow, /repo="\$clones\/\$repository"/);
+  assert.ok(workflow.includes('printf \'A1_REPO=%s\\n\' "$repo" >> "$GITHUB_ENV"'));
+  assert.ok(workflow.includes('repo="${A1_REPO:?A1_REPO missing from setup step}"'));
+  assert.match(workflow, /A1 test directory missing:/);
   assert.match(workflow, /--workdir \//);
   assert.match(worker, /cd "\$A1_REPO\/test\/unit"/);
 });

@@ -16,6 +16,8 @@ The first hosted attempt, [run 52756493682](https://github.com/RunLumi/lumi-veri
 
 The second attempt, [run 52757964374](https://github.com/RunLumi/lumi-verify/actions/runs/52757964374), rebuilt A0 and built the worker image, but the worker path pointed to a nonexistent sibling instead of the checkout under `clones/`. It also did not execute the fixing test. The next run derives the path from the manifest and checks the directory before launch.
 
+The third attempt, [run 52759415700](https://github.com/RunLumi/lumi-verify/actions/runs/52759415700), rebuilt A0 and built the worker image, but the test-directory preflight failed before Docker or Vitest. The next run passes the validated checkout path through `GITHUB_ENV` and keeps the preflight diagnostic.
+
 ## Reproduce the export
 
 Use Node 22+ and Git on a trusted host. Supply local, complete clones under `CLONES_ROOT/owner/repository` with the commits in [inputs.json](inputs.json), including first parents. No checkout is needed. Start from the Lumi root.

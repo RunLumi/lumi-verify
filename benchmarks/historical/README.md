@@ -20,6 +20,8 @@ The third attempt, [run 52759415700](https://github.com/RunLumi/lumi-verify/acti
 
 The fourth attempt, [run 52760637053](https://github.com/RunLumi/lumi-verify/actions/runs/52760637053), reached the same missing CLI before test collection. The next run builds upstream packages inside the no-network worker, with the temporary clone writable and the pinned pnpm toolchain mounted read-only.
 
+The fifth attempt, [run 52762053668](https://github.com/RunLumi/lumi-verify/actions/runs/52762053668), built Vitest inside the worker and ran the fixing test twice on each revision. The unscoped command ran it in all three configured projects, so each report had three matching entries and the summarizer rejected the run. The A1 manifest now pins the canonical `threads` project for one target result per repetition.
+
 ## Reproduce the export
 
 Use Node 22+ and Git on a trusted host. Supply local, complete clones under `CLONES_ROOT/owner/repository` with the commits in [inputs.json](inputs.json), including first parents. No checkout is needed. Start from the Lumi root.

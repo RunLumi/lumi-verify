@@ -32,6 +32,7 @@ function run(revision, repetition, status) {
 test('A1 Vitest case is bound to the digest-checked A0 training export', () => {
   const result = validateA0Manifest(lumiRoot);
   assert.equal(result.case_id, 'vitest-dev/vitest#12284');
+  assert.equal(result.vitest_project, 'threads');
   assert.match(result.inputs_sha256, /^[0-9a-f]{64}$/);
   assert.match(result.cases_sha256, /^[0-9a-f]{64}$/);
 });
@@ -44,11 +45,13 @@ test('A1 worker uses the manifest checkout under a read-only container root', ()
   assert.ok(workflow.includes('printf \'A1_REPO=%s\\n\' "$repo" >> "$GITHUB_ENV"'));
   assert.ok(workflow.includes('repo="${A1_REPO:?A1_REPO missing from setup step}"'));
   assert.match(workflow, /--env A1_REPO=\/repo/);
+  assert.match(workflow, /--env A1_PROJECT="\$test_project"/);
   assert.match(workflow, /--mount "type=bind,src=\$repo,dst=\/repo"/);
   assert.match(workflow, /--mount "type=bind,src=\$pnpm_root,dst=\/pnpm,readonly"/);
   assert.match(workflow, /A1 test directory missing:/);
   assert.match(workflow, /--workdir \//);
   assert.match(worker, /pnpm --offline run build/);
+  assert.match(worker, /--project "\$A1_PROJECT"/);
   assert.match(worker, /cd "\$A1_REPO\/test\/unit"/);
 });
 

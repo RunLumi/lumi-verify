@@ -61,6 +61,7 @@ export function validateA0Manifest(lumiRoot) {
   assert(config.training_cases_sha256 === casesDigest, 'A1 case digest is stale');
   assert(config.case_id === 'vitest-dev/vitest#' + config.fix_pr, 'A1 case id does not match its PR');
   assert(config.repetitions_per_revision === 2, 'A1 requires two runs per revision');
+  assert(config.vitest_project === 'threads', 'A1 must use the pinned threads test project');
   assert(config.score_eligible === false, 'The published A0 seed must remain unscored');
 
   for (const path of [config.source_path, config.test_path]) {
@@ -90,6 +91,7 @@ export function validateA0Manifest(lumiRoot) {
     cases_sha256: casesDigest,
     test_file_sha256: config.test_file_sha256,
     test_patch_sha256: config.test_patch_sha256,
+    vitest_project: config.vitest_project,
   };
 }
 
@@ -229,6 +231,7 @@ export function summarizeA1Runs(lumiRoot, records, workerImageId, pnpmVersion) {
     fixed_merge: config.fixed_merge,
     test_path: config.test_path,
     test_name: config.test_name,
+    vitest_project: config.vitest_project,
     test_file_sha256: config.test_file_sha256,
     test_patch_sha256: config.test_patch_sha256,
     inputs_sha256,

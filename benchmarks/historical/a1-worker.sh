@@ -2,6 +2,7 @@
 set -eu
 
 : "${A1_REPO:?A1_REPO is required}"
+: "${A1_PROJECT:?A1_PROJECT is required}"
 : "${A1_REPETITION:?A1_REPETITION is required}"
 : "${A1_TEST_NAME:?A1_TEST_NAME is required}"
 : "${A1_REVISION:?A1_REVISION is required}"
@@ -20,6 +21,7 @@ cd "$A1_REPO/test/unit"
 
 set +e
 vitest run test/cli-test.test.ts \
+  --project "$A1_PROJECT" \
   -t "$A1_TEST_NAME" \
   --no-cache \
   --fsModuleCachePath=/tmp/lumi-a1-tmp/fs-cache \

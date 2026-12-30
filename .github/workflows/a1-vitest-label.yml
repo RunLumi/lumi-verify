@@ -109,6 +109,7 @@ jobs:
             exit 1
           fi
           test_name="$(jq -r '.test_name' benchmarks/historical/a1-vitest.json)"
+          test_project="$(jq -r '.vitest_project' benchmarks/historical/a1-vitest.json)"
 
           run_one() {
             local revision="$1"
@@ -133,6 +134,7 @@ jobs:
               --env PNPM_HOME=/pnpm/.bin \
               --env A1_REPO=/repo \
               --env A1_TEST_NAME="$test_name" \
+              --env A1_PROJECT="$test_project" \
               --env A1_REVISION="$revision" \
               --env A1_REPETITION="$repetition" \
               --mount "type=bind,src=$root,dst=$root,readonly" \

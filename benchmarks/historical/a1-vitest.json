@@ -15,6 +15,7 @@
   },
   "test_path": "test/unit/test/cli-test.test.ts",
   "test_name": "public parseCLI validates options and required arguments like the CLI",
+  "vitest_project": "threads",
   "test_blobs": {
     "candidate_base": "520be6ac87dd3ff06ab2ad86411d8b343e5177df",
     "fixed_merge": "2290d80d66bd70224502b588b7f11fc29f3f4f0d"

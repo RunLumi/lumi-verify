@@ -57,6 +57,36 @@ export function inspectPull(root,repository,number,{pr_base,pr_head,fixed_merge}
   return {parent,additions,deletions,files:files.sort()};
 }
 
+// One bounded object read per repository. Header records start with @ and
+// numstat records with a count. NUL framing keeps path contents out of headers.
+export function firstParentChanges(cwd,tip,limit){
+  if(!sha(tip)||!Number.isInteger(limit)||limit<1||limit>201)throw Error('Invalid history bounds');
+  const log=read(cwd,'log','--first-parent','--diff-merges=first-parent','--no-show-signature',
+    ...flags,'-'+limit,'--format=@%H %P%x09%ct%x09%s','--numstat','-z',tip,'--').toString();
+  const changes=[];
+  for(const record of log.split('\0')){
+    if(!record)continue;
+    if(record.startsWith('@')){
+      const header=/^@([a-f0-9]{40}) ([a-f0-9 ]+)\t(\d+)\t(.*)$/s.exec(record);
+      if(!header)throw Error('Missing parent or incomplete history');
+      const [,commit,parents,seconds,subject]=header;
+      const pr=Number(pullNumber(subject));
+      changes.push({commit,parent:parents.split(' ')[0],seconds:Number(seconds),
+        pr:Number.isSafeInteger(pr)&&pr>0?pr:null,subject,files:[],additions:0,deletions:0,unsupported:false});
+      continue;
+    }
+    const row=changes.at(-1);
+    const stat=/^\n?(\d+)\t(\d+)\t([^\t\n]+)$/.exec(record);
+    if(!stat||!validPath(stat[3])){row.unsupported=true; continue}
+    row.additions+=Number(stat[1]);
+    row.deletions+=Number(stat[2]);
+    row.files.push(stat[3]);
+  }
+  if(changes.length!==limit||changes[0].commit!==tip||changes.some((c,i)=>i&&c.commit!==changes[i-1].parent))
+    throw Error('Incomplete first-parent history');
+  return changes;
+}
+
 // Suggestions only. Confirm each actual merged PR and its exact merge SHA
 // with the hosting service before adding it to the reviewed input list.
 export function discover(cwd,tip){

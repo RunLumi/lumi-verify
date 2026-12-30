@@ -1,0 +1,176 @@
+name: A0 export repro and A1 Vitest label
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/a1-vitest-label
+    paths:
+      - .github/workflows/a1-vitest-label.yml
+      - benchmarks/historical/a1-vitest.json
+      - benchmarks/historical/a1-vitest.mjs
+      - benchmarks/historical/a1-worker.sh
+      - benchmarks/historical/inputs.json
+      - benchmarks/historical/training.json
+      - benchmarks/sandbox/Dockerfile
+      - test/historical-a1.test.mjs
+permissions:
+  contents: read
+concurrency:
+  group: a1-vitest-label-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  label:
+    name: "A0 export and Vitest #12284 fixing test"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          version: 11.29.0
+          run_install: false
+      - name: Rebuild the A0 export from exact upstream merge objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/lumi-a1-vitest"
+          clones="$root/clones"
+          results="$RUNNER_TEMP/lumi-a1-results"
+          mkdir -p "$root" "$clones" "$results"
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 GIT_LFS_SKIP_SMUDGE=1
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import {validateInputs} from "./benchmarks/historical/mine.mjs"; validateInputs(JSON.parse(readFileSync("benchmarks/historical/inputs.json", "utf8")))'
+          while IFS= read -r input; do
+            repository="$(printf '%s' "$input" | jq -r '.repository')"
+            fixed="$(printf '%s' "$input" | jq -r '.fixed')"
+            repo="$clones/$repository"
+            mkdir -p "$(dirname "$repo")"
+            git init --quiet "$repo"
+            git -C "$repo" remote add origin "https://github.com/$repository.git"
+            git -C "$repo" config remote.origin.promisor true
+            git -C "$repo" config remote.origin.partialclonefilter blob:limit=20000000
+            git -C "$repo" config extensions.partialClone origin
+            git -C "$repo" fetch --quiet --no-tags --depth=2 --filter=blob:limit=20000000 origin "$fixed"
+            test "$(git -C "$repo" rev-parse "$fixed^{commit}")" = "$fixed"
+            expected_base="$(jq -r --arg repository "$repository" --arg fixed "$fixed" '.cases[] | select(.provenance.repository == $repository and .revisions.fixed == $fixed) | .revisions.buggy_candidate' benchmarks/historical/training.json)"
+            test "$(git -C "$repo" rev-parse "$fixed^1")" = "$expected_base"
+          done < <(jq -c '.[]' benchmarks/historical/inputs.json)
+          GIT_NO_LAZY_FETCH=1 node benchmarks/historical/mine.mjs build "$clones" > "$results/training-rebuilt.json"
+          cmp benchmarks/historical/training.json "$results/training-rebuilt.json"
+          sha256sum "$results/training-rebuilt.json" > "$results/training-rebuilt.sha256"
+          printf 'exact-match\n' > "$results/a0-rebuild.status"
+
+          repository="$(jq -r '.repository' benchmarks/historical/a1-vitest.json)"
+          repo="$clones/$repository"
+          fixed="$(jq -r '.fixed_merge' benchmarks/historical/a1-vitest.json)"
+          git -C "$repo" checkout --quiet --detach "$fixed"
+          node benchmarks/historical/a1-vitest.mjs validate "$GITHUB_WORKSPACE" "$repo" "$results/upstream-validation.json"
+          if git -C "$repo" ls-tree -r --name-only "$fixed" | grep -E '(^|/)\.?pnpmfile\.(cjs|mjs|js)$'; then
+            echo "Refusing to install a repository with a pnpmfile hook on the host." >&2
+            exit 1
+          fi
+          if [ -f "$repo/.npmrc" ] && grep -Eiq 'pnpmfile|enable-pre-post-scripts=true' "$repo/.npmrc"; then
+            echo "Refusing a pnpm config that enables project code on the host." >&2
+            exit 1
+          fi
+          pnpm_version="$(pnpm --version)"
+          test "$pnpm_version" = "11.29.0"
+          printf '%s\n' "$pnpm_version" > "$results/pnpm-version.txt"
+          cd "$repo"
+          pnpm install --frozen-lockfile --ignore-scripts --store-dir "$root/pnpm-store" --reporter=append-only
+          test -x "$repo/test/unit/node_modules/.bin/vitest" || test -x "$repo/node_modules/.bin/vitest"
+          base="$(jq -r '.candidate_base' "$GITHUB_WORKSPACE/benchmarks/historical/a1-vitest.json")"
+          source="$(jq -r '.source_path' "$GITHUB_WORKSPACE/benchmarks/historical/a1-vitest.json")"
+          git -C "$repo" show "$base:$source" > "$root/cac-candidate-base.ts"
+          git -C "$repo" show "$fixed:$source" > "$root/cac-fixed-merge.ts"
+          cp "$root/cac-candidate-base.ts" "$repo/$source"
+          test "$(git -C "$repo" hash-object "$repo/$source")" = "$(jq -r '.source_blobs.candidate_base' "$GITHUB_WORKSPACE/benchmarks/historical/a1-vitest.json")"
+          printf 'A1_REPO=%s\n' "$repo" >> "$GITHUB_ENV"
+          printf 'repo=%s\n' "$repo" > "$results/a1-repo-path.txt"
+      - name: Build the pinned isolated worker
+        run: docker build --pull --tag lumi-a1-vitest-worker --file benchmarks/sandbox/Dockerfile benchmarks/sandbox
+      - name: Run the exact fixing test twice on each revision
+        id: replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/lumi-a1-vitest"
+          results="$RUNNER_TEMP/lumi-a1-results"
+          repo="${A1_REPO:?A1_REPO missing from setup step}"
+          if [ ! -d "$repo/test/unit" ]; then
+            printf 'A1 test directory missing: %s/test/unit\n' "$repo" >&2
+            exit 1
+          fi
+          test_name="$(jq -r '.test_name' benchmarks/historical/a1-vitest.json)"
+          test_project="$(jq -r '.vitest_project' benchmarks/historical/a1-vitest.json)"
+
+          run_one() {
+            local revision="$1"
+            local repetition="$2"
+            local directory="$results/$revision-$repetition"
+            local pnpm_root="$(dirname "$PNPM_HOME")"
+            mkdir -p "$directory"
+            test -x "$PNPM_HOME/pnpm"
+            set +e
+            docker run --rm \
+              --network none \
+              --read-only \
+              --tmpfs /tmp/lumi-a1-tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777 \
+              --pids-limit 64 \
+              --memory 768m \
+              --cpus 1 \
+              --cap-drop ALL \
+              --security-opt no-new-privileges=true \
+              --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp/lumi-a1-tmp \
+              --env TMPDIR=/tmp/lumi-a1-tmp \
+              --env PNPM_HOME=/pnpm/.bin \
+              --env A1_REPO=/repo \
+              --env A1_TEST_NAME="$test_name" \
+              --env A1_PROJECT="$test_project" \
+              --env A1_REVISION="$revision" \
+              --env A1_REPETITION="$repetition" \
+              --mount "type=bind,src=$root,dst=$root,readonly" \
+              --mount "type=bind,src=$repo,dst=/repo" \
+              --mount "type=bind,src=$pnpm_root,dst=/pnpm,readonly" \
+              --mount "type=bind,src=$directory,dst=/results" \
+              --mount "type=bind,src=$GITHUB_WORKSPACE/benchmarks/historical/a1-worker.sh,dst=/a1-worker.sh,readonly" \
+              --workdir / \
+              --entrypoint /bin/sh \
+              lumi-a1-vitest-worker \
+              /a1-worker.sh
+            container_status=$?
+            set -e
+            if [ "$container_status" -ne 0 ]; then
+              echo "isolated worker failed before recording $revision-$repetition" >&2
+              return 1
+            fi
+            test -s "$directory/report.json"
+            test -s "$directory/run.json"
+          }
+
+          run_one candidate_base 1
+          run_one candidate_base 2
+          source_path="$(jq -r '.source_path' benchmarks/historical/a1-vitest.json)"
+          cp "$root/cac-fixed-merge.ts" "$repo/$source_path"
+          test "$(git -C "$repo" hash-object "$repo/$source_path")" = "$(jq -r '.source_blobs.fixed_merge' benchmarks/historical/a1-vitest.json)"
+          run_one fixed_merge 1
+          run_one fixed_merge 2
+          image_id="$(docker image inspect --format '{{.Id}}' lumi-a1-vitest-worker)"
+          node benchmarks/historical/a1-vitest.mjs summarize "$GITHUB_WORKSPACE" "$results" "$image_id" "$results/summary.json"
+          cat "$results/summary.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain digest-bound A1 output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumi-a1-vitest-12284-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lumi-a1-results
+          if-no-files-found: warn
+          retention-days: 14

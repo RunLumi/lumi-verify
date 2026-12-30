@@ -9,10 +9,31 @@ import {hash} from '../src/git.mjs';
 
 const read=name=>JSON.parse(readFileSync(new URL('../benchmarks/historical/'+name+'.json',import.meta.url)));
 test('published fix records are training only and byte-bound to reviewed inputs',()=>{
-  const inputs=read('inputs'),report=read('training');
+  const inputs=read('inputs'),report=read('training'),review=read('review.a0');
   validateInputs(inputs);
   assert.equal(report.inputs_sha256,hash(JSON.stringify(inputs)));
   assert.equal(report.cases_sha256,hash(JSON.stringify(report.cases)));
+  assert.equal(review.training_inputs_sha256,report.inputs_sha256);
+  assert.equal(review.training_cases_sha256,report.cases_sha256);
+  assert.equal(review.fix_pr_metadata_verified,inputs.length);
+  assert.equal(review.candidate_parent_links_verified,inputs.length);
+  assert.equal(review.original_introducing_changes_verified,0);
+  assert.equal(review.cases.length,inputs.length);
+  for(const [i,c] of review.cases.entries()){
+    assert.equal(c.repository,inputs[i].repository);
+    assert.equal(c.fix_pr,inputs[i].fix_pr);
+    assert.equal(c.pr_head,inputs[i].pr_head);
+    assert.equal(c.fixed_merge,inputs[i].fixed);
+    assert.equal(c.merged_at,inputs[i].merged_at);
+    assert.equal(c.candidate_base,report.cases[i].revisions.buggy_candidate);
+    assert.equal(c.verification.state,'MERGED');
+    assert.equal(c.verification.head_matches_inputs,true);
+    assert.equal(c.verification.merge_matches_inputs,true);
+    assert.equal(c.verification.merged_at_matches_inputs,true);
+    assert.equal(c.verification.fixed_first_parent_matches_candidate_base,true);
+    assert.ok(['success','partial','not-observed'].includes(c.fix_pr_head_test_ci.status));
+    assert.equal(c.eligible_for_scoring,false);
+  }
   assert.deepEqual(report.cases.map(c=>inputs.find(i=>i.fixed===c.revisions.fixed)),inputs);
   assert.ok(new Set(inputs.map(i=>i.repository.toLowerCase())).size>=10);
   for(const [i,c] of report.cases.entries()){

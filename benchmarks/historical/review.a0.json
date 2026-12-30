@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "reviewed_at": "2026-12-30",
+  "source": "gh pr view, gh api git commits and Actions run metadata",
+  "training_inputs_sha256": "3606181dc3e086e6e88d04ce24a360d8f1c8fb1a527a293eba931b11d9b769d0",
+  "training_cases_sha256": "07a1031c7247d349980bcd23d3c9346e9405abcaf2c3a660d6a49551593a31a2",
+  "fix_pr_metadata_verified": 11,
+  "candidate_parent_links_verified": 11,
+  "original_introducing_changes_verified": 0,
+  "cases": [
+    {
+      "repository": "TanStack/query",
+      "fix_pr": 12926,
+      "fix_pr_url": "https://github.com/TanStack/query/pull/12926",
+      "pr_head": "d5bbc4f6bfd7935142d1c0faf947b69f59d9fced",
+      "fixed_merge": "c8678f38d853c34836639710d62613cdefc8bc77",
+      "merged_at": "2026-12-28T10:08:55Z",
+      "candidate_base": "9d9909666f9da3b25e944b85fac9c3d2d9255546",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [
+        "#12862"
+      ],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 52166547997,
+            "name": "GitHub Actions Security Analysis",
+            "conclusion": "success",
+            "url": "https://github.com/TanStack/query/actions/runs/52166547997"
+          },
+          {
+            "id": 52166547983,
+            "name": "autofix.ci",
+            "conclusion": "success",
+            "url": "https://github.com/TanStack/query/actions/runs/52166547983"
+          },
+          {
+            "id": 52166547987,
+            "name": "Release",
+            "conclusion": "success",
+            "url": "https://github.com/TanStack/query/actions/runs/52166547987"
+          }
+        ],
+        "test_evidence": "not-observed",
+        "note": "No test workflow was present on this push; the PR head has a successful Test check."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "success",
+        "note": "The PR head has a successful Test check; CodeRabbit was cancelled."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "colinhacks/zod",
+      "fix_pr": 6849,
+      "fix_pr_url": "https://github.com/colinhacks/zod/pull/6849",
+      "pr_head": "0f237159725efe6d736d0f16e73d64224595398b",
+      "fixed_merge": "80ebcbb5ca662712a500bfbe111cf3ef17fc8ff9",
+      "merged_at": "2026-12-19T21:59:13Z",
+      "candidate_base": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 49434551050,
+            "name": "test",
+            "conclusion": "success",
+            "url": "https://github.com/colinhacks/zod/actions/runs/49434551050"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The test workflow completed successfully on the exact candidate commit."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "success",
+        "note": "Three TypeScript test checks and lint checks succeeded."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "faker-js/faker",
+      "fix_pr": 4365,
+      "fix_pr_url": "https://github.com/faker-js/faker/pull/4365",
+      "pr_head": "5c7a49a43b57ee58223f5da1cdebedc3673dc843",
+      "fixed_merge": "c9a7d0021b247a4f54947a9cb849eb7e202f163a",
+      "merged_at": "2026-12-22T13:08:38Z",
+      "candidate_base": "f52e20d31183852670af79ca68918eedf516a4f8",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 50884889626,
+            "name": "CI",
+            "conclusion": "success",
+            "url": "https://github.com/faker-js/faker/actions/runs/50884889626"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The CI run completed its Node 22/24/26 unit matrix across Ubuntu, macOS and Windows."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "success",
+        "note": "The PR head Node/OS unit matrix and lint/type/e2e checks succeeded."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "h3js/h3",
+      "fix_pr": 1740,
+      "fix_pr_url": "https://github.com/h3js/h3/pull/1740",
+      "pr_head": "9e93af186d9702c94a3235da52f98b352a68934d",
+      "fixed_merge": "3d0a43c09327ae8bd3f289b8e23d642c411efefc",
+      "merged_at": "2026-12-18T23:09:50Z",
+      "candidate_base": "bb281043873c6e4ab345c6dc9d19f8e18c6ffd24",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 50407840729,
+            "name": "ci",
+            "conclusion": "success",
+            "url": "https://github.com/h3js/h3/actions/runs/50407840729"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The exact candidate commit CI run had a successful tests job."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "not-observed",
+        "note": "The PR head rollup showed CodeRabbit and Socket checks, but no test check."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "immerjs/immer",
+      "fix_pr": 1354,
+      "fix_pr_url": "https://github.com/immerjs/immer/pull/1354",
+      "pr_head": "473407155f4e8609bd6cfdafb66e96d272cb811c",
+      "fixed_merge": "1d7a9ad7eeb4b4d2c6d3dcb872a3426f174194ac",
+      "merged_at": "2026-12-22T15:36:38Z",
+      "candidate_base": "7372e9ecf3e10b0d62efa0474db9418a9e45de69",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 51092960716,
+            "name": "Test",
+            "conclusion": "success",
+            "url": "https://github.com/immerjs/immer/actions/runs/51092960716"
+          }
+        ],
+        "test_evidence": "not-observed",
+        "note": "The run named Test contained a successful build job only; no test job was returned."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "not-observed",
+        "note": "The PR head rollup showed build only; no test check."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "nodejs/undici",
+      "fix_pr": 6381,
+      "fix_pr_url": "https://github.com/nodejs/undici/pull/6381",
+      "pr_head": "5eb4a56472eadfb99dfa9dec1b6ef5c14bf9de39",
+      "fixed_merge": "e5cacdd15b48b7d5944eced515221cdb87dfde20",
+      "merged_at": "2026-12-16T13:46:38Z",
+      "candidate_base": "da952bb5559342b4f340dbe42d9108096777103f",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [
+        "#2650",
+        "#6275",
+        "#6276"
+      ],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 49792285685,
+            "name": "CI",
+            "conclusion": "success",
+            "url": "https://github.com/nodejs/undici/actions/runs/49792285685"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The exact candidate commit CI run completed its Node 22/24/25/26 test matrix successfully."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "partial",
+        "note": "Node 22/24/25 test checks passed; one Node 26 macOS job was cancelled."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "pmndrs/zustand",
+      "fix_pr": 3583,
+      "fix_pr_url": "https://github.com/pmndrs/zustand/pull/3583",
+      "pr_head": "1e885155b0b91da4bd09cf6b30d6b3459f4f99c8",
+      "fixed_merge": "e33b194cb216f400bd5a54f8e428103d449b1c64",
+      "merged_at": "2026-11-06T12:19:20Z",
+      "candidate_base": "382d29c485e67018c06e75ec7235130d0968522c",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [
+        "#3577"
+      ],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 39722097847,
+            "name": "Test",
+            "conclusion": "success",
+            "url": "https://github.com/pmndrs/zustand/actions/runs/39722097847"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The exact candidate commit Test workflow completed successfully."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "success",
+        "note": "Test, multiple-version and multiple-build checks succeeded."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "sveltejs/svelte",
+      "fix_pr": 20035,
+      "fix_pr_url": "https://github.com/sveltejs/svelte/pull/20035",
+      "pr_head": "b10727fef05dc27e962c737587c57e35616d7a6e",
+      "fixed_merge": "90d4772c9809476eda1daa6a22a19c9d1d471c30",
+      "merged_at": "2026-12-27T12:06:53Z",
+      "candidate_base": "92c71b8e84e5b08eef2f587254258944ab7f0a8b",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [
+        "#6816"
+      ],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 52035385360,
+            "name": "CI",
+            "conclusion": "success",
+            "url": "https://github.com/sveltejs/svelte/actions/runs/52035385360"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The exact candidate commit CI run completed its unit-test matrix across Node 20/22/24 and OS runners."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "not-observed",
+        "note": "The PR head rollup showed Vercel security reviews and a skipped ecosystem check, but no test check."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "vitejs/vite",
+      "fix_pr": 24589,
+      "fix_pr_url": "https://github.com/vitejs/vite/pull/24589",
+      "pr_head": "550cfb1e14ab1949e0b8a406561f8759b920cea4",
+      "fixed_merge": "4ad9d1814565a4238e6d4096c097e224074b86a1",
+      "merged_at": "2026-12-24T02:43:44Z",
+      "candidate_base": "46e06b19a2c4052e51b7a40f60644c0a1e2eccda",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 51303001107,
+            "name": "CI",
+            "conclusion": "success",
+            "url": "https://github.com/vitejs/vite/actions/runs/51303001107"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The exact candidate commit CI run completed Build and Test jobs on its Node matrix."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "success",
+        "note": "Build and Test checks succeeded on the reported Node/OS matrix."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "vitest-dev/vitest",
+      "fix_pr": 12284,
+      "fix_pr_url": "https://github.com/vitest-dev/vitest/pull/12284",
+      "pr_head": "19aea591c447f2bf3b957ab0496065a743521fb0",
+      "fixed_merge": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+      "merged_at": "2026-12-16T09:31:29Z",
+      "candidate_base": "47e2eb18524ee3e14b0422c7b9765e07a3af607b",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [
+        "#12252"
+      ],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 49764661499,
+            "name": "CI",
+            "conclusion": "cancelled",
+            "url": "https://github.com/vitest-dev/vitest/actions/runs/49764661499"
+          }
+        ],
+        "test_evidence": "unknown",
+        "note": "The exact candidate commit CI run was cancelled before tests completed."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "success",
+        "note": "Unit, e2e and coverage checks passed on the PR head; the merge-parent push CI was cancelled."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    },
+    {
+      "repository": "vuejs/core",
+      "fix_pr": 16871,
+      "fix_pr_url": "https://github.com/vuejs/core/pull/16871",
+      "pr_head": "415d51488013911a0eb4f2d17fc674b7d5f209c2",
+      "fixed_merge": "79fb253e7fc416c8d38f2473cec57aa9527a74df",
+      "merged_at": "2026-12-28T00:40:18Z",
+      "candidate_base": "2f58b13776679d67f1de87f45e148d72ea73ef9e",
+      "verification": {
+        "state": "MERGED",
+        "head_matches_inputs": true,
+        "merge_matches_inputs": true,
+        "merged_at_matches_inputs": true,
+        "fixed_first_parent_matches_candidate_base": true
+      },
+      "reported_issue_refs": [
+        "#14296"
+      ],
+      "candidate_push_ci": {
+        "workflow_runs": [
+          {
+            "id": 51871603269,
+            "name": "ci",
+            "conclusion": "success",
+            "url": "https://github.com/vuejs/core/actions/runs/51871603269"
+          }
+        ],
+        "test_evidence": "success",
+        "note": "The exact candidate commit CI run completed unit, e2e and lint/type test jobs."
+      },
+      "fix_pr_head_test_ci": {
+        "status": "success",
+        "note": "Unit, e2e and lint/type checks succeeded."
+      },
+      "introducing_change_or_revert": "not-verified",
+      "eligible_for_scoring": false
+    }
+  ],
+  "limits": [
+    "Successful CI on a candidate commit does not itself establish that the mined fixing test fails there.",
+    "Fix-head CI is distinct from ordinary CI on the candidate base.",
+    "Original introducing PRs or reverts have not been established for these cases.",
+    "All cases remain training-only; no score or incremental product catch is claimed."
+  ]
+}

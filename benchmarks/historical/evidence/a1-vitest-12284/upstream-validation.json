@@ -1,0 +1,25 @@
+{
+  "case_id": "vitest-dev/vitest#12284",
+  "inputs_sha256": "3606181dc3e086e6e88d04ce24a360d8f1c8fb1a527a293eba931b11d9b769d0",
+  "cases_sha256": "07a1031c7247d349980bcd23d3c9346e9405abcaf2c3a660d6a49551593a31a2",
+  "candidate_base": "47e2eb18524ee3e14b0422c7b9765e07a3af607b",
+  "fixed_merge": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+  "first_parent": "47e2eb18524ee3e14b0422c7b9765e07a3af607b",
+  "changed_paths": [
+    "packages/vitest/src/node/cli/cac.ts",
+    "test/unit/test/cli-test.test.ts"
+  ],
+  "blobs": {
+    "candidate_source": "8691a9211445cfa4fb71ae4a6a8185b869395269",
+    "fixed_source": "1a2b2e9130e77932cb7961c9d580342734a3a4c7",
+    "candidate_test": "520be6ac87dd3ff06ab2ad86411d8b343e5177df",
+    "fixed_test": "2290d80d66bd70224502b588b7f11fc29f3f4f0d",
+    "candidate_lock": "33408c81fa96c3c48d226009bf4518d9b41e2fc6",
+    "fixed_lock": "33408c81fa96c3c48d226009bf4518d9b41e2fc6"
+  },
+  "test_file_sha256": "fad878c46b9c93b98072c3578ec66d3a755f73ac914fc7759aeef3e8ca5e84b3",
+  "test_patch_sha256": "47aca3a8ab89146fa1100d410e946093c78262128d976e9b6086f73c047ab107",
+  "pnpm_lock_sha256": "4596f8fbbf1fe404c5fa5aa200db20dff1b8f29035ce28b996045094abc59e43",
+  "pnpm_version": "pnpm@11.29.0",
+  "node_range": "^22.12.0 || ^24.0.0 || >=26.0.0"
+}

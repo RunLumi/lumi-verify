@@ -1,6 +1,28 @@
 # A0 · Mining public regression tests
 
-**11 merged fixes, 12 test files, zero independently reproduced defects.** The [training manifest](training.json) records candidate pairs. Only Git objects and public PR metadata were read. No upstream code ran. Every published case is training-only. No benchmark score, clean controls or original CI result is implied.
+**11 merged fixes, 12 test files, one training-only replay, zero independently adjudicated defects.** The [training manifest](training.json) records candidate pairs. Only Git objects and public PR metadata were read during A0 mining. Every published case is training-only. No benchmark score or clean controls are claimed. Candidate-base CI evidence and unknowns are listed in the [A0 review](review.a0.json).
+
+## Upstream metadata recheck · 2026-12-30
+
+`[review.a0.json](review.a0.json)` records a `gh` recheck of all 11 fixing PRs. For every row, the PR is merged and its head SHA, merge SHA, merge time and merge first parent match `inputs.json` and `training.json`. The candidate first parent is therefore bound to the exact merged fix object.
+
+The candidate-base push history contains completed test CI for eight cases. TanStack Query has no test workflow on that candidate commit; Immer's successful run contained a build job but no test job; Vitest's candidate-base CI run was cancelled before tests completed. Those three baseline results remain unknown. Fix-PR head checks are recorded separately; they do not stand in for baseline CI. The original bug-introducing PR or revert is still unverified for all 11 cases.
+
+## A1 · Vitest seed label check
+
+The [A1 case manifest](a1-vitest.json) binds the Vitest fixing test to the A0 export digests, merge parent, fixed merge, source/test blob IDs, lockfile and `threads` project. The [isolated workflow](../../.github/workflows/a1-vitest-label.yml) rebuilds the 11-repository A0 export from exact Git objects and byte-compares it with `training.json`. It builds upstream packages inside the no-network worker, then runs the one fixing test twice on the candidate base and twice on the fixed merge. The successful [A1 review](review.a1.json) and retained raw reports bind every result to exact hashes. This is one training-only case; Vitest's original candidate-base CI was cancelled, so the result cannot establish an incremental catch over green CI.
+
+The first hosted attempt, [run 52756493682](https://github.com/RunLumi/lumi-verify/actions/runs/52756493682), rebuilt A0 byte for byte and validated the Vitest pair, but Docker could not start the read-only worker because it tried to create the repository path as the container working directory. The worker now starts at `/` and changes to its mounted test directory itself. The attempt did not execute the fixing test and supplies no A1 label.
+
+The second attempt, [run 52757964374](https://github.com/RunLumi/lumi-verify/actions/runs/52757964374), rebuilt A0 and built the worker image, but the worker path pointed to a nonexistent sibling instead of the checkout under `clones/`. It also did not execute the fixing test. The next run derives the path from the manifest and checks the directory before launch.
+
+The third attempt, [run 52759415700](https://github.com/RunLumi/lumi-verify/actions/runs/52759415700), rebuilt A0 and built the worker image; the worker started but could not load `packages/vitest/dist/cli.js`, which was absent because host installation used `--ignore-scripts`. The target test did not run.
+
+The fourth attempt, [run 52760637053](https://github.com/RunLumi/lumi-verify/actions/runs/52760637053), reached the same missing CLI before test collection. The next run builds upstream packages inside the no-network worker, with the temporary clone writable and the pinned pnpm toolchain mounted read-only.
+
+The fifth attempt, [run 52762053668](https://github.com/RunLumi/lumi-verify/actions/runs/52762053668), built Vitest inside the worker and ran the fixing test twice on each revision. The unscoped command ran it in all three configured projects, so each report had three matching entries and the summarizer rejected the run. The A1 manifest now pins the canonical `threads` project for one target result per repetition.
+
+The accepted run, [52763388369](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369), rebuilt A0 byte for byte and reported `failed, failed` on candidate `47e2eb1` and `passed, passed` on fix `dd1caa8`. It used Node 22.14.0, pnpm 11.29.0, no network during tests and no worker secrets. The run artifact is [18246301620](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369/artifacts/18246301620); the committed [A1 evidence](review.a1.json) preserves its summary, report hashes and raw reports. The baseline CI is still unknown, so this is not an incremental catch or a score.
 
 ## Reproduce the export
 

@@ -5,12 +5,13 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
+import {gitText} from '../integration-tests/git-fixture.mjs';
 import {recover,interpret,behavior} from '../src/behavior.mjs';
 import {hash} from '../src/git.mjs';
 
 test('read-only CLI finds removed tests and retains new tests without touching the checkout',()=>{
   const cwd=mkdtempSync(join(tmpdir(),'lumi-behavior-'));
-  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'});
+  const git=(...args)=>gitText(cwd,...args);
   try{
     git('init','-q');
     git('config','core.autocrlf','false');
@@ -32,6 +33,51 @@ test('read-only CLI finds removed tests and retains new tests without touching t
     assert.deepEqual(out.candidates,[{path:'src/a.test.ts',names:['old behavior'],restoredSha256:hash(removed+kept+added)}]);
     assert.equal(git('status','--porcelain'),'');
   }finally{rmSync(cwd,{recursive:true,force:true});}
+});
+
+test('Git fixtures ignore the outer repository context inherited from a pre-push hook',()=>{
+  const outer=mkdtempSync(join(tmpdir(),'lumi-hook-outer-'));
+  const inner=mkdtempSync(join(tmpdir(),'lumi-hook-inner-'));
+  try{
+    const outerGit=(...args)=>gitText(outer,...args);
+    outerGit('init','-q','-b','main','--template=');
+    outerGit('config','user.name','Outer fixture');
+    outerGit('config','user.email','outer@example.invalid');
+    writeFileSync(join(outer,'owned.txt'),'outer\n');
+    outerGit('add','.');
+    outerGit('commit','-qm','outer fixture');
+    const outerHead=outerGit('rev-parse','HEAD');
+    const helper=new URL('../integration-tests/git-fixture.mjs',import.meta.url).href;
+    const child=`
+      import {mkdirSync,writeFileSync} from 'node:fs';
+      import {join} from 'node:path';
+      import {gitText} from ${JSON.stringify(helper)};
+      const cwd=${JSON.stringify(inner)};
+      gitText(cwd,'init','-q','-b','main','--template=');
+      gitText(cwd,'config','user.name','Inner fixture');
+      gitText(cwd,'config','user.email','inner@example.invalid');
+      mkdirSync(join(cwd,'src'),{recursive:true});
+      writeFileSync(join(cwd,'src','a.test.ts'),"test('fixture',()=>{})\\n");
+      gitText(cwd,'add','.');
+      gitText(cwd,'commit','-qm','fixture');
+      console.log(gitText(cwd,'rev-parse','HEAD'));
+    `;
+    const env={
+      ...process.env,
+      GIT_DIR:join(outer,'.git'),
+      GIT_WORK_TREE:outer,
+      GIT_INDEX_FILE:join(outer,'.git','index'),
+      GIT_PREFIX:'src/',
+    };
+    const innerHead=execFileSync(process.execPath,['--input-type=module','-e',child],{cwd:inner,env,encoding:'utf8'}).trim();
+    assert.match(innerHead,/^[0-9a-f]{40}$/);
+    assert.equal(outerGit('rev-parse','HEAD'),outerHead);
+    assert.equal(outerGit('status','--porcelain'),'');
+    assert.equal(gitText(inner,'log','-1','--format=%s'),'fixture');
+  }finally{
+    rmSync(outer,{recursive:true,force:true});
+    rmSync(inner,{recursive:true,force:true});
+  }
 });
 test('recovery only reinserts deletion hunks and handles multiple offsets',()=>{
   const diff="@@ -1 +0,0 @@\n-it('a',f)\n@@ -3 +1,0 @@\n-test('b',g)\n";

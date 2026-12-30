@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "milestone": "A2",
+  "status": "candidate-pair-screened-not-frozen",
+  "score_eligible": false,
+  "lumi_outputs_observed": false,
+  "target": {
+    "repository": "vuejs/core",
+    "fix_pr": 16885,
+    "fix_pr_url": "https://github.com/vuejs/core/pull/16885",
+    "merged_at": "2026-12-30T00:27:15Z",
+    "pr_base": "79fb253e7fc416c8d38f2473cec57aa9527a74df",
+    "pr_head": "c78fc5cc54018a976864fb1044662193550299a5",
+    "fixed_merge": "30c0f8b386a6733a57eccaa08596bdb5ac5c4897",
+    "source_path": "packages/compiler-sfc/src/script/definePropsDestructure.ts",
+    "test_path": "packages/compiler-sfc/__tests__/compileScript/definePropsDestructure.spec.ts",
+    "changed_files": 3,
+    "changed_lines": 95,
+    "expected_behavior": "A destructured prop referenced in a function parameter default resolves to the prop even when the function body declares a local with the same name.",
+    "ground_truth": "Fix PR description, explicit expected/actual compiled output, and new regression tests.",
+    "candidate_base_ci": {
+      "status": "same-tree-success",
+      "base_sha": "79fb253e7fc416c8d38f2473cec57aa9527a74df",
+      "tested_sha": "415d51488013911a0eb4f2d17fc674b7d5f209c2",
+      "tree_sha": "75ac64e3078988d829f46f21992e020e3beaf74d",
+      "test_run_id": 52059363868,
+      "url": "https://github.com/vuejs/core/actions/runs/52059363868",
+      "note": "PR #16871 head has the same tree as this base; its unit, e2e, type/lint and Windows checks passed. No separate run on the merge-commit SHA was found."
+    },
+    "fix_head_ci": {
+      "status": "success",
+      "run_id": 52213394236,
+      "url": "https://github.com/vuejs/core/actions/runs/52213394236",
+      "note": "Unit, e2e, type/lint, Windows and release checks passed."
+    },
+    "a1_replay": "not-run"
+  },
+  "match_rules": {
+    "same_repository_and_runtime": true,
+    "runtime_source_and_tests_required": true,
+    "comparable_subsystem_required": true,
+    "changed_file_difference_max": 1,
+    "changed_line_ratio_max": "2:1",
+    "clean_label_requires_independent_review": true,
+    "lumi_outputs_observed_for_controls": false,
+    "holdout_status": "not-frozen"
+  },
+  "controls": [
+    {
+      "pr": 16871,
+      "url": "https://github.com/vuejs/core/pull/16871",
+      "merged_at": "2026-12-28T00:40:18Z",
+      "pr_base": "2f58b13776679d67f1de87f45e148d72ea73ef9e",
+      "pr_head": "415d51488013911a0eb4f2d17fc674b7d5f209c2",
+      "fixed_merge": "79fb253e7fc416c8d38f2473cec57aa9527a74df",
+      "source_path": "packages/compiler-sfc/src/script/definePropsDestructure.ts",
+      "test_path": "packages/compiler-sfc/__tests__/compileScript/definePropsDestructure.spec.ts",
+      "changed_files": 3,
+      "changed_lines": 64,
+      "head_ci": {
+        "status": "success",
+        "run_id": 52059363868,
+        "url": "https://github.com/vuejs/core/actions/runs/52059363868"
+      },
+      "independent_review": {
+        "reviewer": "Codex, not the upstream PR author",
+        "label": "provisional-presumed-clean",
+        "assessment": "The change keeps loop-body bindings out of loop headers and adds coverage for for-of, for-in and traditional loops. No introduced regression was found in the reviewed diff or reported CI.",
+        "scope_caveat": "PR #16885 is a follow-up in the same scope-transform family; treat correlation explicitly when freezing."
+      },
+      "match": "Same repository, source file, test file, file count and runtime; 64 lines versus target 95; merged two days earlier."
+    },
+    {
+      "pr": 16195,
+      "url": "https://github.com/vuejs/core/pull/16195",
+      "merged_at": "2026-12-02T08:05:35Z",
+      "pr_base": "8b479a89445868d474f17e2d837765e7c9ece5e4",
+      "pr_head": "9778b49189a930097df2c6761b88c7448dfb7276",
+      "fixed_merge": "9e36d73760459d54bb318042cd8d6d059865bdad",
+      "source_path": "packages/compiler-sfc/src/script/definePropsDestructure.ts",
+      "test_path": "packages/compiler-sfc/__tests__/compileScript/definePropsDestructure.spec.ts",
+      "changed_files": 2,
+      "changed_lines": 115,
+      "head_ci": {
+        "status": "success",
+        "run_id": 42548083647,
+        "url": "https://github.com/vuejs/core/actions/runs/42548083647"
+      },
+      "base_ci": "unknown",
+      "independent_review": {
+        "reviewer": "Codex, not the upstream PR author",
+        "label": "provisional-presumed-clean",
+        "assessment": "The tests exercise named function/class-expression scope behavior and decorators. No introduced regression was found in the reviewed diff or reported PR-head CI.",
+        "scope_caveat": "Merged 28 days earlier; exact base CI was not found."
+      },
+      "match": "Same repository, source file, test file and runtime; two files versus target three; 115 lines versus target 95."
+    }
+  ],
+  "cohort": {
+    "training_repository": "vuejs/core",
+    "heldout_repositories": [],
+    "frozen": false,
+    "reason": "This is a candidate training defect with two provisional controls. The follow-up relationship, older control baseline and separate held-out custody remain unresolved."
+  },
+  "next_action": "Adjudicate control independence and the 28-day date match, locate base CI for PR #16195 if possible, then freeze this training pair by digest. Keep the target unscored until its isolated A1 test runs and a separate held-out project is frozen in custody."
+}

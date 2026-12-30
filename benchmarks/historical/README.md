@@ -28,6 +28,8 @@ The accepted run, [52763388369](https://github.com/RunLumi/lumi-verify/actions/r
 
 The first control screen is [Zod PR #6849](a2-screen-zod-6849.json). Its candidate-base test CI and fix-head tests are green. PRs #6823 and #6848 are provisional controls by file/line/date shape and independent source review. PR #6848 is comparable only if the broad Zod v4 core-parse subsystem is accepted. No Lumi output has been shown to either candidate. No pair is frozen, no held-out project is in separate custody, and A2 remains open.
 
+The [Vue #16885 screen](a2-screen-vue-16885.json) records two same-module source/test controls. PR #16871 is a related follow-up; PR #16195 is older and its exact base CI is unknown. The target base tree matches the passing PR #16871 head tree. No A1 replay or held-out project is frozen, so this pair remains a training candidate only.
+
 ## Reproduce the export
 
 Use Node 22+ and Git on a trusted host. Supply local, complete clones under `CLONES_ROOT/owner/repository` with the commits in [inputs.json](inputs.json), including first parents. No checkout is needed. Start from the Lumi root.

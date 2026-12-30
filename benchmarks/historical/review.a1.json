@@ -85,30 +85,32 @@
   },
   "evidence_file_sha256": {
     "evidence/a1-vitest-12284/a0-rebuild.status": "624bd4249bb15f8bb68da4298b1f1f36d8255fc526b1640e5ecc86d376ea7714",
-    "evidence/a1-vitest-12284/candidate_base-1/build.log": "a97ced27aada3db625d0a93c33ac6c7396b97b3f6620eab9eb9bf63c3643ff5e",
     "evidence/a1-vitest-12284/candidate_base-1/report.json": "637428a230b5537344ef0130e0d1e72e34358f2ed94841994da9adaf826d6ea7",
     "evidence/a1-vitest-12284/candidate_base-1/run.json": "edefd864887650d0b44292d3eeba0ad6196a6c86934ad19aacc8f76f5334326f",
-    "evidence/a1-vitest-12284/candidate_base-1/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b",
     "evidence/a1-vitest-12284/candidate_base-1/worker-git-version.txt": "469b1acf8275955250bdef50b4190688e8e36453cfcb29816ae6dcfb31097039",
     "evidence/a1-vitest-12284/candidate_base-1/worker-node-version.txt": "7703fd79909af9b17df6395137bee2b07c3f3b27b6e96e18c909f433cce84f19",
     "evidence/a1-vitest-12284/candidate_base-2/report.json": "409b3b34e97cae291799f71f5ae4dbd8613b04340ad3f7f31a3add6e83f7550a",
     "evidence/a1-vitest-12284/candidate_base-2/run.json": "aa08667c3655ed1d3a9e72423ae7d8ea80dd4f7a2eb4ec518d16d1f863d2f2de",
-    "evidence/a1-vitest-12284/candidate_base-2/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b",
     "evidence/a1-vitest-12284/candidate_base-2/worker-git-version.txt": "469b1acf8275955250bdef50b4190688e8e36453cfcb29816ae6dcfb31097039",
     "evidence/a1-vitest-12284/candidate_base-2/worker-node-version.txt": "7703fd79909af9b17df6395137bee2b07c3f3b27b6e96e18c909f433cce84f19",
-    "evidence/a1-vitest-12284/fixed_merge-1/build.log": "7249cede94deb8bfb5babf8b8d30ca02a82f9fa511576a3122a8608da0f3f000",
     "evidence/a1-vitest-12284/fixed_merge-1/report.json": "8a503690361d989daff8d70fe5f78ee0242dc515d0966142f3529927ef4d4722",
     "evidence/a1-vitest-12284/fixed_merge-1/run.json": "ece99f16560232308e51c280321b2db75c45ee4e0ec026587f5225baa65c6b80",
-    "evidence/a1-vitest-12284/fixed_merge-1/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b",
     "evidence/a1-vitest-12284/fixed_merge-1/worker-git-version.txt": "469b1acf8275955250bdef50b4190688e8e36453cfcb29816ae6dcfb31097039",
     "evidence/a1-vitest-12284/fixed_merge-1/worker-node-version.txt": "7703fd79909af9b17df6395137bee2b07c3f3b27b6e96e18c909f433cce84f19",
     "evidence/a1-vitest-12284/fixed_merge-2/report.json": "6177673cdc0b9f6309ace0a362d9208edfa1c4f20fd5acb64ebd55571f0d63e2",
     "evidence/a1-vitest-12284/fixed_merge-2/run.json": "ff42c85b24962ae18d00a67d5d2e7950a9578e6a94f531a3b120a4b28d5c868e",
-    "evidence/a1-vitest-12284/fixed_merge-2/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b",
     "evidence/a1-vitest-12284/fixed_merge-2/worker-git-version.txt": "469b1acf8275955250bdef50b4190688e8e36453cfcb29816ae6dcfb31097039",
     "evidence/a1-vitest-12284/fixed_merge-2/worker-node-version.txt": "7703fd79909af9b17df6395137bee2b07c3f3b27b6e96e18c909f433cce84f19",
     "evidence/a1-vitest-12284/pnpm-version.txt": "27a4ecef0c1b237dac4212d418f1e573c251d75e20418983ebd13eb2b20be8bc",
     "evidence/a1-vitest-12284/summary.json": "864997ec13a7a1787cfec7cda18dbd1df4925a67ffefeb36969136828017619d",
     "evidence/a1-vitest-12284/upstream-validation.json": "be93a20753cecc5bc37083c52e5b6a83e72f561d562560c848fb0c07ceda2ecf"
+  },
+  "workflow_artifact_log_sha256": {
+    "evidence/a1-vitest-12284/candidate_base-1/build.log": "a97ced27aada3db625d0a93c33ac6c7396b97b3f6620eab9eb9bf63c3643ff5e",
+    "evidence/a1-vitest-12284/candidate_base-1/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b",
+    "evidence/a1-vitest-12284/candidate_base-2/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b",
+    "evidence/a1-vitest-12284/fixed_merge-1/build.log": "7249cede94deb8bfb5babf8b8d30ca02a82f9fa511576a3122a8608da0f3f000",
+    "evidence/a1-vitest-12284/fixed_merge-1/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b",
+    "evidence/a1-vitest-12284/fixed_merge-2/vitest.log": "1b990d194db2b32d56904ce7466d3e5a1e9b0860dad800bbf21c15aa0c6bb30b"
   }
 }

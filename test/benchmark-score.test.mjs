@@ -19,6 +19,7 @@ const rows=['defect','clean','clean'].map((label,i)=>({
   split:'holdout',label,match:'id0',
   comparison:{
     base_sha:String(i+3).repeat(40),head_sha:String(i).repeat(40),
+    change_role:label==='defect'?'bug-introduction':'clean-change',
     patch_sha256:digest(['7','8','9'][i]),input_sha256:digest('a'),
     budget_sha256:digest('b'),environment_profile_sha256:digest('c'),
   },
@@ -74,6 +75,16 @@ test('paired scoring rejects missing or unbound comparison revisions',()=>{
   const sameRevision=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
   sameRevision[0].comparison.base_sha=sameRevision[0].comparison.head_sha;
   assert.throws(()=>score(sameRevision));
+});
+
+test('paired scoring rejects a fix PR labeled as a defect introduction',()=>{
+  const fixAsDefect=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  fixAsDefect[0].comparison.change_role='fix-change';
+  assert.throws(()=>score(fixAsDefect));
+
+  const defectAsClean=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  defectAsClean[1].comparison.change_role='bug-introduction';
+  assert.throws(()=>score(defectAsClean));
 });
 
 test('paired scoring requires blind-input declarations and hashed tool evidence',()=>{

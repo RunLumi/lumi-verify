@@ -18,6 +18,7 @@ const rows=['defect','clean','clean'].map((label,i)=>({
   split:'holdout',label,match:'id0',
   comparison:{
     base_sha:String(i+3).repeat(40),head_sha:String(i).repeat(40),
+    input_mode:'pr-review',
     source_kind:'pull-request',
     change_role:label==='defect'?'bug-introduction':'clean-change',
     patch_sha256:digest(['7','8','9'][i]),input_sha256:digest('a'),
@@ -88,19 +89,29 @@ test('paired scoring rejects a fix PR labeled as a defect introduction',()=>{
 
 test('issue-reported defect role is accepted with an evidence source record',()=>{
   const issueRows=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
-  issueRows[0].comparison.change_role='issue-reported-defect';
-  issueRows[0].comparison.source_kind='issue';
-  issueRows[0].comparison.base_sha=null;
-  issueRows[0].comparison.patch_sha256=null;
-  issueRows[0].source='https://example.test/issues/1';
+  for(let index=0;index<issueRows.length;index++){
+    issueRows[index].comparison.input_mode='issue-triage';
+    issueRows[index].comparison.change_role=issueRows[index].label==='defect'?'issue-reported-defect':'nondefect-issue';
+    issueRows[index].comparison.source_kind='issue';
+    issueRows[index].comparison.base_sha=null;
+    issueRows[index].comparison.patch_sha256=null;
+    issueRows[index].source=`https://example.test/issues/${index+1}`;
+  }
   assert.equal(score(issueRows).holdout.defects,1);
 
-  const fixBody=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  const mixedMode=issueRows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  mixedMode[1].comparison.input_mode='pr-review';
+  mixedMode[1].comparison.change_role='clean-change';
+  mixedMode[1].comparison.source_kind='pull-request';
+  mixedMode[1].comparison.base_sha=String(8).repeat(40);
+  mixedMode[1].comparison.patch_sha256=digest('8');
+  mixedMode[1].source='https://example.test/pull/2';
+  assert.throws(()=>score(mixedMode));
+
+  const fixBody=issueRows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
   fixBody[0].comparison.change_role='issue-reported-defect';
   fixBody[0].comparison.source_kind='issue';
   fixBody[0].source='https://example.test/pull/1';
-  fixBody[0].comparison.base_sha=null;
-  fixBody[0].comparison.patch_sha256=null;
   assert.throws(()=>score(fixBody));
 });
 

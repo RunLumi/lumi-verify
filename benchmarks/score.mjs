@@ -11,18 +11,23 @@ const nonempty=value=>typeof value==='string'&&value.trim().length>0;
 
 function validComparison(row){
   const c=row?.comparison;
+  const prReview=c?.input_mode==='pr-review';
+  const issueTriage=c?.input_mode==='issue-triage';
   const bugIntroduction=c?.change_role==='bug-introduction';
   const issueReported=c?.change_role==='issue-reported-defect';
   const cleanChange=c?.change_role==='clean-change';
+  const nondefectIssue=c?.change_role==='nondefect-issue';
   const roleMatchesLabel=row?.label==='defect'
-    ? bugIntroduction||issueReported
-    : cleanChange;
+    ? (prReview&&bugIntroduction)||(issueTriage&&issueReported)
+    : (prReview&&cleanChange)||(issueTriage&&nondefectIssue);
   const roleIdentityMatches=issueReported
     ? c.base_sha===null&&c.patch_sha256===null&&c.source_kind==='issue'&&/^https:\/\/\S+\/issues\/\d+(?:[?#]\S*)?$/.test(row.source||'')
-    : ['pull-request','commit'].includes(c?.source_kind)&&
+    : prReview&&['pull-request','commit'].includes(c?.source_kind)&&
       /^[a-f0-9]{40}$/.test(c?.base_sha||'')&&c.base_sha!==c.head_sha&&sha256(c?.patch_sha256);
+  const cleanIssueIdentity=nondefectIssue&&issueTriage&&c.base_sha===null&&c.patch_sha256===null&&
+    c.source_kind==='issue'&&/^https:\/\/\S+\/issues\/\d+(?:[?#]\S*)?$/.test(row.source||'');
   return c&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&
-    c.head_sha===row.sha&&roleMatchesLabel&&roleIdentityMatches&&
+    c.head_sha===row.sha&&roleMatchesLabel&&(roleIdentityMatches||cleanIssueIdentity)&&
     sha256(c.input_sha256)&&sha256(c.budget_sha256)&&
     sha256(c.environment_profile_sha256);
 }
@@ -44,7 +49,7 @@ function validObservation(row,observation){
 
 export function score(rows){
   if(!Array.isArray(rows)||!rows.length)throw Error('Expected paired cases');
-  const ids=new Set(),revisions=new Set(),splits=new Map();
+  const ids=new Set(),revisions=new Set(),splits=new Map(),inputModes=new Set();
   for(const r of rows){
     if(!r||!['defect','clean'].includes(r.label)||!['train','holdout'].includes(r.split)||
        ![r.id,r.repo,r.runtime,r.source].every(x=>typeof x==='string'&&x.trim())||
@@ -52,16 +57,20 @@ export function score(rows){
        (splits.has(r.repo)&&splits.get(r.repo)!==r.split)||!validComparison(r))
       throw Error('Missing, duplicate, leaked or unbound case');
     ids.add(r.id);revisions.add(r.repo+'@'+r.sha);splits.set(r.repo,r.split);
+    inputModes.add(r.comparison.input_mode);
     for(const key of ['ci','agent','lumi']){
       const v=r[key];
       if(!validObservation(r,v))throw Error('Incomplete or mismatched observation evidence');
     }
   }
+  if(inputModes.size!==1)throw Error('Mixed input modes');
   for(const r of rows){
     if(r.label==='clean'){
-      if(!rows.some(d=>d.label==='defect'&&d.id===r.match&&r.repo===d.repo&&r.runtime===d.runtime))
+      if(!rows.some(d=>d.label==='defect'&&d.id===r.match&&r.repo===d.repo&&r.runtime===d.runtime&&
+          r.comparison.input_mode===d.comparison.input_mode))
         throw Error('Unmatched control');
-    }else if(rows.filter(c=>c.label==='clean'&&c.match===r.id).length<2)throw Error('Missing controls');
+    }else if(rows.filter(c=>c.label==='clean'&&c.match===r.id&&c.comparison.input_mode===r.comparison.input_mode).length<2)
+      throw Error('Missing controls');
   }
   const group=cases=>{
     const defects=cases.filter(r=>r.label==='defect'),clean=cases.filter(r=>r.label==='clean');

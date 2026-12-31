@@ -11,9 +11,12 @@ const nonempty=value=>typeof value==='string'&&value.trim().length>0;
 
 function validComparison(row){
   const c=row?.comparison;
+  const roleMatchesLabel=row?.label==='defect'
+    ? ['bug-introduction','issue-reported-defect'].includes(c?.change_role)
+    : c?.change_role==='clean-change';
   return c&&/^[a-f0-9]{40}$/.test(c.base_sha||'')&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&
     c.head_sha===row.sha&&c.base_sha!==c.head_sha&&
-    c.change_role===(row.label==='defect'?'bug-introduction':'clean-change')&&
+    roleMatchesLabel&&
     sha256(c.patch_sha256)&&sha256(c.input_sha256)&&sha256(c.budget_sha256)&&
     sha256(c.environment_profile_sha256);
 }

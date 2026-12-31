@@ -87,6 +87,13 @@ test('paired scoring rejects a fix PR labeled as a defect introduction',()=>{
   assert.throws(()=>score(defectAsClean));
 });
 
+test('issue-reported defect role is accepted with an evidence source record',()=>{
+  const issueRows=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  issueRows[0].comparison.change_role='issue-reported-defect';
+  issueRows[0].source='https://example.test/issues/1';
+  assert.equal(score(issueRows).holdout.defects,1);
+});
+
 test('paired scoring requires blind-input declarations and hashed tool evidence',()=>{
   for(const patch of [
     {labels_visible:true},

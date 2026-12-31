@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "milestone": "A2",
+  "status": "screening-incomplete",
+  "score_eligible": false,
+  "lumi_outputs_observed_for_controls": false,
+  "target": {
+    "repository": "vitest-dev/vitest",
+    "fix_pr": 12284,
+    "fix_pr_url": "https://github.com/vitest-dev/vitest/pull/12284",
+    "merged_at": "2026-12-16T09:31:29Z",
+    "pr_base": "6b747fc286a25ffdabb799b0f977783cc29865b9",
+    "pr_head": "19aea591c447f2bf3b957ab0496065a743521fb0",
+    "fixed_merge": "dd1caa81f19efaa06a51b8c6af626b55513cda2e",
+    "candidate_base": "47e2eb18524ee3e14b0422c7b9765e07a3af607b",
+    "source_paths": ["packages/vitest/src/node/cli/cac.ts"],
+    "test_paths": ["test/unit/test/cli-test.test.ts"],
+    "changed_files": 2,
+    "additions": 27,
+    "deletions": 1,
+    "changed_lines": 28,
+    "expected_behavior": "Public parseCLI rejects unknown options and missing values or required arguments while preserving explicit opt-outs, help and version handling.",
+    "ground_truth": "Vitest PR #12284, the added CLI unit test and the isolated A1 replay in review.a1.json.",
+    "candidate_base_ci": {
+      "status": "unknown",
+      "run_id": 49764661499,
+      "url": "https://github.com/vitest-dev/vitest/actions/runs/49764661499",
+      "note": "Cancelled before tests completed. The merge parent differs from the PR branch base."
+    },
+    "fix_head_ci": {
+      "status": "success",
+      "run_id": 49059084943,
+      "url": "https://github.com/vitest-dev/vitest/actions/runs/49059084943",
+      "note": "Unit jobs passed on Linux with Node 24 and 26 and Windows with Node 24. Individual test execution was not verified."
+    },
+    "a1_replay": "demonstrated"
+  },
+  "match_rules": {
+    "same_repository_and_runtime": true,
+    "runtime_source_and_tests_required": true,
+    "comparable_subsystem_required": true,
+    "changed_file_difference_max": 1,
+    "changed_line_ratio_max": "2:1",
+    "clean_label_requires_independent_review": true,
+    "holdout_status": "not-frozen"
+  },
+  "controls": [
+    {
+      "pr": 11896,
+      "url": "https://github.com/vitest-dev/vitest/pull/11896",
+      "merged_at": "2026-11-05T12:26:19Z",
+      "pr_base": "1b2380c880f920d0dc35f1f2e76f3edb3f8aa319",
+      "pr_head": "f6413080bb1fbaa4ebfc3888dbaba680a74d7a0e",
+      "fixed_merge": "4f91e76af52bae43495c2b24a1985a9d5662d90d",
+      "merge_parent": "1b2380c880f920d0dc35f1f2e76f3edb3f8aa319",
+      "source_paths": ["packages/vitest/src/node/cli/cli-config.ts"],
+      "test_paths": ["test/unit/test/cli-test.test.ts"],
+      "other_paths": ["docs/guide/cli-generated.md"],
+      "changed_files": 3,
+      "additions": 24,
+      "deletions": 2,
+      "changed_lines": 26,
+      "base_ci": {
+        "status": "unknown"
+      },
+      "head_ci": {
+        "status": "unknown",
+        "note": "No workflow run returned for the exact PR head."
+      },
+      "independent_review": {
+        "label": "pending",
+        "scope_caveat": "Both CI results are unknown. The November change predates the target by 41 days."
+      },
+      "match": "Same CLI option parser and unit suite. Checks bare --bail, numeric limits including zero and an ambiguous file argument. Also updates generated CLI docs."
+    },
+    {
+      "pr": 11707,
+      "url": "https://github.com/vitest-dev/vitest/pull/11707",
+      "merged_at": "2026-10-26T03:56:04Z",
+      "pr_base": "272296e5d67db0d571084a64b244ebc452c33f0c",
+      "pr_head": "5860b1f25572062ad31e11b5155a9ffbf33c8651",
+      "fixed_merge": "5c674859b5ecfd5f43c369d52f08a324bfcdbc07",
+      "merge_parent": "ff5e20eb3fd9bd879938014a697c5889142ba071",
+      "source_paths": ["packages/vitest/src/node/cli/cli-config.ts"],
+      "test_paths": ["test/unit/test/cli-test.test.ts"],
+      "changed_files": 2,
+      "additions": 20,
+      "deletions": 2,
+      "changed_lines": 22,
+      "base_ci": {
+        "status": "unknown"
+      },
+      "head_ci": {
+        "status": "success",
+        "run_id": 39913847455,
+        "url": "https://github.com/vitest-dev/vitest/actions/runs/39913847455",
+        "note": "Unit jobs passed on Linux with Node 24 and 26 and Windows with Node 24. Individual test execution was not verified."
+      },
+      "independent_review": {
+        "label": "pending",
+        "scope_caveat": "Merged 51 days earlier. PR #12384 later changed option normalization and includes the same flag. Review that overlap."
+      },
+      "match": "Same CLI options and unit suite. Checks both flag spellings, negation and camelCase help for sinceLastRun across three commands."
+    }
+  ],
+  "search": {
+    "tip": "872d4b586a3860f78e43c592ec7dcf7702c42cae",
+    "scope": "First-parent Vitest CLI source and cli-test.test.ts since 2026-10-01 through this tip. Both candidate tests remain at the tip. A subject search found no later explicit revert or fix naming either PR. This cannot exclude semantic regressions.",
+    "unmatched_leads": [
+      {
+        "pr": 12378,
+        "url": "https://github.com/vitest-dev/vitest/pull/12378",
+        "fixed_merge": "a03f7e64f7ab3f98887853be5be5973cf4fb7ca6",
+        "changed_files": 5,
+        "additions": 86,
+        "deletions": 12,
+        "reason": "Exceeds both the file and line limits."
+      },
+      {
+        "pr": 12384,
+        "url": "https://github.com/vitest-dev/vitest/pull/12384",
+        "fixed_merge": "d4528efd73f185c92aa418161f42912717e1cb7e",
+        "changed_files": 5,
+        "additions": 205,
+        "deletions": 15,
+        "reason": "Exceeds both the file and line limits."
+      }
+    ]
+  },
+  "cohort": {
+    "training_repository": "vitest-dev/vitest",
+    "heldout_repositories": [],
+    "frozen": false,
+    "reason": "Public A1 example only. Both comparisons need date, CI and source review. No held-out data is present."
+  },
+  "next_action": "Verify missing CI and later changes, then independently review the two comparisons before any freeze."
+}

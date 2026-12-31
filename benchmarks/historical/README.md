@@ -24,11 +24,62 @@ The fifth attempt, [run 52762053668](https://github.com/RunLumi/lumi-verify/acti
 
 The accepted run, [52763388369](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369), rebuilt A0 byte for byte and reported `failed, failed` on candidate `47e2eb1` and `passed, passed` on fix `dd1caa8`. It used Node 22.14.0, pnpm 11.29.0, no network during tests and no worker secrets. The run artifact is [18246301620](https://github.com/RunLumi/lumi-verify/actions/runs/52763388369/artifacts/18246301620); the committed [A1 evidence](review.a1.json) preserves its summary, report hashes and raw reports. The baseline CI is still unknown, so this is not an incremental catch or a score.
 
-## A2 control screen · 2026-12-30
+## A2 control screen
 
-The first control screen is [Zod PR #6849](a2-screen-zod-6849.json). Its candidate-base test CI and fix-head tests are green. PRs #6823 and #6848 are provisional controls by file/line/date shape and independent source review. PR #6848 is comparable only if the broad Zod v4 core-parse subsystem is accepted. No Lumi output has been shown to either candidate. No pair is frozen, no held-out project is in separate custody, and A2 remains open.
+On 31 December 2026 the [offline audit](check-a2.mjs) checked three targets and six proposed comparisons against Git objects using Node 24.24.0. Rebuilding all eleven A0 cases produced a byte-identical training export. [The retained report](review.a2.json) lists nine A0 cases with no screen. Only two of the eleven A0 targets have a screen. None of the pairs is frozen. The extra Vue target is public training material outside the A0 export.
 
-The [Vue #16885 screen](a2-screen-vue-16885.json) records two same-module source/test controls. PR #16871 is a related follow-up; PR #16195 is older and its exact base CI is unknown. The target base tree matches the passing PR #16871 head tree. No A1 replay or held-out project is frozen, so this pair remains a training candidate only.
+| Target | Comparison PRs | Review needed |
+| --- | --- | --- |
+| [Vitest #12284](a2-screen-vitest-12284.json) | #11896 and #11707 both change CLI option handling and the same unit test file | These changes predate the target by 41 and 51 days. Both PR base CI results and the first PR head CI are unknown. Review the later #12384 change to option normalization. #12378 and #12384 both exceed the size limits. |
+| [Zod #6849](a2-screen-zod-6849.json) | #6823 and #6848 | #6848 shares a branch base with the target but merged directly after it. Review that dependency and whether URL validation is comparable to fallback cloning. The target head now matches the full A0 SHA. |
+| [Vue #16885](a2-screen-vue-16885.json) | #16871 and #16195 | #16871 is both an A0 fix and the exact base of #16885. Review this overlap and the older #16195 match. The latter lacks exact base CI. |
+
+From the Lumi root, use Node 22+ to reproduce the metadata report. The second command also checks local Git objects.
+
+```sh
+node benchmarks/historical/check-a2.mjs
+node benchmarks/historical/check-a2.mjs --git CLONES_ROOT
+node --test test/historical-a2.test.mjs test/historical-mine.test.mjs
+```
+
+Both audit commands return **2** with an incomplete JSON report. Invalid input or missing requested Git objects return **3** without a partial report. The tests check the retained report against all current screen files. For Git verification supply trusted local clones under `CLONES_ROOT/owner/repository` with the pinned PR bases, heads, merge history and common ancestors. The checker reads Git objects only. It compares each PR head against its branch merge base for file counts, paths, additions and deletions. It separately checks the first parent of the merged commit. No upstream code ran and Lumi has not evaluated the controls.
+
+The audit checks recorded metadata offline. It cannot authenticate CI, prove two changes are independent or decide whether they exercise comparable behavior. An empty issue list means the automated checks found no concern. It grants no clean label. Keep public screens out of blind scoring. Resolve missing evidence and review match quality before freezing pairs. Keep held-out projects in separate custody.
+
+### Discover comparisons from Git
+
+The [history search](discover-a2.mjs) scans the previous 200 first-parent commits for each public A0 fix. On 31 December 2026, 41 of 2,200 changes met the discovery filters. All 41 matched GitHub's merged PR metadata and the local PR diffs in the [snapshot](a2-leads.json). The combined search and Git check took 4.6 seconds on one Linux run with Node 24.24.0, excluding object retrieval. No upstream code ran.
+
+| A0 project | Same source file | Same directory only |
+| --- | ---: | ---: |
+| TanStack/query | 2 | 3 |
+| colinhacks/zod | 6 | 9 |
+| faker-js/faker | 0 | 0 |
+| h3js/h3 | 1 | 2 |
+| immerjs/immer | 1 | 4 |
+| nodejs/undici | 1 | 2 |
+| pmndrs/zustand | 1 | 0 |
+| sveltejs/svelte | 0 | 0 |
+| vitejs/vite | 2 | 1 |
+| vitest-dev/vitest | 0 | 1 |
+| vuejs/core | 1 | 4 |
+| **Total** | **15** | **26** |
+
+Seven projects have two or more leads. Three have two that touch the same source file. Just two individual PRs touch both a source file and a test file from the target. Start review with [Undici #6239](https://github.com/nodejs/undici/pull/6239) and [Vue #16195](https://github.com/vuejs/core/pull/16195). Even an exact source path can mislead. [Zod #6729](https://github.com/colinhacks/zod/pull/6729) touches the same utility file but tests Rollup comments.
+
+Vitest #11707 from the manual screen falls outside this fixed window. Keep the zero rows visible. Broaden the history window in a separate recorded experiment if needed.
+
+Use trusted local clones in the same layout as the audit above. Supply each fixed commit and at least 201 preceding first parents. The optional second root can be the same directory. It needs each pinned PR's base, head, common ancestry, merge and first parent. The verification step compares the discovery digest, PR numbers, merge IDs, changed path sets, file counts, addition and deletion totals, and source match type. It reads the saved hosting metadata offline.
+
+```sh
+node benchmarks/historical/discover-a2.mjs CLONES_ROOT
+node benchmarks/historical/discover-a2.mjs CLONES_ROOT --verify-pulls PR_CLONES_ROOT
+node --test test/historical-discovery.test.mjs
+```
+
+Exit 0 means discovery completed. Missing objects, truncated history or a conflicting requested snapshot produce exit 3 without a partial report. No result is score eligible. The snapshot records what GitHub reported at collection time. It cannot authenticate later edits to that metadata.
+
+Discovery uses the size limits above, requires runtime source and tests and looks for the same file or immediate directory. It excludes the fix's first parent, repeated PR numbers and later subject references to the PR or commit prefix through the target fix. Binary and unsupported paths are counted separately. Dates are elapsed whole days between commits. Subsystem fit, date comparability, later fixes and reverts, exact CI and clean labels still need review. A reference search can miss an unlinked follow-up or a change after the target fix.
 
 ## Reproduce the export
 

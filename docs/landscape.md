@@ -23,7 +23,7 @@ The strongest alternative is a capable agent with Git, the existing suite and a 
 1. Goalline's authors [report](https://intikhab49.github.io/goalline/) that 31 flags in 200 merged Click and Jinja PRs all corresponded to intentional changes. Their sample differs from ours. Even a perfectly reproduced difference can waste time. Ask for the requirement before assigning blame. Keep a reviewed reason and revisit it when the requirement changes.
 2. On four [controlled histories](../benchmarks/replay-comparison/README.md), Goalline caught an edited equality test Lumi initially missed. We closed that particular gap for simple one-line expectations. The fixture informed the implementation. It provides no independent accuracy estimate.
 3. In the [D3 experiment](../benchmarks/auto-mutation/README.md), Stryker confirmed three changes that the improved suite caught. An existing Stryker user should be able to bring their report. The useful test is whether Lumi cuts time to a retained repair.
-4. The [older advisory pilot](pilot-log.md) has 32 distinct PRs and no confirmed incremental catch. On PR #35 manual review found a user-file deletion risk that the report missed. A generic recommendation to run tests would not have prevented it. Evaluate a file-preservation property on similar, unseen changes.
+4. The [advisory pilot](pilot-log.md) now records 33 distinct PRs and no confirmed incremental catch. On PR #35 manual review found a user-file deletion risk that the report missed. A generic recommendation to run tests would not have prevented it. Evaluate a file-preservation property on similar, unseen changes.
 
 ## Alternatives competing for the same time and budget
 

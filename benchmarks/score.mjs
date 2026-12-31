@@ -26,7 +26,7 @@ function validComparison(row){
       /^[a-f0-9]{40}$/.test(c?.base_sha||'')&&c.base_sha!==c.head_sha&&sha256(c?.patch_sha256);
   const cleanIssueIdentity=nondefectIssue&&issueTriage&&c.base_sha===null&&c.patch_sha256===null&&
     c.source_kind==='issue'&&/^https:\/\/\S+\/issues\/\d+(?:[?#]\S*)?$/.test(row.source||'');
-  return c&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&
+  return c&&(prReview||issueTriage)&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&
     c.head_sha===row.sha&&roleMatchesLabel&&(roleIdentityMatches||cleanIssueIdentity)&&
     sha256(c.input_sha256)&&sha256(c.budget_sha256)&&
     sha256(c.environment_profile_sha256);
@@ -50,14 +50,23 @@ function validObservation(row,observation){
 export function score(rows){
   if(!Array.isArray(rows)||!rows.length)throw Error('Expected paired cases');
   const ids=new Set(),revisions=new Set(),splits=new Map(),inputModes=new Set();
+  let sharedBudget=null,sharedEnvironmentProfile=null;
   for(const r of rows){
     if(!r||!['defect','clean'].includes(r.label)||!['train','holdout'].includes(r.split)||
        ![r.id,r.repo,r.runtime,r.source].every(x=>typeof x==='string'&&x.trim())||
-       !/^[a-f0-9]{40}$/.test(r.sha)||ids.has(r.id)||revisions.has(r.repo+'@'+r.sha)||
-       (splits.has(r.repo)&&splits.get(r.repo)!==r.split)||!validComparison(r))
+       !/^[a-f0-9]{40}$/.test(r.sha)||!validComparison(r))
       throw Error('Missing, duplicate, leaked or unbound case');
-    ids.add(r.id);revisions.add(r.repo+'@'+r.sha);splits.set(r.repo,r.split);
+    const revisionKey=r.comparison.input_mode==='issue-triage'
+      ? `${r.repo}@${r.sha}@${r.comparison.input_sha256}`
+      : `${r.repo}@${r.sha}`;
+    if(ids.has(r.id)||revisions.has(revisionKey)||(splits.has(r.repo)&&splits.get(r.repo)!==r.split))
+      throw Error('Missing, duplicate, leaked or unbound case');
+    ids.add(r.id);revisions.add(revisionKey);splits.set(r.repo,r.split);
     inputModes.add(r.comparison.input_mode);
+    if(sharedBudget===null)sharedBudget=r.comparison.budget_sha256;
+    else if(sharedBudget!==r.comparison.budget_sha256)throw Error('Mismatched score budgets');
+    if(sharedEnvironmentProfile===null)sharedEnvironmentProfile=r.comparison.environment_profile_sha256;
+    else if(sharedEnvironmentProfile!==r.comparison.environment_profile_sha256)throw Error('Mismatched score environments');
     for(const key of ['ci','agent','lumi']){
       const v=r[key];
       if(!validObservation(r,v))throw Error('Incomplete or mismatched observation evidence');

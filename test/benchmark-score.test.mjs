@@ -63,6 +63,18 @@ test('paired scoring rejects input, budget, revision, or environment-profile mis
   }
 });
 
+test('a score call requires one shared budget and environment profile',()=>{
+  for(const [field,value] of [
+    ['budget_sha256',digest('z')],
+    ['environment_profile_sha256',digest('z')],
+  ]){
+    const copied=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+    copied[1].comparison[field]=value;
+    for(const key of ['ci','agent','lumi'])copied[1][key][field]=value;
+    assert.throws(()=>score(copied));
+  }
+});
+
 test('paired scoring rejects missing or unbound comparison revisions',()=>{
   const missing=rows.map(row=>({...row,ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
   missing[0].comparison=null;
@@ -90,14 +102,29 @@ test('paired scoring rejects a fix PR labeled as a defect introduction',()=>{
 test('issue-reported defect role is accepted with an evidence source record',()=>{
   const issueRows=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
   for(let index=0;index<issueRows.length;index++){
+    const buggySnapshot=String(9).repeat(40)
+    const inputDigest=digest(['a','b','c'][index])
+    issueRows[index].sha=buggySnapshot
     issueRows[index].comparison.input_mode='issue-triage';
     issueRows[index].comparison.change_role=issueRows[index].label==='defect'?'issue-reported-defect':'nondefect-issue';
     issueRows[index].comparison.source_kind='issue';
     issueRows[index].comparison.base_sha=null;
+    issueRows[index].comparison.head_sha=buggySnapshot
+    issueRows[index].comparison.input_sha256=inputDigest
     issueRows[index].comparison.patch_sha256=null;
     issueRows[index].source=`https://example.test/issues/${index+1}`;
+    for(const key of ['ci','agent','lumi']){
+      issueRows[index][key].revision_sha=buggySnapshot
+      issueRows[index][key].input_sha256=inputDigest
+    }
   }
   assert.equal(score(issueRows).holdout.defects,1);
+
+  const repeatedIssuePacket=issueRows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  repeatedIssuePacket[2].comparison.input_sha256=repeatedIssuePacket[1].comparison.input_sha256;
+  for(const key of ['ci','agent','lumi'])
+    repeatedIssuePacket[2][key].input_sha256=repeatedIssuePacket[1].comparison.input_sha256;
+  assert.throws(()=>score(repeatedIssuePacket));
 
   const mixedMode=issueRows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
   mixedMode[1].comparison.input_mode='pr-review';

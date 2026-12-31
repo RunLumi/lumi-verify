@@ -97,6 +97,7 @@ test('issue-reported defect role is accepted with an evidence source record',()=
 
   const fixBody=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
   fixBody[0].comparison.change_role='issue-reported-defect';
+  fixBody[0].comparison.source_kind='issue';
   fixBody[0].source='https://example.test/pull/1';
   fixBody[0].comparison.base_sha=null;
   fixBody[0].comparison.patch_sha256=null;

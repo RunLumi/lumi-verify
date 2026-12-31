@@ -18,7 +18,7 @@ function validComparison(row){
     ? bugIntroduction||issueReported
     : cleanChange;
   const roleIdentityMatches=issueReported
-    ? c.base_sha===null&&c.patch_sha256===null&&c.source_kind==='issue'&&/^https:\/\/\S+$/.test(row.source||'')
+    ? c.base_sha===null&&c.patch_sha256===null&&c.source_kind==='issue'&&/^https:\/\/\S+\/issues\/\d+(?:[?#]\S*)?$/.test(row.source||'')
     : ['pull-request','commit'].includes(c?.source_kind)&&
       /^[a-f0-9]{40}$/.test(c?.base_sha||'')&&c.base_sha!==c.head_sha&&sha256(c?.patch_sha256);
   return c&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&

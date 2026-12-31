@@ -69,7 +69,7 @@ export function score(rows){
     summary.medianOverhead=median(cases.map(r=>r.lumi.ms/r.agent.ms-1));
     return summary;
   };
-  return {scope:'Submitted labels only. Independent review, eligibility and freeze must be verified separately.',
+  return {scope:'Submitted outcomes and identity declarations only. Authentication, independent review, eligibility and freeze must be verified separately.',
     train:group(rows.filter(r=>r.split==='train')),holdout:group(rows.filter(r=>r.split==='holdout'))};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)

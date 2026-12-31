@@ -11,13 +11,19 @@ const nonempty=value=>typeof value==='string'&&value.trim().length>0;
 
 function validComparison(row){
   const c=row?.comparison;
+  const bugIntroduction=c?.change_role==='bug-introduction';
+  const issueReported=c?.change_role==='issue-reported-defect';
+  const cleanChange=c?.change_role==='clean-change';
   const roleMatchesLabel=row?.label==='defect'
-    ? ['bug-introduction','issue-reported-defect'].includes(c?.change_role)
-    : c?.change_role==='clean-change';
-  return c&&/^[a-f0-9]{40}$/.test(c.base_sha||'')&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&
-    c.head_sha===row.sha&&c.base_sha!==c.head_sha&&
-    roleMatchesLabel&&
-    sha256(c.patch_sha256)&&sha256(c.input_sha256)&&sha256(c.budget_sha256)&&
+    ? bugIntroduction||issueReported
+    : cleanChange;
+  const roleIdentityMatches=issueReported
+    ? c.base_sha===null&&c.patch_sha256===null&&c.source_kind==='issue'&&/^https:\/\/\S+$/.test(row.source||'')
+    : ['pull-request','commit'].includes(c?.source_kind)&&
+      /^[a-f0-9]{40}$/.test(c?.base_sha||'')&&c.base_sha!==c.head_sha&&sha256(c?.patch_sha256);
+  return c&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&
+    c.head_sha===row.sha&&roleMatchesLabel&&roleIdentityMatches&&
+    sha256(c.input_sha256)&&sha256(c.budget_sha256)&&
     sha256(c.environment_profile_sha256);
 }
 
@@ -27,7 +33,6 @@ function validObservation(row,observation){
     Number.isSafeInteger(observation.ms)&&observation.ms>0&&
     (observation.tokens===null||(Number.isSafeInteger(observation.tokens)&&observation.tokens>=0))&&
     observation.revision_sha===c.head_sha&&
-    observation.patch_sha256===c.patch_sha256&&
     observation.input_sha256===c.input_sha256&&
     observation.budget_sha256===c.budget_sha256&&
     observation.environment_profile_sha256===c.environment_profile_sha256&&

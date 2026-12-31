@@ -2,10 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {score} from '../benchmarks/score.mjs';
 const digest=character=>character.repeat(64);
-function observation(revision,index,patchDigest,result='clear'){
+function observation(revision,index,result='clear'){
   return {
     result,ms:100,tokens:null,revision_sha:revision,
-    patch_sha256:patchDigest,
     input_sha256:digest('a'),budget_sha256:digest('b'),
     environment_profile_sha256:digest('c'),labels_visible:false,fixing_test_visible:false,
     tool_version:`tool-${index}@1`,evidence_ref:`artifact:test/${index}`,
@@ -19,13 +18,14 @@ const rows=['defect','clean','clean'].map((label,i)=>({
   split:'holdout',label,match:'id0',
   comparison:{
     base_sha:String(i+3).repeat(40),head_sha:String(i).repeat(40),
+    source_kind:'pull-request',
     change_role:label==='defect'?'bug-introduction':'clean-change',
     patch_sha256:digest(['7','8','9'][i]),input_sha256:digest('a'),
     budget_sha256:digest('b'),environment_profile_sha256:digest('c'),
   },
-  ci:observation(String(i).repeat(40),0,digest(['7','8','9'][i])),
-  agent:observation(String(i).repeat(40),1,digest(['7','8','9'][i])),
-  lumi:observation(String(i).repeat(40),2,digest(['7','8','9'][i]),['detected','unknown','clear'][i]),
+  ci:observation(String(i).repeat(40),0),
+  agent:observation(String(i).repeat(40),1),
+  lumi:observation(String(i).repeat(40),2,['detected','unknown','clear'][i]),
 }));
 test('paired scoring keeps unknowns visible and zero baseline gain undefined',()=>{
   const r=score(rows).holdout;
@@ -51,7 +51,6 @@ test('paired scoring rejects duplicate revisions with internally consistent evid
 
 test('paired scoring rejects input, budget, revision, or environment-profile mismatches',()=>{
   for(const [field,value] of [
-    ['patch_sha256',digest('z')],
     ['input_sha256',digest('z')],
     ['budget_sha256',digest('z')],
     ['revision_sha',String(9).repeat(40)],
@@ -90,8 +89,18 @@ test('paired scoring rejects a fix PR labeled as a defect introduction',()=>{
 test('issue-reported defect role is accepted with an evidence source record',()=>{
   const issueRows=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
   issueRows[0].comparison.change_role='issue-reported-defect';
+  issueRows[0].comparison.source_kind='issue';
+  issueRows[0].comparison.base_sha=null;
+  issueRows[0].comparison.patch_sha256=null;
   issueRows[0].source='https://example.test/issues/1';
   assert.equal(score(issueRows).holdout.defects,1);
+
+  const fixBody=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  fixBody[0].comparison.change_role='issue-reported-defect';
+  fixBody[0].source='https://example.test/pull/1';
+  fixBody[0].comparison.base_sha=null;
+  fixBody[0].comparison.patch_sha256=null;
+  assert.throws(()=>score(fixBody));
 });
 
 test('paired scoring requires blind-input declarations and hashed tool evidence',()=>{

@@ -1,10 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {score} from '../benchmarks/score.mjs';
-const clear={result:'clear',ms:100,tokens:null};
+const digest=character=>character.repeat(64);
+function observation(revision,index,patchDigest,result='clear'){
+  return {
+    result,ms:100,tokens:null,revision_sha:revision,
+    patch_sha256:patchDigest,
+    input_sha256:digest('a'),budget_sha256:digest('b'),
+    environment_profile_sha256:digest('c'),labels_visible:false,fixing_test_visible:false,
+    tool_version:`tool-${index}@1`,evidence_ref:`artifact:test/${index}`,
+    config_sha256:digest(['d','e','f'][index]),
+    environment_sha256:digest(['1','2','3'][index]),
+    artifact_sha256:digest(['4','5','6'][index]),
+  };
+}
 const rows=['defect','clean','clean'].map((label,i)=>({
   id:'id'+i,repo:'synthetic/example',sha:String(i).repeat(40),source:'synthetic',runtime:'node',
-  split:'holdout',label,match:'id0',ci:clear,agent:clear,lumi:{...clear,result:['detected','unknown','clear'][i]}
+  split:'holdout',label,match:'id0',
+  comparison:{
+    base_sha:String(i+3).repeat(40),head_sha:String(i).repeat(40),
+    patch_sha256:digest(['7','8','9'][i]),input_sha256:digest('a'),
+    budget_sha256:digest('b'),environment_profile_sha256:digest('c'),
+  },
+  ci:observation(String(i).repeat(40),0,digest(['7','8','9'][i])),
+  agent:observation(String(i).repeat(40),1,digest(['7','8','9'][i])),
+  lumi:observation(String(i).repeat(40),2,digest(['7','8','9'][i]),['detected','unknown','clear'][i]),
 }));
 test('paired scoring keeps unknowns visible and zero baseline gain undefined',()=>{
   const r=score(rows).holdout;
@@ -17,4 +37,48 @@ test('paired scoring rejects missing controls, reused revisions and leakage',()=
   assert.throws(()=>score(rows.slice(0,2)));
   for(const patch of [{sha:rows[0].sha},{split:'train'},{runtime:'go'},{ci:null},{match:'other'}])
     assert.throws(()=>score([rows[0],rows[1],{...rows[2],...patch}]));
+});
+
+test('paired scoring rejects input, budget, revision, or environment-profile mismatches',()=>{
+  for(const [field,value] of [
+    ['patch_sha256',digest('z')],
+    ['input_sha256',digest('z')],
+    ['budget_sha256',digest('z')],
+    ['revision_sha',String(9).repeat(40)],
+    ['environment_profile_sha256',digest('z')],
+  ]){
+    const copied=rows.map(row=>({...row,ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+    copied[0].lumi[field]=value;
+    assert.throws(()=>score(copied));
+  }
+});
+
+test('paired scoring rejects missing or unbound comparison revisions',()=>{
+  const missing=rows.map(row=>({...row,ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  missing[0].comparison=null;
+  assert.throws(()=>score(missing));
+
+  const wrongHead=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  wrongHead[0].comparison.head_sha=String(9).repeat(40);
+  assert.throws(()=>score(wrongHead));
+
+  const sameRevision=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  sameRevision[0].comparison.base_sha=sameRevision[0].comparison.head_sha;
+  assert.throws(()=>score(sameRevision));
+});
+
+test('paired scoring requires blind-input declarations and hashed tool evidence',()=>{
+  for(const patch of [
+    {labels_visible:true},
+    {fixing_test_visible:true},
+    {tool_version:''},
+    {evidence_ref:''},
+    {config_sha256:'not-a-digest'},
+    {environment_sha256:'not-a-digest'},
+    {artifact_sha256:'not-a-digest'},
+  ]){
+    const copied=rows.map(row=>({...row,ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+    Object.assign(copied[0].agent,patch);
+    assert.throws(()=>score(copied));
+  }
 });

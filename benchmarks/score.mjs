@@ -6,6 +6,33 @@ function median(values){
   const a=values.sort((a,b)=>a-b),m=Math.floor(a.length/2);
   return !a.length?null:a.length%2?a[m]:(a[m-1]+a[m])/2;
 }
+const sha256=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+const nonempty=value=>typeof value==='string'&&value.trim().length>0;
+
+function validComparison(row){
+  const c=row?.comparison;
+  return c&&/^[a-f0-9]{40}$/.test(c.base_sha||'')&&/^[a-f0-9]{40}$/.test(c.head_sha||'')&&
+    c.head_sha===row.sha&&c.base_sha!==c.head_sha&&
+    sha256(c.patch_sha256)&&sha256(c.input_sha256)&&sha256(c.budget_sha256)&&
+    sha256(c.environment_profile_sha256);
+}
+
+function validObservation(row,observation){
+  const c=row.comparison;
+  return observation&&['detected','clear','unknown'].includes(observation.result)&&
+    Number.isSafeInteger(observation.ms)&&observation.ms>0&&
+    (observation.tokens===null||(Number.isSafeInteger(observation.tokens)&&observation.tokens>=0))&&
+    observation.revision_sha===c.head_sha&&
+    observation.patch_sha256===c.patch_sha256&&
+    observation.input_sha256===c.input_sha256&&
+    observation.budget_sha256===c.budget_sha256&&
+    observation.environment_profile_sha256===c.environment_profile_sha256&&
+    observation.labels_visible===false&&observation.fixing_test_visible===false&&
+    nonempty(observation.tool_version)&&nonempty(observation.evidence_ref)&&
+    sha256(observation.config_sha256)&&sha256(observation.environment_sha256)&&
+    sha256(observation.artifact_sha256);
+}
+
 export function score(rows){
   if(!Array.isArray(rows)||!rows.length)throw Error('Expected paired cases');
   const ids=new Set(),revisions=new Set(),splits=new Map();
@@ -13,12 +40,12 @@ export function score(rows){
     if(!r||!['defect','clean'].includes(r.label)||!['train','holdout'].includes(r.split)||
        ![r.id,r.repo,r.runtime,r.source].every(x=>typeof x==='string'&&x.trim())||
        !/^[a-f0-9]{40}$/.test(r.sha)||ids.has(r.id)||revisions.has(r.repo+'@'+r.sha)||
-       (splits.has(r.repo)&&splits.get(r.repo)!==r.split))throw Error('Missing, duplicate or leaked case');
+       (splits.has(r.repo)&&splits.get(r.repo)!==r.split)||!validComparison(r))
+      throw Error('Missing, duplicate, leaked or unbound case');
     ids.add(r.id);revisions.add(r.repo+'@'+r.sha);splits.set(r.repo,r.split);
     for(const key of ['ci','agent','lumi']){
       const v=r[key];
-      if(!v||!['detected','clear','unknown'].includes(v.result)||!Number.isSafeInteger(v.ms)||v.ms<=0||
-         !(v.tokens===null||(Number.isSafeInteger(v.tokens)&&v.tokens>=0)))throw Error('Incomplete observation');
+      if(!validObservation(r,v))throw Error('Incomplete or mismatched observation evidence');
     }
   }
   for(const r of rows){

@@ -33,10 +33,19 @@ test('paired scoring keeps unknowns visible and zero baseline gain undefined',()
   assert.equal(r.lumi.unknownClean,1);
   assert.equal(r.lumi.missingTokens,3);
 });
-test('paired scoring rejects missing controls, reused revisions and leakage',()=>{
+test('paired scoring rejects missing controls and split/pair leakage',()=>{
   assert.throws(()=>score(rows.slice(0,2)));
-  for(const patch of [{sha:rows[0].sha},{split:'train'},{runtime:'go'},{ci:null},{match:'other'}])
+  for(const patch of [{split:'train'},{runtime:'go'},{ci:null},{match:'other'}])
     assert.throws(()=>score([rows[0],rows[1],{...rows[2],...patch}]));
+});
+
+test('paired scoring rejects duplicate revisions with internally consistent evidence',()=>{
+  const copied=rows.map(row=>({...row,comparison:{...row.comparison},ci:{...row.ci},agent:{...row.agent},lumi:{...row.lumi}}));
+  const duplicateSha=copied[1].sha;
+  copied[2].sha=duplicateSha;
+  copied[2].comparison.head_sha=duplicateSha;
+  for(const key of ['ci','agent','lumi'])copied[2][key].revision_sha=duplicateSha;
+  assert.throws(()=>score(copied));
 });
 
 test('paired scoring rejects input, budget, revision, or environment-profile mismatches',()=>{

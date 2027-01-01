@@ -47,7 +47,7 @@ export function homepage(template, VERSION) {
 export function agentGuide() {
   return `# Lumi Verify
 
-> Local Git review for developers and coding agents. Look for lost behavior and faults the current suite could miss.
+> Green CI can lie. Lumi Verify catches regressions that green CI misses—by flagging tests a PR weakened or deleted, and testing whether the remaining suite can actually catch faults. Local-first, zero runtime dependencies, no LLM, no account, no CLI telemetry.
 
 ## First review
 

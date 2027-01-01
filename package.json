@@ -2,7 +2,7 @@
   "name": "lumi-verify",
   "version": "0.1.0-alpha.9",
   "private": true,
-  "description": "Replay changed tests and find mutations that survive green CI. Local-first Git review for developers and coding agents.",
+  "description": "Catch regressions that green CI misses by flagging weakened or deleted tests and running zero-config mutation testing locally.",
   "type": "module",
   "bin": {
     "lumi-verify": "bin/lumi-verify.mjs"

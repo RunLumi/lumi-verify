@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Lumi Verify — Catch what your tests miss</title>
-  <meta name="description" content="Find gaps in passing test suites with zero-config mutation testing and behavioral replay. Try an example, inspect real results and start a local Git review.">
+  <title>Lumi Verify — Catch regressions that green CI misses</title>
+  <meta name="description" content="Green CI can lie. Lumi Verify flags weakened or deleted tests on your git diff, replays removed tests, and runs zero-config mutation testing locally with Node.js 22+ and Git.">
   <link rel="canonical" href="{{ORIGIN}}{{BASE}}">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Lumi Verify — Catch what your tests miss">
-  <meta property="og:description" content="Replay deleted tests, introduce small faults and get a verified test patch to review.">
+  <meta property="og:title" content="Lumi Verify — Catch regressions that green CI misses">
+  <meta property="og:description" content="Flag weakened or deleted tests, replay removed behaviors, and find surviving faults with zero-config mutation testing. Local-first, zero dependencies, no LLM.">
   <meta property="og:url" content="{{ORIGIN}}{{BASE}}">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="{{BASE}}favicon.svg" type="image/svg+xml">
@@ -39,15 +39,15 @@
     <section class="wrap hero" aria-labelledby="h1">
       <div class="intro">
         <a class="version" href="#limits"><i></i> Early alpha <span>/</span> v{{VERSION}}</a>
-        <h1 id="h1">Catch what<br> your tests <em>miss.</em></h1>
-        <p class="lead">Lumi Verify replays deleted tests, injects small faults and proposes tests that catch them. Run it locally from your terminal or coding agent.</p>
+        <h1 id="h1">Green CI<br> can <em>lie.</em></h1>
+        <p class="lead">Lumi Verify catches regressions that green CI misses—by flagging tests a human or coding agent weakened or deleted, and testing whether the remaining suite can actually catch faults.</p>
         <div class="actions">
           <a class="btn primary" href="#try">{{TERMINAL}} Get started</a>
           <a class="btn secondary" data-copy="agent-prompt" href="#agents">{{COPY}} <span>Copy agent prompt</span></a>
         </div>
         <ul class="trust">
-          <li>{{MONITOR}} Runs locally</li>
-          <li>{{KEY}} No API key</li>
+          <li>{{MONITOR}} Zero dependencies</li>
+          <li>{{KEY}} No LLM or API key</li>
           <li><a href="{{REPO}}/blob/main/LICENSE">{{SCALE}} MIT license</a></li>
         </ul>
       </div>
@@ -112,8 +112,8 @@
     <div class="wrap story">
       <div>
         <p class="kicker">Historical regression &nbsp;/&nbsp; Hono #5636</p>
-        <h2 id="case-h">CI passed.<br> Three behaviors broke.</h2>
-        <p>All seven remaining hooks tests passed on <a href="https://github.com/honojs/hono/pull/5636">Hono #5636</a>. Lumi restored the deleted tests and reproduced each failure twice in isolation. <a href="https://github.com/honojs/hono/pull/5656">Hono’s fix</a> six days later passed all ten tests.</p>
+        <h2 id="case-h">7/7 tests passed.<br> 3 behaviors broke.</h2>
+        <p>All seven remaining hooks tests passed on <a href="https://github.com/honojs/hono/pull/5636">Hono #5636</a>. Lumi restored the three deleted tests and immediately reproduced all three failures twice in isolation. <a href="https://github.com/honojs/hono/pull/5656">Hono’s fix</a> six days later passed all ten tests.</p>
         <a class="text-link" href="{{REPO}}/tree/main/benchmarks/cases/ho5636">Reproduce this case {{OUT}}</a>
       </div>
       <div class="record">
@@ -167,9 +167,9 @@ node ../lumi-verify/bin/lumi-verify.mjs mutate</code></pre>
     <p class="caption">Review reads tracked changes. The mutation plan reads committed code and exits 2 by design. Neither runs project tests. <a href="{{REPO}}/blob/main/docs/auto-mutation.md">Run trusted checks {{OUT}}</a></p>
     <div class="agent" id="agents">
       <div>
-        <p class="kicker">For agents</p>
-        <h2>Give your agent a precise task.</h2>
-        <p>After the <a href="#try">source setup</a>, paste this into Codex, Claude Code or another coding agent. It scans for deleted tests and plans mutations without running your code.</p>
+        <p class="kicker">For coding agents</p>
+        <h2>Keep coding agents honest.</h2>
+        <p>Agents are great at turning CI green—sometimes by deleting or softening the test that caught a bug. After the <a href="#try">source setup</a>, paste this into Claude Code, Codex or Cursor as a read-only guardrail before merging.</p>
         <a class="text-link" href="{{BASE}}llms.txt">Read llms.txt {{ARROW}}</a>
       </div>
       <div class="snippet">

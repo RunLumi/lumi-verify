@@ -29,6 +29,7 @@ const paths = {
   monitor: 'M4 3h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM12 17v4m-4 0h8',
   key: 'M9 11a6.4 6.4 0 1 1 4 4l-2 2H8v3H3v-3ZM16 7l1 1',
   scale: 'M12 3v18m-5 0h10M3 6h18M5 6l-4 9a5 5 0 0 0 8 0ZM19 6l-4 9a5 5 0 0 0 8 0ZM1 15h8m6 0h8',
+  shield: 'M12 3 4 7v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V7l-8-4Z',
   mutation: 'm12 1 10 5.5v11L12 23 2 17.5v-11L12 1Zm0 11 10-5.5M12 12v11M12 12 2 6.5M7 3.75l10 5.5v5.5L12 17.5l-5-2.75v-5.5L17 3.75',
   replay: 'M3 3v6h6M3.3 9a9.3 9.3 0 1 1 .4 7M10 8.5l6 3.5-6 3.5Z',
   draft: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18',
@@ -47,7 +48,7 @@ export function homepage(template, VERSION) {
 export function agentGuide() {
   return `# Lumi Verify
 
-> Local Git review for developers and coding agents. Look for lost behavior and faults the current suite could miss.
+> Green CI can lie. Lumi Verify catches regressions that green CI misses—by flagging tests a PR weakened or deleted, and testing whether the remaining suite can actually catch faults. Local-first, zero runtime dependencies, no LLM, no account, no CLI telemetry.
 
 ## First review
 

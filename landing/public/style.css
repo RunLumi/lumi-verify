@@ -65,7 +65,7 @@ h1 em { color: var(--blue); font-style: normal }
 .primary:hover { background: color-mix(in srgb, var(--blue) 78%, black); color: white }
 .secondary, .copy { background: var(--paper); color: var(--ink); border-color: var(--color-border); box-shadow: 0 2px 3px rgb(16 42 67 / .04) }
 .btn:active, .copy:active { transform: translateY(1px) }
-.trust { padding: 0; list-style: none; gap: 24px; margin-top: 26px; color: var(--muted); font-size: .84rem; letter-spacing: -.014em }
+.trust { padding: 0; list-style: none; flex-wrap: wrap; gap: 12px 22px; margin-top: 26px; color: var(--muted); font-size: .84rem; letter-spacing: -.014em }
 .trust li, .trust a { gap: 7px }
 .trust a { text-decoration: none; color: inherit }
 .trust a:hover { color: var(--blue) }
@@ -91,7 +91,9 @@ h1 em { color: var(--blue); font-style: normal }
 }
 
 /* Example selector */
-.lab { position: relative; padding-bottom: var(--space) }
+.lab { position: relative; padding-block: var(--space) }
+.section-intro { margin-bottom: clamp(32px, 3.6vw, 48px) }
+.section-intro h2 + p { max-width: 66ch }
 .chooser { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-block: 1px solid var(--line) }
 .chooser a { position: relative; display: flex; gap: 10px; flex-direction: column; padding: 33px clamp(22px,2.5vw,40px) 35px; color: inherit; text-decoration: none }
 .chooser a + a { border-left: 1px solid var(--line) }
@@ -168,6 +170,13 @@ thead th, .score { font-size: .86rem; color: var(--muted) }
 .snippet-head > .icon { color: var(--blue) }
 .copy { margin-left: auto; border: 1px solid var(--color-border); padding-inline: 12px; border-radius: 6px; min-height: 36px; font-size: .84rem }
 .snippet pre, #agent-prompt { font: 400 .91rem/1.8 var(--font-mono); overflow-wrap: anywhere; white-space: pre-wrap; color: var(--ink); user-select: all }
+.audience-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 2.5vw, 32px); margin-top: clamp(44px, 5vw, 68px); padding-top: clamp(44px, 5vw, 68px); border-top: 1px solid var(--color-border) }
+.audience-card { background: var(--shade); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(24px, 2.6vw, 34px); display: flex; flex-direction: column; gap: 14px }
+.audience-card .kicker { margin-bottom: 0 }
+.audience-card h3 { margin: 0; font-size: clamp(1.25rem, 1.8vw, 1.55rem); font-weight: 600; line-height: 1.18; letter-spacing: -.035em; color: var(--ink) }
+.audience-card h3 code { font-size: .92em }
+.audience-card p { font-size: .98rem; line-height: 1.58 }
+.audience-card .text-link { margin-top: auto; padding-top: 6px; font-size: .95rem }
 .limits details { border-top: 1px solid var(--color-border) }
 details:last-of-type { border-bottom: 1px solid var(--color-border) }
 summary { cursor: pointer; font-weight: 580; list-style: none; font-size: 1.08rem; letter-spacing: -.02em; padding: 22px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px }
@@ -217,7 +226,7 @@ footer { border-top: 1px solid var(--line) }
   .file, .lab-tag { font-size: .7rem }
   .editor, .runner { padding: 16px 18px 24px }
   .editor pre { font-size: .84rem }
-  .story, .agent, .limits { grid-template-columns: minmax(0,1fr) }
+  .story, .agent, .limits, .audience-grid { grid-template-columns: minmax(0,1fr) }
   h2 + p { max-width: 68ch }
 }
 @media (max-width:730px) {

@@ -72,7 +72,11 @@ Use `git` for local repository state and the `gh` CLI for GitHub operations, inc
 
 ## Product decisions
 
-- First customer: individual developers and small teams shipping frequently with Claude Code/Codex and GitHub, initially repositories with existing JS/TS tests. Go is a small adjacent integration only when validated. Git remains the universal fallback.
+- First customer: individual developers and small teams shipping frequently with Claude Code/Codex and GitHub. Start with JS/TS depth while expanding Lumi Verify systematically across the **top 20 programming languages** (owner directive, 2027-01-01): **Python, TypeScript, JavaScript, Java, C#, C++, C, Go, Rust, PHP, Swift, Kotlin, Ruby, Dart, SQL, Shell (Bash/POSIX), Scala, R, Elixir, and Lua**. Git remains the universal fallback.
+- Top-20 language rollout contract: add each language incrementally as a thin, real-runner adapter without inventing claims before validation. Every language target progresses through explicit, measurable tiers (and must state its actual tier in README/docs rather than claiming blanket support):
+  1. **Tier 1 — Discovery & Diff Integrity (`doctor`, `review`, `pr-report`):** manifest/build-file detection, test-file patterns, skip/focus/tautology/assertion heuristics, and comment/string lexical filtering where needed.
+  2. **Tier 2 — Native Test Execution (`test-run`):** opt-in `--trust-project` execution against the language's real native test runner with structured test counts, clean-revision binding, and no network/auto-download side effects.
+  3. **Tier 3 — Behavioral Replay & Mutation (`behavior`, `mutate` / specialist adapter):** deleted/weakened test recovery and changed-line mutation checking (built-in or thin adapter over a mature language mutation engine), gated by real positive, negative, and unknown controls in CI before marking the language supported.
 - First value: install, run a no-config read-only review, see specific relevant checks or meaningful signals, then explicitly enable a supported trusted runner. Keep the default safe and useful without a model, account, API key, telemetry or network access.
 - Primary loop: inspect change -> select relevant checks -> run trusted checks -> produce evidence/counterexample -> propose focused repair -> rerun -> human/protected merge decision.
 - Advisory by default; enforcement only after local evidence and explicit independent deployment. A heuristic may suggest investigation, not automatically block or assert a defect.

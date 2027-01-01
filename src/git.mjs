@@ -3,13 +3,36 @@ import { createHash } from 'node:crypto';
 import { lstatSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
 export const hash = data => createHash('sha256').update(data).digest('hex');
-export function git(cwd,args,encoding='utf8'){
+export function git(cwd,args,encoding='utf8',input){
   const env={...process.env,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'};
   for(const name of ['GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_COMMON_DIR','GIT_PREFIX','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES'])delete env[name];
   return execFileSync('git',['--no-pager','--literal-pathspecs',...args],{
     cwd,encoding,maxBuffer:16*1024*1024,timeout:20000,
-    stdio:['ignore','pipe','pipe'],env
+    stdio:[input===undefined?'ignore':'pipe','pipe','pipe'],env,...(input===undefined?{}:{input})
   });
+}
+// Read several committed blobs in one Git process. Returns path -> text, or
+// null for a blob that is missing, too large or outside the shared budget.
+export function blobs(cwd,sha,files,maxEach=1000000,maxTotal=12*1024*1024){
+  const out=new Map(files.map(file=>[file.path,null]));let budget=maxTotal;
+  const wanted=files.filter(file=>{
+    if(!Number.isSafeInteger(file.size)||file.size>maxEach||file.size>budget||/[\r\n]/.test(file.path))return false;
+    budget-=file.size;return true;
+  });
+  if(!wanted.length)return out;
+  const raw=git(cwd,['cat-file','--batch'],null,wanted.map(file=>sha+':'+file.path+'\n').join(''));
+  let cursor=0;
+  for(const file of wanted){
+    const end=raw.indexOf(10,cursor);
+    if(end<0)break;
+    const header=/^[0-9a-f]+ blob (\d+)$/.exec(raw.toString('latin1',cursor,end));
+    if(!header){cursor=end+1;continue;}
+    const start=end+1,stop=start+Number(header[1]);
+    if(stop>raw.length)break;
+    out.set(file.path,raw.toString('utf8',start,stop));
+    cursor=stop+1;
+  }
+  return out;
 }
 export const rootOf=cwd=>git(cwd,['rev-parse','--show-toplevel']).replace(/\r?\n$/,'');
 export function commit(cwd,ref){

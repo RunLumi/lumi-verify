@@ -26,7 +26,7 @@ One portable deterministic CLI; thin adapters; versioned evidence. See [strategy
 | init / uninstall / agent-stop | Git/Claude/Codex hooks; real agent host compatibility pending |
 | action.yml | Advisory PR job summary; no application command execution |
 
-Alpha.9 adds doctor and test-run (Node/Go). PR #4 corrected the nested Node runner and passed all six matrix jobs, real Go and Stryker controls and packed-install smoke. Native runner counts do not establish meaningful assertions. See ROADMAP for evidence and remaining release gates.
+Alpha.9 adds doctor and test-run (Node/Go). The source checkout adds a [language registry](languages.md) that gives doctor, review and pr-report the same read-only rules for 20 languages; `languages` prints the tier each one has reached. PR #4 corrected the nested Node runner and passed all six matrix jobs, real Go and Stryker controls and packed-install smoke. Native runner counts do not establish meaningful assertions. See ROADMAP for evidence and remaining release gates.
 
 ## Source CLI after alpha.9
 

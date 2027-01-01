@@ -45,7 +45,7 @@ If a candidate fails twice, ask who still requires the old behavior. If the requ
 
 ### Delivery and cost
 
-The CLI, GitHub Action, hooks, MCP and agent skills carry the same evidence to different workflows. Defer generic AI review, hosted dashboards and further languages until developers repeatedly use the two core workflows.
+The CLI, GitHub Action, hooks, MCP and agent skills carry the same evidence to different workflows. Defer generic AI review and hosted dashboards until developers repeatedly use the two core workflows. Language breadth follows the [tiered top-20 rollout](../ROADMAP.md#top-20-language-rollout--2027-01-01) the owner directed on 2027-01-01: read-only review first, then one validated runner at a time.
 
 ### Shipped supporting adapters
 
@@ -75,7 +75,7 @@ The following budgets are targets. Read-only discovery must never start project 
 
 The execution path is discovery -> user trust -> existing tests -> stronger targeted checks -> reproducible evidence -> optional agent repair -> recheck. Never mandate a new test framework. Never let an author silently choose or change protected acceptance criteria. A developer can stop at read-only use.
 
-Start with the reviewed source checkout. Native test discovery supports specific Node and Go workflows. The specialized Vitest replay path requires a reviewed policy and runtime. It does not imply automatic support for arbitrary Vitest or Jest scripts. Preserve compact human output, stable JSON, explicit execution trust and offline operation without an account or telemetry.
+Start with the reviewed source checkout. Read-only discovery and diff integrity cover the [20 listed languages](../README.md#language-support). Native test execution supports specific Node and Go workflows. The specialized Vitest replay path requires a reviewed policy and runtime. It does not imply automatic support for arbitrary Vitest or Jest scripts. Preserve compact human output, stable JSON, explicit execution trust and offline operation without an account or telemetry.
 
 ### How Rattle shapes the product
 
@@ -93,7 +93,7 @@ Build the missing connection between a lost expectation, a surviving fault and a
 
 | Assumption at risk | Cheapest way to disprove it | Decision |
 | --- | --- | --- |
-| Historical failures are useful | Classify intentional changes, moves, equivalent rewrites and unreliable setups beside real regressions. | If most questions are deliberate changes, improve selection and intent capture before adding languages. |
+| Historical failures are useful | Classify intentional changes, moves, equivalent rewrites and unreliable setups beside real regressions. | If most questions are deliberate changes, improve selection and intent capture before adding replay for more languages. |
 | The combined workflow adds value | Compare CI plus an agent, that agent with Goalline and direct Stryker, and that agent with Lumi on identical revisions and budgets. | If the strongest baseline is cheaper with equal detection and no more noise, publish the simpler recipe and contribute the useful parts upstream. |
 | Teams keep the repair | Ask for an independently reviewed test and inspect whether it is still present and meaningful 14 days later. Count rejected drafts and deletions. | If proposals merely preserve current output, restrict them to independent examples. |
 

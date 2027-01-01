@@ -2,12 +2,13 @@ import {posix} from 'node:path';
 import {git,rootOf,snapshot,changedFileText} from './git.mjs';
 import {replayCandidate} from './behavior.mjs';
 import {inspect} from './integrity.mjs';
+import {isTestPath} from './languages.mjs';
 import {VERSION} from './verify.mjs';
 
-const tests=/(?:^|\/)(?:tests?|__tests__|specs?|integration-tests?)\/|(?:[._-](?:spec|test)\.[^/]+|(?:^|\/)test_[^/]+\.py|_test\.go)$/i;
+const tests={test:isTestPath};
 const rules=[
   ['policy','high',/(?:^|\/)(?:\.github\/(?:workflows|actions)\/|\.claude\/|\.codex\/|\.opencode\/|\.githooks\/|\.husky\/|\.lumi(?:-verify)?(?:\/|\.|$))|(?:^|\/)(?:(?:AGENTS|CLAUDE)\.md|CODEOWNERS|lumi-verify\.[^/]+)$/i,'Review changes against the protected policy; confirm tests, thresholds and exclusions are not weakened.'],
-  ['dependency','high',/(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.(?:lock|toml)|go\.(?:mod|sum)|pyproject\.toml|requirements[^/]*\.txt|Gemfile(?:\.lock)?|Package\.swift|build\.gradle(?:\.kts)?|pom\.xml)$/i,'Check locked dependency installation, compatibility and existing tests in a disposable runner.'],
+  ['dependency','high',/(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.(?:lock|toml)|go\.(?:mod|sum|work)|pyproject\.toml|requirements[^/]*\.txt|(?:poetry|uv|Pipfile)\.lock|Pipfile|Gemfile(?:\.lock)?|[^/]+\.gemspec|Package\.(?:swift|resolved)|(?:build|settings)\.gradle(?:\.kts)?|gradle\.lockfile|libs\.versions\.toml|pom\.xml|[^/]+\.csproj|packages\.lock\.json|Directory\.Packages\.props|composer\.(?:json|lock)|pubspec\.(?:yaml|lock)|mix\.(?:exs|lock)|build\.sbt|[^/]+\.rockspec|renv\.lock|DESCRIPTION|vcpkg\.json|conanfile\.(?:txt|py))$/i,'Check locked dependency installation, compatibility and existing tests in a disposable runner.'],
   ['test','standard',tests,'Review assertions against intended behavior and challenge them with mutation testing.'],
   ['localization','standard',/(?:^|\/)(?:locales?|translations?)\/[^/]+\.json$/i,'Check locale-key and placeholder parity, then review user-facing wording and examples in this locale; path heuristics cannot prove translation accuracy.'],
   ['documentation','low',/(?:^|\/)(?:README|CHANGELOG|CONTRIBUTING|LICENSE)(?:\.[^/]+)?$|\.(?:md|mdx|rst|txt|adoc)$/i,'Check examples, links and documented commands.'],
@@ -16,14 +17,17 @@ const rules=[
   ['data','high',/(?:^|[\/_.-])(?:migrations?|schemas?|database|sql|storage|persistence)(?:[\/_.-]|$)/i,'Exercise existing data, malformed input, migration and rollback with disposable data.'],
   ['interface','high',/(?:^|[\/_.-])(?:api|openapi|graphql|proto|contracts?|routes?)(?:[\/_.-]|$)/i,'Compare previous and new contracts; exercise malformed requests and error responses.'],
   ['concurrency','high',/(?:^|[\/_.-])(?:queues?|workers?|locks?|retry|cache|concurrency|schedulers?)(?:[\/_.-]|$)/i,'Exercise repeated delivery, timeout, cancellation and retries; run race tests where supported.'],
-  ['source','standard',/\.(?:[cm]?[jt]sx?|py|go|rs|java|kt|kts|swift|cs|cpp|cc|c|h|hpp|rb|php|scala|sh|ps1|lua|dart|vue|svelte|sql)$/i,'Run affected tests and exercise changed branches and failure paths.']
+  ['source','standard',/\.(?:[cm]?[jt]sx?|pyi?|go|rs|java|kt|kts|swift|cs|cpp|cc|cxx|c|h|hh|hpp|hxx|rb|rake|php|scala|sc|sh|bash|bats|ps1|lua|dart|vue|svelte|sql|r|exs?)$/i,'Run affected tests and exercise changed branches and failure paths.']
 ];
 export function classifyPath(path){
   const designTokenStylesheet=/(?:^|[\\/_-])tokens\.css$/i.test(path);
   const r=rules.find(x=>x[2].test(path)&&!(x[0]==='security'&&designTokenStylesheet));
   return r?{kind:r[0],priority:r[1],recommendation:r[3]}:{kind:'other',priority:'unknown',recommendation:'Review manually; no supported classification.'};
 }
-const stem=p=>posix.basename(p).replace(/\.[^.]+$/,'').replace(/(?:[._-](?:test|spec))$/i,'').replace(/^test_/i,'').toLowerCase();
+// Strip the test-name conventions of the listed languages so FooTest.java,
+// foo_test.go, test_foo.py and test-foo.R all pair with foo.
+const stem=p=>posix.basename(p).replace(/\.[^.]+$/,'').replace(/(?:[._-](?:tests?|spec|unittest))$/i,'').replace(/^test[_-]/i,'')
+  .replace(/(?<=[a-z0-9])(?:Tests?|TestCase|Spec|Suite|IT)$/,'').toLowerCase();
 const genericDirectories=new Set(['src','lib','app','apps','test','tests','spec','specs','integration-tests','components','modules','utils','shared','common','pages','routes','controllers','services','models']);
 const moduleStem=p=>{
   const parts=posix.dirname(p).split('/').filter(Boolean);

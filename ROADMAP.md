@@ -33,6 +33,18 @@ The owner made the [autonomous improvement loop](docs/strategy.md#primary-execut
 
 The loop is read-only upstream and sends nothing to other repositories. Held-out results are read only at release checkpoints. M1 and M4 stay open because the loop cannot measure whether people adopt Lumi. Stop conditions are in the strategy.
 
+### Top-20 language rollout · 2027-01-01
+
+The owner directed Lumi Verify to cover Python, TypeScript, JavaScript, Java, C#, C++, C, Go, Rust, PHP, Swift, Kotlin, Ruby, Dart, SQL, Shell, Scala, R, Elixir and Lua in the three tiers defined in [AGENTS](AGENTS.md#product-decisions). The [language registry](src/languages.mjs) is the single source for what is claimed; [README](README.md#language-support) and `lumi-verify languages` are checked against it in the test suite.
+
+| Tier | Reached | Evidence | Next |
+| --- | --- | --- | --- |
+| 1 · discovery and diff integrity | All 20 | One fixture per language in [`test/languages.test.mjs`](test/languages.test.mjs): an added skip is flagged, the same marker text in comments and strings is not, a tautology is flagged, a commented-out assertion is flagged, and unfilterable source is reported as unknown. | Measure noise on real PRs per language before tuning any rule. These are synthetic fixtures, not pilot evidence. |
+| 2 · native test run | JavaScript (`node --test`), Go | Existing Node controls and the [native Go job](.github/workflows/native-go.yml). | One language per change, in this order unless a pilot shows other demand: Python (`unittest`, `pytest`; an adapter with real-runner controls exists on a branch and is not claimed until its hosted job passes on Linux, macOS and Windows), Rust (`cargo test`), Java (Maven Surefire reports), C# (`dotnet test` TRX), Ruby, PHP. Each needs an offline run with no downloads, structured counts and its own CI job. |
+| 3 · replay and mutation | JavaScript and TypeScript, experimental | Existing Vitest and Node controls | After Tier 2 for a language: a thin adapter over a mature engine (for example mutmut or cosmic-ray for Python, cargo-mutants for Rust). |
+
+Not claimed: Tier 2 for the 18 languages other than JavaScript and Go, Tier 3 outside JavaScript and TypeScript, GitLab CI templates, and any measured benefit on non-JavaScript repositories.
+
 ### Mutation experiment · 2026-12-27
 
 The source CLI includes zero-config mutation discovery, bounded experiments and a verified proposal loop. The [reproduction record](benchmarks/auto-mutation/README.md) covers 34 injected changes across seven packages. Existing tests killed 15, missed 15 and left four unknown. After adopting four generated tests in disposable copies, 19 were killed, 11 survived and four remained unknown. Stryker confirmed the three overlapping D3 Array changes and went from 9/12 to 12/12 on that line. One D3 Array skip and incomplete samples remain explicit.
@@ -90,7 +102,7 @@ Time windows are planning targets from the start of each stage, not guaranteed d
 1. **A0 then A1.** Link each candidate to the original merged change and verify its actual CI on that revision. Keep missing evidence explicit. Start isolated label checks with the Vitest seed only after validating offline prerequisites. Never tune on future fixes or held-out repositories.
 2. **M1 in parallel.** Run the [seven-day pilot](docs/strategy.md#seven-day-test-and-30-day-decision) on authorized real work. Record a baseline decision before revealing the report, each false alarm, actual minutes and which tests survive review. Existing PR count is sufficient. Independent usefulness and adoption are unresolved.
 3. **M3 then M4.** Preselect the competent agent and the strongest specialist combination. Match runner, revisions, budget and cost accounting. Freeze labels and controls before comparison. Compare with doing nothing extra. Apply the thresholds in the table above. If evidence is short, keep the milestone open.
-4. **Later expansion.** Add a runner only after a pilot records a repeated unsupported need. Preserve Git-only operation and scope declarations for other stacks. Keep model experiments, hosted execution, new dashboards and formal proof off the P0 path.
+4. **Language breadth.** The owner directive of 2027-01-01 replaces "add a runner only after a pilot records a repeated unsupported need". Follow the [top-20 rollout](#top-20-language-rollout--2027-01-01): one language and one tier at a time, each behind real controls. Preserve Git-only operation and scope declarations for other stacks. Keep model experiments, hosted execution, new dashboards and formal proof off the P0 path.
 
 ### Applying the Rattle model
 

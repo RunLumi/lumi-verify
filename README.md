@@ -25,7 +25,7 @@ In a real historical incident ([Hono #5636](benchmarks/cases/ho5636/README.md)),
 - **Read-only by default:** Initial review and mutation planning never install dependencies, execute project code, or touch your hooks.
 - **Built for human + AI agent PRs:** Emits a compact `nextCheck` JSON lead so Claude Code, Codex, Cursor, or a human reviewer verifies dropped tests and surviving mutations before merging.
 
-[Quickstart](#first-review) · [For AI coding agents](#agent-prompt) · [Behavioral replay](#replay-removed-tests) · [Mutation testing](#find-tests-that-miss-a-fault) · [GitHub PRs](#put-lumi-in-every-pull-request) · [Safety & alpha status](#safety-boundaries-and-alpha-status) · [Messaging guide](docs/messaging.md)
+[Quickstart](#first-review) · [For AI coding agents](#agent-prompt) · [Behavioral replay](#replay-removed-tests) · [Mutation testing](#find-tests-that-miss-a-fault) · [GitHub PRs](#put-lumi-in-every-pull-request) · [Languages](#language-support) · [Safety & alpha status](#safety-boundaries-and-alpha-status) · [Messaging guide](docs/messaging.md)
 
 ---
 
@@ -116,6 +116,39 @@ lumi-verify pr-report --base origin/main --report coverage/lcov.info --mutations
 
 For Lumi mutation reports, use the exact PR merge base with `mutate --base` and save JSON outside the project. Discovery-only and whole-repository runs do not qualify. Proposed tests never erase a survivor in the submitted suite. See [report limits and Action inputs](docs/github-action.md#bring-existing-evidence).
 
+## Language support
+
+Lumi Verify covers the 20 languages below in tiers. Each language states the tier it has actually reached; a tier is claimed only after real positive, negative and unknown controls pass.
+
+- **Tier 1 · discovery and diff integrity** (`doctor`, `review`, `pr-report`, the GitHub Action). Read-only. Finds build files and test files, and flags deleted test files, new skip or focus markers, tautologies and fewer assertion-like lines. Marker text inside comments and string literals is ignored.
+- **Tier 2 · native test run** (`test-run --trust-project`). Runs the language's own test runner on a clean revision and reads structured counts.
+- **Tier 3 · replay and mutation** (`behavior`, `mutate`). Replays removed tests and checks whether the suite catches injected faults.
+
+| Language | Tier 1 · discovery and diff integrity | Tier 2 · native test run | Tier 3 · replay and mutation |
+| --- | --- | --- | --- |
+| Python | Yes | Not yet | Not yet |
+| TypeScript | Yes | Not yet | Experimental: Vitest replay and mutation |
+| JavaScript | Yes | exact `node --test` script | Experimental: Vitest replay, Node and Vitest mutation |
+| Java | Yes | Not yet | Not yet |
+| C# | Yes | Not yet | Not yet |
+| C++ | Yes | Not yet | Not yet |
+| C | Yes | Not yet | Not yet |
+| Go | Yes | `go test -json` | Not yet |
+| Rust | Yes, including tests inside source files | Not yet | Not yet |
+| PHP | Yes | Not yet | Not yet |
+| Swift | Yes | Not yet | Not yet |
+| Kotlin | Yes | Not yet | Not yet |
+| Ruby | Yes | Not yet | Not yet |
+| Dart | Yes | Not yet | Not yet |
+| SQL | Yes | Not yet | Not yet |
+| Shell (Bash/POSIX) | Yes | Not yet | Not yet |
+| Scala | Yes | Not yet | Not yet |
+| R | Yes | Not yet | Not yet |
+| Elixir | Yes | Not yet | Not yet |
+| Lua | Yes | Not yet | Not yet |
+
+`lumi-verify languages` prints this table from the tool itself, and `doctor` lists the languages found in your repository. Where Tier 2 says "Not yet", run the project's own test command through a reviewed [`gate` or `check` policy](#one-gate-for-all-required-checks). Tier 1 rules are heuristics for a reviewer, not proof that a test ran. See [what is recognized in each language and the known limits](docs/languages.md). Git-only review still works for every other language.
+
 ## Safety boundaries and alpha status
 
 - **Early alpha · source install only:** Not published to npm. Features and CLI flags continue to evolve; inspect [ROADMAP.md](ROADMAP.md) and [SECURITY.md](SECURITY.md) before adopting.
@@ -166,7 +199,7 @@ lumi-verify doctor
 lumi-verify test-run --base origin/main --trust-project
 ```
 
-`doctor` inspects committed manifests across Node, Go, Rust, Python, Swift, Maven, and Gradle projects (including monorepos) without installing dependencies or running code. `test-run` executes only the exact built-in Node `node --test` script (without lifecycle hooks) and Go's JSON test runner (`--project PATH` and `--runner node|go` for nested projects), requiring explicit `--trust-project`. It checks clean revision state, captures test counts, rejects missing/unknown evidence, and invalidates results if the checkout changes. Go runs with module proxy and automatic toolchain downloads disabled.
+`doctor` inspects committed build files for the [20 listed languages](#language-support) (including monorepos) without installing dependencies or running code. It reports each project, a suggested test command and which languages it found. `test-run` requires explicit `--trust-project` and executes only validated runners: the exact built-in Node `node --test` script (without lifecycle hooks) and Go's JSON test runner. Use `--project PATH` for nested projects and `--runner node|go` to choose. It checks clean revision state, captures test counts, rejects missing/unknown evidence, and invalidates results if the checkout changes. Go runs with module proxy and automatic toolchain downloads disabled. For every other stack `test-run` reports `inconclusive` and runs nothing.
 
 ### One gate for all required checks
 
@@ -243,7 +276,7 @@ lumi-verify property-run --base origin/main --policy /trusted/properties.json --
 
 - Staged, tracked working-tree, and explicit Git range inspection.
 - Heuristic review signals: deleted tests, added skips/focus, obvious tautologies, reduced assertion-like lines, policy or runner changes.
-- Lexical filtering in `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, and `.cts` tests ignores marker text inside strings, comments, common regex literals, and template text while keeping executable template interpolations visible (JSX/TSX and other languages use line-based scanning).
+- Lexical filtering in `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, and `.cts` tests ignores marker text inside strings, comments, common regex literals, and template text while keeping executable template interpolations visible. The other [listed languages](#language-support) ignore marker text inside comments and string literals. JSX, TSX and unlisted languages use line-based scanning.
 - Opt-in trusted execution with time/output bounds and checkout-change invalidation.
 - Versioned JSON evidence, Markdown PR reports, non-destructive Git/agent hook installers, and optional guardrail skill.
 

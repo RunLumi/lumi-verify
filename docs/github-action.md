@@ -27,6 +27,8 @@ jobs:
           head: ${{ github.event.pull_request.head.sha }}
 ```
 
+The test-integrity section of the report applies the same read-only rules to the [20 listed languages](languages.md): deleted test files, new skip or focus markers, tautologies and fewer assertion-like lines, with comments and string literals ignored. The published alpha.9 tag predates this; pin a reviewed commit from `main` that contains `src/languages.mjs` to get it. The Action still needs only Node.js and Git, whatever language the repository uses.
+
 Pin checkout/setup actions to reviewed SHAs for production supply-chain control. Use a normal pull_request job without secrets, not privileged pull_request_target. If the PR base SHA is missing, fetch the required history in the trusted checkout setup; Lumi will not fetch or silently guess. The report uses a unique merge base and discloses scope. The source action accepts `working-directory`, `coverage-report` and `mutation-report`. Only provide trusted local paths; do not pass arbitrary PR metadata as file paths. Imported coverage is advisory and not source-bound. For enforced verification, use the separately protected policy and runner architecture in [protected CI](protected-ci.md), not this advisory check.
 
 The local equivalent is `lumi-verify pr-report --base origin/main --head HEAD` (Markdown) or append `--json` for full machine-readable output.

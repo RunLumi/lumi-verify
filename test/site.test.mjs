@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {runInNewContext} from 'node:vm';
@@ -12,7 +12,23 @@ buildSite(out);
 const read = name => readFileSync(join(out, name), 'utf8');
 
 test('emits the expected files', () => {
-  assert.deepEqual(readdirSync(out).sort(), ['404.html', '_headers', 'favicon.svg', 'fonts', 'index.html', 'landing-analytics.js', 'llms.txt', 'lumi-logo.svg', 'lumi-tokens.css', 'style.css', 'verify.js']);
+  const guides = [
+    'claude-code-guardrails', 'vitest-mutation-testing', 'stryker-alternative',
+    'hono-5636-regression', 'ci-test-integrity'
+  ];
+  assert.deepEqual(readdirSync(out).sort(), [
+    '404.html', '_headers', 'ci-test-integrity', 'claude-code-guardrails',
+    'favicon.svg', 'fonts', 'hono-5636-regression', 'index.html',
+    'landing-analytics.js', 'llms.txt', 'lumi-logo.svg', 'lumi-tokens.css',
+    'sitemap.xml', 'stryker-alternative', 'style.css', 'verify.js',
+    'vitest-mutation-testing'
+  ]);
+  for (const guide of guides) {
+    assert.ok(existsSync(join(out, guide, 'index.html')), `${guide} route exists`);
+    assert.ok(read(`${guide}/index.html`).includes(`https://runlumi.app/verify/${guide}/`), `${guide} canonical URL`);
+  }
+  const sitemap = read('sitemap.xml');
+  for (const guide of guides) assert.ok(sitemap.includes(`https://runlumi.app/verify/${guide}/`), `${guide} sitemap URL`);
 });
 
 test('index is canonical for /verify/ and leaves no placeholders', () => {

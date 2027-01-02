@@ -2,7 +2,8 @@ import {cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync} fr
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
-import {BASE, ORIGIN, REPO, render, homepage, agentGuide} from '../landing/src/render.mjs';
+import {BASE, ORIGIN, REPO, render, homepage, agentGuide, guidePage, sitemapXml} from '../landing/src/render.mjs';
+import {guides} from '../landing/src/guides.mjs';
 export {BASE, ORIGIN, REPO, render};
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,14 @@ export function buildSite(outDir = resolve(here, '..', 'dist')) {
   const template = readFileSync(join(here, '..', 'landing', 'src', 'index.html'), 'utf8');
   writeFileSync(join(outDir, 'index.html'), homepage(template, version));
   writeFileSync(join(outDir, 'llms.txt'), agentGuide());
+  const guideTemplate = readFileSync(join(here, '..', 'landing', 'src', 'guide-shell.html'), 'utf8');
+  for (const guide of guides) {
+    const body = readFileSync(join(here, '..', 'landing', 'src', 'guide-content', guide.filename), 'utf8');
+    const dir = join(outDir, guide.slug);
+    mkdirSync(dir, {recursive: true});
+    writeFileSync(join(dir, 'index.html'), guidePage(guideTemplate, {...guide, body}));
+  }
+  writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml());
   writeFileSync(join(outDir, '404.html'), render(readFileSync(join(here, '404.html'), 'utf8'), vars));
   const assets = join(here, '..', 'landing', 'public');
   for (const file of ['style.css', 'lumi-tokens.css', 'lumi-logo.svg', 'favicon.svg', 'verify.js', 'landing-analytics.js']) {

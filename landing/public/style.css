@@ -300,3 +300,67 @@ footer { border-top: 1px solid var(--line) }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important }
 }
+
+/* Search guides: a shared reading layout that keeps each claim close to its scope. */
+.guides-band { background: linear-gradient(180deg, var(--shade), var(--paper)) }
+.guide-index { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px }
+.guide-card { display: flex; flex-direction: column; gap: 11px; min-height: 220px; padding: 23px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: white; color: inherit; text-decoration: none; box-shadow: var(--shadow-card); transition: transform .16s, border-color .16s, box-shadow .16s }
+.guide-card:hover { color: inherit; border-color: var(--color-lumi-blue); box-shadow: 0 10px 28px rgb(16 42 67 / .09); transform: translateY(-2px) }
+.guide-card-title { color: var(--ink); font-size: 1.1rem; font-weight: 620; letter-spacing: -.025em; line-height: 1.25 }
+.guide-card > span:not(.guide-card-title) { color: var(--muted); font-size: .92rem; line-height: 1.5 }
+.guide-card-more { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 5px; color: var(--blue); font-size: .9rem; font-weight: 600 }
+.guide-card-more .icon { width: 16px; height: 16px }
+.guide-hero { background: linear-gradient(130deg, var(--shade), var(--paper) 72%); border-bottom: 1px solid var(--line) }
+.guide-hero .wrap { padding-block: clamp(34px,6.5vw,82px) }
+.breadcrumbs { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .83rem; margin-bottom: 26px }
+.breadcrumbs a { color: inherit; text-decoration: none }
+.breadcrumbs a:hover { color: var(--blue); text-decoration: underline }
+.guide-hero .kicker { margin-bottom: 12px }
+.guide-hero h1 { max-width: 19ch; margin: 0; font-size: clamp(2.55rem,5vw,4.6rem); line-height: 1.04 }
+.guide-lead { max-width: 70ch; margin-top: 22px; font-size: clamp(1.05rem,1.6vw,1.28rem); line-height: 1.58 }
+.guide-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(230px,300px); gap: clamp(34px,6vw,84px); align-items: start; padding-block: clamp(44px,6vw,82px) }
+.guide-content { min-width: 0; max-width: 78ch }
+.guide-content section + section { margin-top: clamp(38px,5vw,60px); padding-top: clamp(34px,4vw,52px); border-top: 1px solid var(--line) }
+.guide-content h2 { margin-bottom: 16px; font-size: clamp(1.65rem,2.65vw,2.25rem); line-height: 1.14 }
+.guide-content p { line-height: 1.72 }
+.guide-content p + p, .guide-content p + ul, .guide-content p + ol, .guide-content ul + p, .guide-content pre + p, .guide-content table + p { margin-top: 17px }
+.guide-content ul, .guide-content ol { padding-left: 1.35rem; color: var(--body); line-height: 1.7 }
+.guide-content li + li { margin-top: 8px }
+.guide-content pre { margin-top: 20px; padding: 18px 20px; border-radius: var(--radius); background: var(--ink); color: var(--paper); font-size: .88rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere }
+.guide-content code { font-size: .91em }
+.guide-content :not(pre) > code { color: var(--ink); background: var(--shade); padding: .12em .32em; border-radius: 4px }
+.guide-content .guide-prompt { margin: 20px 0 0; padding: 20px 22px; border-left: 3px solid var(--blue); border-radius: 0 var(--radius) var(--radius) 0; background: var(--tint); color: var(--ink); line-height: 1.75 }
+.guide-prompt-panel { margin-top: 20px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--shade) }
+.guide-prompt-panel pre { margin-top: 0 }
+.guide-copy { margin: 12px 0 0 auto; display: flex }
+.guide-content .guide-table-wrap { overflow-x: auto; margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: white }
+.guide-table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; font-size: .91rem }
+.guide-table th, .guide-table td { padding: 13px 15px; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.55 }
+.guide-table thead th { color: var(--ink); background: var(--shade); font-weight: 620 }
+.guide-table tbody th { width: 24%; color: var(--ink); font-weight: 580 }
+.guide-table tr:last-child > * { border-bottom: 0 }
+.guide-rail { position: sticky; top: 20px; display: grid; gap: 14px }
+.guide-rail .guide-card { min-height: 0; padding: 23px; gap: 13px }
+.guide-rail .guide-card h2 { margin: -3px 0 0; font-size: 1.65rem }
+.guide-rail .guide-card p:not(.kicker) { font-size: .91rem; line-height: 1.55 }
+.guide-rail .guide-card .btn { min-height: 44px; padding-inline: 12px; font-size: .88rem }
+.guide-source .text-link { font-size: .9rem }
+.related-guides { padding-block: 10px var(--space) }
+.related-guides > h2 { margin-bottom: 24px }
+.related-guides .guide-index { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.related-guides .guide-card { min-height: 0 }
+@media (max-width:880px) {
+  .guide-layout { grid-template-columns: minmax(0,1fr) }
+  .guide-rail { position: static; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .guide-index { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width:730px) {
+  .guide-hero .wrap { padding-block: 30px 38px }
+  .breadcrumbs { margin-bottom: 19px }
+  .guide-hero h1 { font-size: clamp(2.25rem,10vw,3.55rem) }
+  .guide-layout { padding-block: 36px 50px }
+  .guide-rail { grid-template-columns: minmax(0,1fr) }
+  .guide-index, .related-guides .guide-index { grid-template-columns: minmax(0,1fr) }
+  .guide-card { min-height: 0; padding: 19px }
+  .guide-content pre { padding: 15px; font-size: .8rem }
+}

@@ -1,0 +1,40 @@
+<section>
+  <h2>What a coding-agent guardrail can and cannot do</h2>
+  <p>Searches such as “stop Claude Code deleting tests,” “Claude Code test guardrail,” “Codex CLI guardrails,” and “Cursor rules prevent deleting tests” point to a real workflow question: what should a reviewer check after an agent changes tests?</p>
+  <p>AI coding agents deleting tests is a change to audit, whether it was deliberate or a bad shortcut. A prompt or project rule is an instruction. It does not prove that a test still checks the required behavior, and it cannot guarantee that every tool action is safe. Lumi works after the edit: it reads Git changes and reports review leads. It does not block a shell command, certify agent intent, or make tests agent-proof.</p>
+  <p>To verify AI-generated code, review the change against an independently stated behavior and run checks that can falsify it. Lumi can help inspect the diff; it does not understand or prove the whole program.</p>
+</section>
+
+<section>
+  <h2>Use a read-only check after the edit</h2>
+  <p><code>review --brief --json</code> returns one prioritized <code>nextCheck</code> when Lumi finds a useful lead. The full report keeps the other findings and unknowns. The <code>behavior</code> command can identify eligible deleted-test candidates; a replay needs an explicit reviewed policy and trusted runtime.</p>
+  <pre><code>node ../lumi-verify/bin/lumi-verify.mjs review --base origin/main --brief --json
+node ../lumi-verify/bin/lumi-verify.mjs behavior --base origin/main --head HEAD --json</code></pre>
+  <p>Both commands are read-only. They do not run the repository’s tests. Treat a quiet result as “no signal found,” not as proof that the change is correct.</p>
+</section>
+
+<section>
+  <h2>A guardrail prompt for Claude Code, Codex CLI, or Cursor</h2>
+  <p>Use this prompt as a review instruction. The CLI report and test evidence remain separate from the agent’s opinion.</p>
+  <div class="guide-prompt-panel">
+    <pre><code id="guide-agent-prompt">After editing, run Lumi Verify review --base origin/main --brief --json. Report the comparison base, the single nextCheck if present, and every relevant unknown. If a deleted test is flagged, inspect whether the requirement still applies before proposing a replay. Do not remove, skip, or weaken a test to make CI green. Stay read-only: do not run project code, change tests or policies, install hooks, or approve a merge.</code></pre>
+    <button class="copy guide-copy" type="button" data-copy="guide-agent-prompt">Copy guardrail prompt</button>
+  </div>
+  <p>Lumi has experimental Claude Code and Codex hook installers. Their native host behavior is not established. There is no dedicated Cursor hook installer; Cursor users can call the same CLI or place a reviewed prompt in their own project rules.</p>
+</section>
+
+<section>
+  <h2>Reward hacking is a risk to test, not a measured Lumi result</h2>
+  <p>“AI coding agent reward hacking tests” is one way people describe an agent weakening its own checks to satisfy a passing signal. Lumi can flag some visible changes—deleted tests, new skips or focus markers, obvious tautologies, and reduced assertion-like lines—but these are heuristics. It can miss semantic weakening, and a flagged edit may be intentional.</p>
+  <p>It can detect weakened assertions in a pull request when the diff exposes a supported signal. It cannot reliably classify every changed expectation or decide whether the requirement itself changed.</p>
+  <p>The useful control is independent review of the requirement plus a reproducible check. In a vibe-coding workflow, Lumi is a local, model-independent code verification aid: no hosted LLM, account, API key, or CLI telemetry. No test is agent-proof, and the default review is not a test-tamper gate.</p>
+</section>
+
+<section>
+  <h2>Related guides</h2>
+  <ul>
+    <li><a href="/verify/vitest-mutation-testing/">Vitest mutation testing and test quality</a></li>
+    <li><a href="/verify/hono-5636-regression/">A false-green CI case: Hono #5636</a></li>
+    <li><a href="/verify/ci-test-integrity/">Advisory test-integrity checks in CI</a></li>
+  </ul>
+</section>

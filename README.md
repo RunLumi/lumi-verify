@@ -27,6 +27,8 @@ In a real historical incident ([Hono #5636](benchmarks/cases/ho5636/README.md)),
 
 [Quickstart](#first-review) · [For AI coding agents](#agent-prompt) · [Behavioral replay](#replay-removed-tests) · [Mutation testing](#find-tests-that-miss-a-fault) · [GitHub PRs](#put-lumi-in-every-pull-request) · [Languages](#language-support) · [Safety & alpha status](#safety-boundaries-and-alpha-status) · [Messaging guide](docs/messaging.md)
 
+**Product guides:** [Claude Code, Codex, and Cursor guardrails](https://runlumi.app/verify/claude-code-guardrails/) · [Vitest mutation testing](https://runlumi.app/verify/vitest-mutation-testing/) · [Lumi and StrykerJS](https://runlumi.app/verify/stryker-alternative/) · [Hono #5636 replay](https://runlumi.app/verify/hono-5636-regression/) · [PR test integrity in CI](https://runlumi.app/verify/ci-test-integrity/)
+
 ---
 
 ## First review

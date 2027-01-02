@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{TITLE}} · Lumi Verify</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="{{CANONICAL}}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{TITLE}} · Lumi Verify">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL}}">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="{{BASE}}favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{{BASE}}fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{BASE}}lumi-tokens.css">
+  <link rel="stylesheet" href="{{BASE}}style.css">
+  <link rel="alternate" type="text/plain" title="Instructions for coding agents" href="{{BASE}}llms.txt">
+  <link rel="sitemap" type="application/xml" href="{{BASE}}sitemap.xml">
+  <script defer src="{{BASE}}verify.js"></script>
+  <script defer src="{{BASE}}landing-analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap masthead">
+    <a class="wordmark" href="{{BASE}}"><img src="{{BASE}}lumi-logo.svg" width="35" height="35" alt="">Lumi Verify</a>
+    <nav id="navigation" aria-label="Main">
+      <a href="{{BASE}}#evidence">Proof</a>
+      <a href="{{BASE}}#loop">How it works</a>
+      <a href="{{BASE}}#guides">Guides</a>
+      <a href="{{BASE}}#try">Quickstart</a>
+    </nav>
+    <a class="github" href="{{REPO}}">{{GITHUB}} GitHub {{OUT}}</a>
+    <button class="menu" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Menu" hidden>{{MENU}}</button>
+  </div>
+</header>
+<main id="main">
+  <section class="guide-hero">
+    <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{BASE}}">Lumi Verify</a><span aria-hidden="true">/</span><span>{{KICKER}}</span></nav>
+      <p class="kicker">{{KICKER}}</p>
+      <h1>{{TITLE}}</h1>
+      <p class="guide-lead">{{LEAD}}</p>
+    </div>
+  </section>
+  <div class="wrap guide-layout">
+    <article class="guide-content">{{BODY}}</article>
+    <aside class="guide-rail">
+      <div class="guide-card">
+        <p class="kicker">Try Lumi Verify</p>
+        <h2>Start read-only.</h2>
+        <p>Node.js 22+ and Git. Review the source before running it in your project.</p>
+        <a class="btn primary" href="{{BASE}}#try">Open the quickstart {{ARROW}}</a>
+      </div>
+      <div class="guide-card guide-source">
+        <p class="kicker">Source of truth</p>
+        <p>Check the current command scope, evidence, and limits in the repository docs.</p>
+        <a class="text-link" href="{{REPO}}#readme">README {{OUT}}</a>
+        <a class="text-link" href="{{REPO}}/blob/main/ROADMAP.md">Roadmap {{OUT}}</a>
+      </div>
+    </aside>
+  </div>
+  <section class="wrap related-guides" aria-labelledby="related-title">
+    <p class="kicker">Keep reading</p>
+    <h2 id="related-title">More Lumi Verify guides</h2>
+    <div class="guide-index">{{RELATED}}</div>
+  </section>
+  <p class="wrap analytics-disclosure">This site uses Google Analytics to count visits. Page URLs are sent without query or fragment values. Google may use cookies and process device and usage data. <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <a class="wordmark" href="{{BASE}}"><img src="{{BASE}}lumi-logo.svg" width="30" height="30" alt="">Lumi Verify</a>
+    <a href="{{BASE}}#guides">Guides</a>
+    <a href="{{REPO}}/blob/main/docs/github-action.md">GitHub Action</a>
+    <a href="{{REPO}}/blob/main/SECURITY.md">Security</a>
+    <a href="{{REPO}}/blob/main/LICENSE">MIT license</a>
+    <a href="https://runlumi.app/">By RunLumi {{OUT}}</a>
+  </div>
+</footer>
+<p id="notice" class="notice" role="status"></p>
+</body>
+</html>

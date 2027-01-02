@@ -1,4 +1,5 @@
 import {stack} from './stack.mjs';
+import {guides} from './guides.mjs';
 
 export const BASE = '/verify/';
 export const ORIGIN = 'https://runlumi.app';
@@ -42,7 +43,34 @@ const OUTCOMES = ['pass', 'fail', 'pass'].map(result =>
 ).join('');
 
 export function homepage(template, VERSION) {
-  return render(template, {BASE, ORIGIN, REPO, PIN, VERSION, PROMPT, OUTCOMES, STACK: stack(), ...icons});
+  const guideCards = guides.map(guide =>
+    `<a class="guide-card" href="${BASE}${guide.slug}/"><span class="guide-card-title">${guide.kicker}</span><span>${guide.description}</span><span class="guide-card-more">Read guide ${icons.ARROW}</span></a>`
+  ).join('\n');
+  return render(template, {BASE, ORIGIN, REPO, PIN, VERSION, PROMPT, OUTCOMES, STACK: stack(), GUIDECARDS: guideCards, ...icons});
+}
+
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+
+export function guidePage(template, guide) {
+  const {slug, title, description, kicker, lead, body} = guide;
+  if (!guides.some(item => item.slug === slug)) throw new Error(`Unknown guide slug: ${slug}`);
+  const related = guides.filter(item => item.slug !== slug).map(item =>
+    `<a class="guide-card" href="${BASE}${item.slug}/"><span class="guide-card-title">${escapeHtml(item.title)}</span><span>${escapeHtml(item.description)}</span></a>`
+  ).join('\n');
+  return render(template, {
+    BASE, REPO,
+    CANONICAL: `${ORIGIN}${BASE}${slug}/`,
+    TITLE: escapeHtml(title), DESCRIPTION: escapeHtml(description),
+    KICKER: escapeHtml(kicker), LEAD: escapeHtml(lead),
+    BODY: body, RELATED: related, ...icons
+  });
+}
+
+export function sitemapXml() {
+  const urls = [ORIGIN + BASE, ...guides.map(guide => `${ORIGIN}${BASE}${guide.slug}/`)];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 
 export function agentGuide() {
@@ -63,5 +91,11 @@ export function agentGuide() {
 - [Mutation testing and verified proposals](${REPO}/blob/${PIN}/docs/auto-mutation.md) for supported Node and Vitest projects. Always review expected behavior with the owner before applying a proposed test.
 - [Trust boundaries](${REPO}/blob/${PIN}/SECURITY.md) require explicit authorization before project execution. Never run untrusted code on a credentialed host. Never edit protected policies to make a check pass.
 - [Current commands](${REPO}#readme) may differ from this pin. Treat unstable, unsupported, missing or partial evidence as inconclusive.
+
+## Product guides
+
+${guides.map(guide => `- [${guide.title}](${ORIGIN}${BASE}${guide.slug}/): ${guide.description}`).join('\n')}
+
+The GitHub Marketplace Action is advisory and does not run application tests. A maintained GitLab CI template is not shipped. TypeScript replay and mutation are experimental; Node and Vitest support is limited to the documented scope. No adoption or comparative speed claim is established.
 `;
 }

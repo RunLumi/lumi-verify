@@ -4,6 +4,22 @@ The production page is `landing/src/pages/index.astro`. Static assets live in
 `landing/public/`. The CLI runs without analytics. The website loads the
 [disclosed analytics script](TELEMETRY.md).
 
+Five static guide routes are generated from `landing/src/guides.mjs`, the raw
+content imports in `landing/src/guide-content.mjs`, and the HTML files in
+`landing/src/guide-content/` by `landing/src/pages/[slug].astro`. The source
+list drives the home-page cards, `/verify/llms.txt`, the sitemap, and the
+compatibility build. Current routes:
+
+- `/verify/claude-code-guardrails/`
+- `/verify/vitest-mutation-testing/`
+- `/verify/stryker-alternative/`
+- `/verify/hono-5636-regression/`
+- `/verify/ci-test-integrity/`
+
+Keep the landing copy aligned with README, `docs/messaging.md`, language tiers,
+and the roadmap. Keyword volume and ranking are unmeasured; do not add traffic,
+conversion, speed, or detection claims without evidence.
+
 ## Test a page change
 
 Use Node.js 24 as in CI. From the repository root, run

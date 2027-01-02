@@ -32,7 +32,7 @@
       const source = document.getElementById(control.dataset.copy);
       try {
         await navigator.clipboard.writeText(source.textContent);
-        announce(source.id === 'agent-prompt' ? 'Agent prompt copied' : 'Commands copied');
+        announce(['agent-prompt', 'guide-agent-prompt'].includes(source.id) ? 'Guardrail prompt copied' : 'Text copied');
       } catch {
         source.scrollIntoView({block: 'center'});
         const selection = window.getSelection();
@@ -51,6 +51,7 @@
   const compare = $('#compare');
   const advance = $('#advance');
   const picked = $('#example');
+  if (!stages.length || !rows.length || !compare || !advance || !picked) return;
   const stepLabels = ['Replay deleted test', 'Verify new test', 'Reset example'];
   let step = 0;
   let changed = true;

@@ -1,0 +1,43 @@
+<section>
+  <h2>Short answer: Lumi is not a Stryker engine replacement</h2>
+  <p>StrykerJS is a mature JavaScript mutation-testing engine. Lumi is an MIT-licensed open-source verification CLI with a mutation workflow, not a drop-in open-source mutation engine. Its built-in <code>mutate</code> path is a bounded experiment for supported Node and Vitest projects. Lumi can also invoke a trusted external runner through a reviewed policy and assess a fresh Stryker report against changed code.</p>
+  <p>If you search for a “Stryker alternative” or an open-source mutation testing tool, decide which part you need: mutation generation, PR scoping, a concise review lead, or a separate evidence check. Lumi may complement Stryker; it does not reproduce every Stryker operator, runner, or workflow.</p>
+</section>
+
+<section>
+  <h2>Where the workflows differ</h2>
+  <div class="guide-table-wrap">
+    <table class="guide-table">
+      <thead><tr><th scope="col">Question</th><th scope="col">Lumi Verify</th><th scope="col">StrykerJS</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">What creates mutations?</th><td>A bounded built-in set on supported JS/TS code, or a trusted external runner.</td><td>A broad, configurable mutation engine with language and runner plugins.</td></tr>
+        <tr><th scope="row">How does it fit a PR?</th><td>Plans changed-code checks and can relate measured mutation evidence to changed lines.</td><td>Runs the configured mutation scope; PR scoping depends on the chosen configuration and workflow.</td></tr>
+        <tr><th scope="row">Can it suggest a test?</th><td>Experimental improvement mode proposes a patch outside the checkout for review.</td><td>Reports mutants and test results; Lumi’s proposal loop is a separate feature.</td></tr>
+        <tr><th scope="row">Is one faster?</th><td colspan="2">No comparable end-to-end performance study is established. Do not infer a speed advantage from selected cases.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Incremental mutation testing needs a precise definition</h2>
+  <p>Lumi’s built-in experiment selects a small, bounded set of candidate mutations from eligible changed source lines when a Git range is supplied. That is diff-driven mutation testing, not proof that every relevant fault was considered. Treat this as a scoped Node.js/Vitest workflow, not general incremental mutation testing for every language and runner.</p>
+  <p>The Stryker adapter can run a fresh external report and assess changed-line overlap. An imported report may have been generated over a wider scope, and the report alone does not establish runner identity or completeness. Lumi does not claim that every Stryker run is incremental or faster.</p>
+  <p>For any incremental mutation testing comparison, record the base and head, changed files, selected sites, tool version, test inventory, unknowns, and total time. Compare against a full run on the same project before relying on time savings.</p>
+</section>
+
+<section>
+  <h2>Use mutation testing in CI with explicit trust</h2>
+  <p>Lumi can invoke an absolute runner path from a policy stored outside the checkout. That policy identifies required changed files, a fresh report path, timeout, and per-file threshold. Missing, stale, incomplete, timed-out, or unresolved evidence stays inconclusive.</p>
+  <pre><code>lumi-verify mutation-run \
+  --base origin/main \
+  --policy /trusted/mutation-policy.json \
+  --json</code></pre>
+  <p>This is not a sandbox. Do not execute untrusted pull-request code with secrets. The policy and runner need independent review before using a required check.</p>
+</section>
+
+<section>
+  <h2>What has actually been compared</h2>
+  <p>A selected D3 Array experiment used StrykerJS 9.6.1 on one line. Three matching survivors were killed after focused tests were added, taking that line’s result from 9/12 to 12/12. The broader Lumi experiments were also selected and synthetic; they do not establish a general ranking, a production defect prevented, or a faster alternative.</p>
+  <p>Read the <a href="https://github.com/RunLumi/lumi-verify/blob/main/integrations/stryker/README.md">Stryker adapter notes</a> and <a href="https://github.com/RunLumi/lumi-verify/tree/main/benchmarks/auto-mutation">experiment record</a> before choosing a workflow.</p>
+</section>

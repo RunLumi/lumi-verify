@@ -1,0 +1,18 @@
+---
+import template from '../guide-shell.html?raw';
+import { guidePage } from '../render.mjs';
+import { guides } from '../guides.mjs';
+import { guideContent } from '../guide-content.mjs';
+
+export function getStaticPaths() {
+  return guides.map(guide => ({
+    params: { slug: guide.slug },
+    props: { guide, body: guideContent[guide.filename] }
+  }));
+}
+
+const { guide, body } = Astro.props;
+if (typeof body !== 'string') throw new Error(`Missing guide content for ${guide.slug}`);
+const page = guidePage(template, { ...guide, body });
+---
+<Fragment set:html={page} />

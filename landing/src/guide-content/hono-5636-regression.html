@@ -1,0 +1,31 @@
+<section>
+  <h2>The false-green CI case</h2>
+  <p>Hono PR #5636 removed 73 lines of tests while changing the <code>useActionState</code> behavior. The upstream workflow passed. The remaining suite passed 7/7 tests, while pending state, stable dispatch identity, and sequential action ordering were broken.</p>
+  <p>Lumi restored the three removed checks in isolation. Each failed twice on the regressed implementation. Hono’s later PR #5656 restored the behavior and passed all ten tests.</p>
+  <p>This is a retrospective, selected historical case with known ground truth. It demonstrates a failure mode; it is not a prospective defect catch or evidence that Lumi finds every deleted-test regression.</p>
+</section>
+
+<section>
+  <h2>How deleted-test behavioral replay works</h2>
+  <p>The read-only scan looks for literal <code>it</code> and <code>test</code> titles in deletion-only hunks of modified test files under <code>src/</code>. It can miss whole-file deletions, mixed edits, dynamic titles, tests elsewhere, and equivalent coverage in a different location.</p>
+  <pre><code>lumi-verify behavior --base origin/main --head HEAD --json</code></pre>
+  <p>Discovery does not execute tests. A replay requires a reviewed external policy, an explicit trust flag, a compatible Vitest project, and a separate trusted runtime. A repeated assertion failure is a signal to review the requirement. Intentional behavior changes, flaky tests, and setup errors need separate classification.</p>
+</section>
+
+<section>
+  <h2>Why a green test suite can miss a regression</h2>
+  <p>CI usually runs the tests present in the proposed revision. If a test that protected a behavior disappears, a green result says the remaining tests passed; it says nothing about the removed expectation.</p>
+  <p>Test-integrity checks can surface deleted tests, skip markers, tautologies, and reduced assertion-like lines. That helps catch regressions in pull requests and find weak assertions in unit tests, but the signals are heuristic. A quiet result is not a behavioral proof, and a warning can describe an intentional change. “AI test theater” and “perpetually green tests” describe a possible failure mode; they are not a measured prevalence claim.</p>
+  <p>Use <code>behavior</code> to detect eligible deleted tests in a Git diff, then review intent and replay conditions. Use mutation testing for a different question: what faults can the surviving suite miss?</p>
+</section>
+
+<section>
+  <h2>Reproduce and inspect the evidence</h2>
+  <p>The case record includes exact revisions, recovered tests, policy, reports, and runtime instructions. Read it before treating the Hono result as general evidence.</p>
+  <ul>
+    <li><a href="https://github.com/RunLumi/lumi-verify/tree/main/benchmarks/cases/ho5636">HO-5636 case files and reproduction</a></li>
+    <li><a href="https://github.com/RunLumi/lumi-verify/blob/main/benchmarks/cases/ho5636/review.result.json">Recorded replay result</a></li>
+    <li><a href="https://github.com/honojs/hono/pull/5636">Hono PR #5636</a> · <a href="https://github.com/honojs/hono/pull/5656">later repair in #5656</a></li>
+  </ul>
+  <p>Use a disposable, secret-free worker for execution. Lumi is not a sandbox and does not approve merges.</p>
+</section>

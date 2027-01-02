@@ -1,0 +1,47 @@
+<section>
+  <h2>Mutation testing asks whether tests notice a small fault</h2>
+  <p>Suppose free shipping starts at $50. Tests check $49 and $51, while the implementation changes from <code>total &gt;= 50</code> to <code>total &gt; 50</code>. Both existing inputs can still pass. The mutated code runs, but the suite misses the exact boundary. A test for $50 distinguishes the two behaviors.</p>
+  <pre><code>// Original: shipsFree(50) is true
+return total &gt;= 50
+
+// Mutant: shipsFree(50) is false
+return total &gt; 50</code></pre>
+  <p>Line coverage can show that the return statement ran. It cannot show that the test would fail if the boundary behavior changed. Boundary testing in JavaScript and mutation testing add that challenge.</p>
+</section>
+
+<section>
+  <h2>What Lumi’s zero-config mutation testing covers</h2>
+  <p>For mutation testing of AI-generated code, Lumi discovers a bounded set of comparison, Boolean, logical, and arithmetic edits in supported JavaScript and TypeScript changes. It can run the existing Node or Vitest suite, report survivors, and propose a focused test patch for human review.</p>
+  <pre><code>lumi-verify mutate --json
+lumi-verify mutate --trust-project --improve --json</code></pre>
+  <p>The first command plans without running project code. The second executes tests and probes code, so use it only in a trusted, secret-free, disposable environment. Lumi writes proposals outside the checkout and never applies them automatically.</p>
+  <p>“Zero config” means no Lumi mutation config or extra mutation engine is needed for the supported path. It does not mean every project, syntax transform, workspace, runner option, or fault type is covered.</p>
+</section>
+
+<section>
+  <h2>Vitest and TypeScript support is experimental</h2>
+  <p>Lumi’s mutation path recognizes common <code>vitest</code> and <code>vitest run</code> scripts, plus Node.js test scripts. The lexical scanner handles common JavaScript and TypeScript operators. TypeScript mutation is experimental and depends on Node-compatible direct imports. Custom transforms, JSX, aliases, complex workspaces, and arbitrary Vitest configuration are outside the validated scope.</p>
+  <p>TypeScript repositories have Tier 1 diff-integrity review. Tier 3 replay and mutation are experimental. Lumi does not claim a general TypeScript test runner or support for every Vitest project.</p>
+</section>
+
+<section>
+  <h2>What the D3 Array experiment shows</h2>
+  <p>In one D3 Array experiment, 531 active tests passed after three inclusive comparisons on <code>ticks.js</code> were changed to strict comparisons. Three focused tests detected the three selected injected changes. A separate StrykerJS run on that line went from 9/12 to 12/12.</p>
+  <p>This is a selected experiment with synthetic faults, not a production defect caught before release or a benchmark of general mutation scores. Across seven open-source runs, four proposed tests caught four of 15 selected surviving mutations; 11 remained and four were unknown. See the <a href="https://github.com/RunLumi/lumi-verify/tree/main/benchmarks/auto-mutation">full experiment record</a>.</p>
+</section>
+
+<section>
+  <h2>Why code coverage lies about test strength</h2>
+  <ul>
+    <li><strong>Coverage:</strong> reports which measured lines ran. Imported LCOV is useful for locating changed lines with reported misses.</li>
+    <li><strong>Mutation:</strong> changes selected behavior and checks whether the existing tests detect it.</li>
+    <li><strong>Neither:</strong> establishes that requirements are correct or that every meaningful fault is covered.</li>
+  </ul>
+  <p><strong>How to test your tests:</strong> review surviving mutants and ask whether the expected behavior is independently known. A survivor may be equivalent, outside the tested requirement, or a real gap. Lumi reports these cases as evidence to inspect, not universal correctness claims. This is mutation testing versus code coverage: execution counts do not tell you whether an assertion rejects the wrong result.</p>
+  <p>In improvement mode, Lumi can propose automated test-improvement patches outside the checkout for selected survivors. It does not apply those patches or change the original score.</p>
+</section>
+
+<section>
+  <h2>Next steps</h2>
+  <p>Start with read-only mutation planning. Before execution, inspect the code, dependencies, test configuration, and selected sites. For broader mutation operators or a reviewed threshold policy, use the <a href="/verify/stryker-alternative/">StrykerJS guide</a>. For deleted-test behavior, read the <a href="/verify/hono-5636-regression/">Hono replay case</a>.</p>
+</section>

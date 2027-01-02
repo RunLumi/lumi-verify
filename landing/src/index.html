@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Lumi Verify — Catch regressions that green CI misses</title>
-  <meta name="description" content="Green CI can lie. Lumi Verify catches regressions that green CI misses—by flagging tests a PR weakened or deleted, replaying removed tests, and running zero-config mutation testing locally.">
+  <meta name="description" content="Green CI can lie. Lumi Verify flags weakened or deleted tests, replays eligible removed behavior, and runs experimental zero-config mutation checks on supported Node and Vitest projects. Local-first, no hosted LLM or CLI telemetry.">
   <link rel="canonical" href="{{ORIGIN}}{{BASE}}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Lumi Verify — Catch regressions that green CI misses">
-  <meta property="og:description" content="Flag weakened or deleted tests, replay removed behaviors, and find surviving faults with zero-config mutation testing. Local-first, zero dependencies, no LLM.">
+  <meta property="og:description" content="Review test integrity, replay eligible removed behavior, and find surviving faults with experimental zero-config mutation testing on supported Node and Vitest projects. Local-first, no hosted LLM or CLI telemetry.">
   <meta property="og:url" content="{{ORIGIN}}{{BASE}}">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="{{BASE}}favicon.svg" type="image/svg+xml">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="{{BASE}}lumi-tokens.css">
   <link rel="stylesheet" href="{{BASE}}style.css">
   <link rel="alternate" type="text/plain" title="Instructions for coding agents" href="{{BASE}}llms.txt">
+  <link rel="sitemap" type="application/xml" href="{{BASE}}sitemap.xml">
   <script defer src="{{BASE}}verify.js"></script>
   <script defer src="{{BASE}}landing-analytics.js"></script>
 </head>
@@ -27,6 +28,7 @@
     <nav id="navigation" aria-label="Main">
       <a href="#evidence">Proof</a>
       <a href="#loop">How it works</a>
+      <a href="#guides">Guides</a>
       <a href="#try">Quickstart</a>
       <a href="#agents">For agents &amp; teams</a>
       <a href="{{REPO}}#readme">Docs {{OUT}}</a>
@@ -60,13 +62,24 @@
     </section>
   </div>
 
+  <section class="band guides-band" id="guides" aria-labelledby="guides-title">
+    <div class="wrap">
+      <div class="section-intro">
+        <p class="kicker">Practical guides &nbsp;/&nbsp; Agent guardrails, mutation testing, and CI</p>
+        <h2 id="guides-title">Start with the question you need to answer.</h2>
+        <p>Each guide explains one workflow, the evidence Lumi can collect, and the limits that still need a human decision.</p>
+      </div>
+      <div class="guide-index">{{GUIDECARDS}}</div>
+    </div>
+  </section>
+
   <section class="band" id="evidence" aria-labelledby="case-h">
     <div class="wrap story">
       <div>
         <p class="kicker">Real proof &nbsp;/&nbsp; Historical regression · Hono #5636</p>
         <h2 id="case-h">7/7 tests passed.<br> 3 behaviors broke.</h2>
         <p>On <a href="https://github.com/honojs/hono/pull/5636">Hono #5636</a>, every remaining test in the hooks suite stayed green while 73 lines of tests were removed. Lumi restored the three deleted tests and immediately exposed all three failures twice each in isolation. <a href="https://github.com/honojs/hono/pull/5656">Hono’s fix</a> six days later passed all ten tests.</p>
-        <a class="text-link" href="{{REPO}}/tree/main/benchmarks/cases/ho5636">Reproduce this case {{OUT}}</a>
+        <a class="text-link" href="{{BASE}}hono-5636-regression/">Read the Hono replay case {{ARROW}}</a>
       </div>
       <div class="record">
         <div class="record-head">{{GITHUB}} <a href="https://github.com/honojs/hono">honojs/hono</a> <span>useActionState</span></div>
@@ -87,7 +100,7 @@
         <p class="kicker">Mutation experiment &nbsp;/&nbsp; D3 Array</p>
         <h2>531 tests missed three boundary changes.</h2>
         <p>Even when no test is deleted, passing suites still miss real edge cases. We flipped three inclusive comparisons to strict ones on a single line. Lumi proposed three focused tests; in a separate checkout, Stryker caught every mutation on that line.</p>
-        <a class="text-link" href="{{REPO}}/tree/main/benchmarks/auto-mutation">Explore all seven experiments {{OUT}}</a>
+        <a class="text-link" href="{{BASE}}vitest-mutation-testing/">Read the Vitest mutation guide {{ARROW}}</a>
       </div>
       <div class="record">
         <div class="record-head">{{GITHUB}} <a href="https://github.com/d3/d3-array">d3/d3-array</a> <span>ticks.js · L9</span></div>
@@ -187,14 +200,14 @@ node ../lumi-verify/bin/lumi-verify.mjs mutate</code></pre>
       <article class="audience-card">
         <p class="kicker">For engineering leads &amp; teams</p>
         <h3>Audit test integrity on every PR.</h3>
-        <p>Standard CI only tells you if the current tests pass. Lumi Verify audits test-suite integrity on every pull request—catching silently removed assertions and weak coverage without adding cloud services, API keys, or external dependencies.</p>
-        <a class="text-link" href="{{REPO}}/blob/main/docs/github-action.md">Add the advisory GitHub Action {{OUT}}</a>
+        <p>Standard CI only tells you if the current tests pass. Lumi Verify audits test-suite integrity on every pull request—catching silently removed assertions and weak coverage without adding cloud services, API keys, or external dependencies. The GitHub Action is published; a maintained GitLab CI template is not shipped.</p>
+        <a class="text-link" href="{{BASE}}ci-test-integrity/">See the CI test-integrity guide {{ARROW}}</a>
       </article>
       <article class="audience-card">
         <p class="kicker">For fast PR triage</p>
         <h3>One prioritized <code>nextCheck</code>, not review spam.</h3>
         <p>Run <code>review --brief --json</code> for a single highest-priority lead—pointing straight to dropped tests, skipped cases, or covered lines with surviving mutations instead of burying reviewers in generic AI comments.</p>
-        <a class="text-link" href="{{REPO}}#review-committed-and-working-changes">See brief JSON output {{OUT}}</a>
+        <a class="text-link" href="{{BASE}}ci-test-integrity/">See how the compact report fits PR review {{ARROW}}</a>
       </article>
     </div>
   </section>
